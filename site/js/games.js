@@ -27,8 +27,8 @@ const paperStar = (r = .36) => make((b) => { b.sheet(star(r, .5), C.gold[0], .05
 
 export const GAMES = {
   // ---- 得星星、连对 ----
-  score(at) { this.combo = (this.combo || 0) + 1; this.got = (this.got || 0) + 1; this.p.flags.stars = (this.p.flags.stars || 0) + 1; S.save(true); this.snd.combo(this.combo); this.ui.star(at, this.p.flags.stars, this.app.fast); if (this.combo >= 3) this.ui.toast(`连对 ${this.combo} 个`); },
-  miss() { this.combo = 0; this.snd.hmm(); },
+  score(at) { if (this.back != null) { this.last = this.back; if (this.ui.say.textContent) this.ui.caption(this.last, this.big); this.back = null; } this.combo = (this.combo || 0) + 1; this.got = (this.got || 0) + 1; this.p.flags.stars = (this.p.flags.stars || 0) + 1; S.save(true); this.snd.combo(this.combo); this.ui.star(at, this.p.flags.stars, this.app.fast); if (this.combo >= 3) this.ui.toast(`连对 ${this.combo} 个`); },
+  miss() { this.combo = 0; this.back ??= this.last; this.scold = true; document.querySelector('.toast')?.remove(); this.snd.hmm(); },
   // 一个字答对答错怎么记：第一次就对算会，错过的再对只记帮助
   note1(c, ok, o) { if (ok && this.hardRun !== o.run) { this.hardRun = o.run; if (o.att === 1) this.hard = 0; else if ((o.hint || 0) >= 2) this.hard++; } this.log({ itemId: c, taskId: o.id, contextId: o.ctx, evidence: o.kind || 'meaning', result: ok ? 'ok' : 'no', attempt: o.att, hint: o.hint || 0, run: o.run, conf: ok ? undefined : o.conf }); },
 

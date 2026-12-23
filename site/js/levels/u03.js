@@ -3,16 +3,16 @@ import { lake } from '../lang.js';
 let POOL;
 export default {
   lang: 'lake', title: '有几只鸟', badge: 'birds', guide: '读读纸条，照着它安排。',
-  pool() { if (POOL) return POOL; const o = [], N = ['一', '二', '三'], P = ['门里', '门外', '水上'], Z = ['大', '小']; N.forEach((n) => o.push(n + '。')); for (const a of N) for (const b of N) o.push(`${a}大${b}小。`); for (const n of ['一', '三']) for (const z of ['', '大', '小']) for (const p of P) { o.push(`${n}只${z}鸟在${p}飞。`); if (p !== '水上') o.push(`${n}只${z}鸟在${p}。`); } for (const z of Z) for (const c of ['鱼', '鸟', '猫', '狗']) { o.push(`${z}${c}来了。`); if (/鱼|鸟/.test(c)) o.push(`一、二、三，${z}${c}来了！`); } for (const z of Z) for (const p of P) o.push(`${z}鸟在${p}。`, `${z}鸟不在${p}了。`); for (const a of Z) for (const b of Z) for (const p of P) o.push(`${a}鱼在水里，${b}鸟在${p}。`, `${b}鸟在${p}，${a}鱼在水里。`); for (const p of P) for (const q of P) if (p !== q) o.push(`大鸟在${p}，小鸟在${q}。`, `小鸟在${p}，大鸟在${q}。`); o.push('小鸟飞来了。', '小鸟飞去了。', '大鸟飞来了。', '大鸟飞去了。', '小鸟飞来。', '小鸟飞去。'); return POOL = [...new Set(o)]; },
+  pool() { if (POOL) return POOL; const o = [], N = ['一', '二', '三'], P = ['门里', '门外', '水上'], Z = ['大', '小']; N.forEach((n) => o.push(n + '。')); for (const a of N) for (const b of N) o.push(`${a}大${b}小。`); for (const n of ['一', '三']) for (const z of ['', '大', '小']) for (const p of P) { if (p !== '门里') o.push(`${n}只${z}鸟在${p}飞。`); if (p !== '水上') o.push(`${n}只${z}鸟在${p}。`); } for (const z of Z) for (const c of ['鱼', '鸟', '猫', '狗']) { o.push(`${z}${c}来了。`); if (/鱼|鸟/.test(c)) o.push(`一、二、三，${z}${c}来了！`); } for (const z of Z) for (const p of P) o.push(`${z}鸟在${p}。`, `${z}鸟不在${p}了。`); for (const a of Z) for (const b of Z) for (const p of P) o.push(`${a}鱼在水里，${b}鸟在${p}。`, `${b}鸟在${p}，${a}鱼在水里。`); for (const p of P) for (const q of P) if (p !== q) o.push(`大鸟在${p}，小鸟在${q}。`, `小鸟在${p}，大鸟在${q}。`); o.push('小鸟飞来了。', '小鸟飞去了。', '大鸟飞来了。', '大鸟飞去了。', '小鸟飞来。', '小鸟飞去。'); return POOL = [...new Set(o)]; },
   ui(t, known) {
     const p = lake(t); if (!p || p.plain) return null; const e = p.expect, K = p.kind, pl = known.has('水') ? ['in', 'out', 'water'] : ['in', 'out'];
     if (K === 'n') return { slots: [{ key: 'n', opts: [1, 2, 3], pre: 'n' }] }; if (K === 'boats') return { slots: [{ key: 'big', pic: 'boat-big', opts: [1, 2, 3], pre: 'n' }, { key: 'small', pic: 'boat-small', opts: [1, 2, 3], pre: 'n' }] };
-    if (K === 'birds') { const s = [{ key: 'count', opts: [1, 2, 3], pre: 'b' }]; if (e.size) s.push({ key: 'size', opts: ['big', 'small'], pre: 'bird-' }); s.push({ key: 'place', opts: pl, pin: true, pic: 'bird' }); if (e.act) s.push({ key: 'act', opts: ['fly', 'rest'] }); return { slots: s, steps: true }; }
+    if (K === 'birds') { const s = [{ key: 'count', opts: [1, 2, 3], pre: 'b' }]; if (e.size) s.push({ key: 'size', opts: ['big', 'small'], pre: 'bird-' }); s.push({ key: 'place', opts: pl }); if (e.act) s.push({ key: 'act', opts: [e.act] }); const odd = (l, w) => l.find((x) => x !== w) ?? w; return { slots: s, how: 'birds', put: { live: true, fly: e.act === 'fly', max: { '': 3 }, items: (e.size ? ['bird-big', 'bird-small'] : ['bird']).map((id) => ({ id, to: pl })), read: (l, w) => ({ count: l.length, ...(e.size ? { size: odd(l.map((p) => p.item.id.slice(5)), w.size) } : {}), place: odd(l.map((p) => p.at), w.place), ...(e.act ? { act: e.act } : {}) }) } }; }
     if (K === 'guest') { const [w, z] = e.guest.split('-'), o = z === 'big' ? 'small' : 'big', others = (known.has('猫') && /[猫狗]/.test(t) ? ['cat', 'dog', 'bird', 'fish'] : ['fish', 'bird', 'cat']).filter((x) => x !== w).slice(0, 2); return { slots: [{ key: 'guest', opts: [e.guest, w + '-' + o, ...others.map((x) => x + '-' + z)] }] }; }
     if (K === 'now') { const at = e.now.replace('no-', ''), b = at === 'out' ? 'in' : at === 'in' ? 'out' : 'out'; return { slots: [{ key: 'now', opts: [at, 'no-' + at, b, 'no-' + b], pre: 'now-' }] }; }
     if (K === 'dir') return { slots: [{ key: 'dir', opts: ['come', 'go'], pre: 'bird-' }] };
-    if (K === 'where') return { slots: [{ key: 'fish', opts: ['big', 'small'], pre: 'fish-' }, { key: 'bird', opts: ['big', 'small'], pre: 'bird-' }, { key: 'place', opts: pl, pin: true, pic: 'bird' }], steps: true };
-    return { slots: Object.keys(e).map((k) => ({ key: k, pic: k, opts: pl })), pins: true };
+    if (K === 'where') return { slots: [{ key: 'fish', opts: ['big', 'small'], pre: 'fish-' }, { key: 'bird', opts: ['big', 'small'], pre: 'bird-' }, { key: 'place', opts: pl }], how: 'put', put: { live: true, items: ['fish-big', 'fish-small', 'bird-big', 'bird-small'].map((id) => ({ id, g: id.slice(0, 4), to: id[0] === 'f' ? ['under'] : pl })), read: (l) => { const f = l.find((p) => p.item.g === 'fish'), b = l.find((p) => p.item.g === 'bird'); return { fish: f.item.id.slice(5), bird: b.item.id.slice(5), place: b.at }; } } };
+    return { slots: Object.keys(e).map((k) => ({ key: k, pic: k, opts: pl })), how: 'put', put: { live: true, items: Object.keys(e).map((id) => ({ id, g: id, to: pl })), read: (l) => Object.fromEntries(l.map((p) => [p.item.id, p.at])) } };
   },
   pic: (id, s) => (s?.pre || '') + id,
   gaps: { 只: [['三□鸟。', ['在', '有']], ['一□鸟在门外。', ['里', '不']], ['一□狗在门口。', ['在', '不']], ['三□猫在门里。', ['有', '下', '了']]], 了: [['小鱼来□。', ['在', '有', '里']], ['小鸟飞□。', ['有', '在', '口']], ['小鸟不在门里□。', ['在', '有', '来']], ['大狗来□。', ['有', '在', '里']]], 不: [['小鸟□在门外了。', ['看', '了']], ['小猫□在门里了。', ['看', '了']]] },
@@ -47,8 +47,8 @@ export default {
     { r: 1, p: 0, t: 'meet', new: '鸟' }, { r: 1, p: 0, t: 'meet', new: '飞' },
     { r: 1, p: 0, t: 'flight', id: 'flight', set: '鸟飞来去大小', n: 9, asks: [{ i: 4, w: '飞来', opts: ['飞来', '飞去'] }, { i: 6, w: '小鸟', opts: ['小鸟', '大鸟'] }, { i: 8, w: '飞去', opts: ['飞来', '飞去'] }], say: '这只小鸟刚学会用翅膀。手指往高处或者低处移，带它钻过听到的那个云圈。', end: '它学会了！' },
     { r: 1, p: 1, t: 'meet', new: '只' },
-    { r: 1, p: 1, t: 'flock', id: 'flock', texts: ['三只小鸟在门里。', '一只大鸟在门里。', '三只大鸟在门里。', '一只小鸟在门里。'], say: '小鸟到了，绕着湖转圈。读一读纸条，把该进屋的点下来。', end: '小鸟都认得家了。' },
-    { r: 1, p: 2, t: 'pair', id: 'p2', texts: pilot.counterfactual, focus: pilot.focus },
+    { r: 1, p: 1, t: 'flock', id: 'flock', texts: ['三只小鸟在门里。', '一只大鸟在门里。', '三只大鸟在门里。', '一只小鸟在门里。'], say: '小鸟到了，绕着湖转圈。读一读纸条，把该进屋的点进屋，点好了按“好了”。', end: '小鸟都认得家了。' },
+    { r: 1, p: 2, t: 'pair', id: 'p2', texts: ['一只鸟在门外。', '三只鸟在门外。'], focus: pilot.focus },
     { r: 1, p: 2, t: 'aloud', words: ['一只鸟', '三只鸟', '飞来'] },
 
     // 第三关：少了一只
@@ -64,7 +64,7 @@ export default {
     // 第四关：湖边音乐会
     { r: 3, p: 0, t: 'inside' },
     { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['三只大鸟在水上飞。', '三只小鸟在水上飞。', '一只小鸟在门外飞。', '三只大鸟在门外飞。'], say: '新纸条来了。自己读，再安排。' },
-    { r: 3, p: 1, t: 'send', id: 'send', tpl: ['F', 'G'] },
+    { r: 3, p: 1, t: 'send', id: 'send', tpl: ['P', 'G'] },
     { r: 3, p: 2, t: 'script', id: 'guests', run: async (g) => { const P = g.play; P.clear(); P.home(); await P.guests(); await g.tell('月亮、猫和狗都来听了。'); } },
     { r: 3, p: 2, t: 'chorus', id: 'chorus', set: '开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不', lens: [2, 3, 3, 4], say: '每只小鸟都有名牌。听清楚叫了谁，照着先后点它们出来唱。' },
     { r: 3, p: 2, t: 'script', id: 'gift', run: async (g) => { const P = g.play; P.clear(true); await P.perform({ count: 3, place: 'in', act: 'rest' }); await P.leap(1.4); await P.cheer(); await g.tell('鸟屋住满了。月亮、猫和狗、小鸟，全都找回来了。'); g.badge('birds'); } },

@@ -10,8 +10,9 @@ export default {
   ui(t, known) {
     const p = door(t); if (!p) return null; const e = p.expect, sized = p.sized, vs = known.has('关') ? ['open', 'close'] : ['open'], slots = [];
     const opts = (a, extra = []) => { if (!sized) return vs.flatMap((v) => ['door', 'lamp'].map((o) => A(v, 'big', o))); const [v, z, o] = a.split('-'); return [...new Set([a, ...(vs.length > 1 ? [A(flip[v], z, o)] : []), A(v, flip[z], o), A(v, z, flip[o]), ...extra])]; };
-    if (e.dir) { if (e.who) slots.push({ key: 'who', opts: ['child', 'sprite'] }); slots.push({ key: 'dir', opts: ['come', 'go'] }); return { slots }; }
-    if (e.act) { if (e.who) slots.push({ key: 'who', opts: ['child', 'sprite'] }); slots.push({ key: 'act', opts: opts(e.act), sized }); return { slots }; }
+    const give = (key, opts) => ({ how: 'give', put: { tray: true, items: opts.map((id) => ({ id, to: ['child', 'sprite'] })), read: ([p]) => ({ who: p.at, [key]: p.item.id }) } });
+    if (e.dir) { if (e.who) slots.push({ key: 'who', opts: ['child', 'sprite'] }); slots.push({ key: 'dir', opts: ['come', 'go'] }); return { slots, ...(e.who ? give('dir', ['come', 'go']) : {}) }; }
+    if (e.act) { if (e.who) slots.push({ key: 'who', opts: ['child', 'sprite'] }); const acts = opts(e.act); slots.push({ key: 'act', opts: acts, sized }); return { slots, ...(e.who ? give('act', acts) : {}) }; }
     for (const w of ['child', 'sprite']) slots.push({ key: w, pic: w, opts: opts(e[w], sized ? [e[w === 'child' ? 'sprite' : 'child']] : []), sized }); return { slots };
   },
   pic: (id, s) => s?.sized || !/-(door|lamp)$/.test(id) ? id : id.replace('-big-', '-'),

@@ -106,6 +106,14 @@ test('旁白里每一句关卡台词都有录音', async () => {
   }
 });
 
+test('摆一摆的做法和提醒也都有录音', async () => {
+  const src = readFileSync(new URL('js/game.js', root), 'utf8');
+  const told = (await import('../site/data/narr0.js')).default;
+  const lines = [...src.matchAll(/const (?:HOW|SAY) = \{([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((q) => q[1]));
+  assert.ok(lines.length >= 12);
+  assert.deepEqual(lines.filter((t) => !told[t]), []);
+});
+
 // 错选项填进去也能读成话，孩子选了会被判错。查出来过的读法都记在这里，下面的测试不让它们再出现
 const READABLE = [
   /爸妈|妈爸|家妈妈|妈妈有|妈妈在了|我[有的]回/, // 家里人

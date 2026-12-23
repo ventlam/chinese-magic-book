@@ -6,8 +6,8 @@ export default {
   pool() { if (POOL) return POOL; const o = [], P3 = P5.slice(0, 3); for (const a of P5) { o.push(`${a}回家了。`, `${a}在家。`); for (const b of P5) if (a !== b) { o.push(`${a}回家了，${b}也回家了。`, `${a}在家，${b}不在家。`, `${a}爱${b}。`, `${a}和${b}回家了。`); if (a !== '小狗' && b !== '小狗') o.push(`${a}在家，${b}也在家。`); } } for (const a of ['我', '你', '小狗']) o.push(`${a}爱爸爸和妈妈。`); o.push('爸爸爱我和妈妈。', '妈妈爱我和爸爸。', '爸爸爱我和你。', '妈妈爱你和我。', '大人回家了。', '大人在家。', '大家回家了。', '大家在家。', '大人回家了，我也回家了。', '大人在家，小狗也在家。', '大人回家了，小狗也回家了。'); for (const w of ['有人', '爸爸', '妈妈', '小狗']) for (const p of ['口', '里', '外']) o.push(`${w}在门${p}说：“你好！”`); for (const a of P3) for (const b of P3) for (const c of P3) if (a !== b && b !== c && a !== c) o.push(`${a}回家了，${b}和${c}也回家了。`); return POOL = [...new Set(o)]; },
   ui(t) {
     const on = home(t); if (!on) return null; const e = on.expect, K = on.kind;
-    if (K === 'home') return { on, toggle: 'house', slots: FAMILY.map((k) => ({ key: k, pic: k, opts: ['in', 'out'] })) };
-    if (K === 'greet') return { on, steps: true, slots: [{ key: 'who', opts: ['some', 'dad', 'mum', 'dog'] }, { key: 'place', opts: ['step', 'in', 'out'], pin: true, from: 'who' }] };
+    if (K === 'home') return { on, how: 'home', toggle: 'house', slots: FAMILY.map((k) => ({ key: k, pic: k, opts: ['in', 'out'] })) };
+    if (K === 'greet') { const who = ['some', 'dad', 'mum', 'dog'], to = ['step', 'in', 'out']; return { on, how: 'put', slots: [{ key: 'who', opts: who }, { key: 'place', opts: to }], put: { items: who.map((id) => ({ id, to })), read: ([p]) => ({ who: p.item.id, place: p.at }) } }; }
     const to = e.to.split('+'), four = [...new Set([e.from, ...to, ...(/^(child|sprite)$/.test(e.from) ? ['child', 'sprite'] : []), 'dad', 'mum', 'child', 'dog'])].slice(0, 4), pair = (a, b) => FAMILY.filter((k) => k === a || k === b).join('+');
     return { on, slots: [{ key: 'from', pic: 'give', opts: four }, { key: 'to', pic: 'get', opts: to.length > 1 ? [e.to, to[0], to[1], pair(e.from, to[0])] : [...new Set([e.to, e.from, ...four])].slice(0, 4) }] };
   },
