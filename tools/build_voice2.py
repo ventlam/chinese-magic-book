@@ -1,0 +1,54 @@
+# 词句和旁白：整句合成（matcha-icefall-zh-en + vocos，Apache-2.0）；单字仍用真人录音。每条都用识别模型听一遍，念错就换一个种子
+import json,os,sys,re,subprocess,base64,numpy as np
+sys.path.insert(0,'/home/user/zw/tools')
+from tts import synth,istft,SR,TOK
+from asr import rec
+from build_voice import surface,R,SPEC
+from pypinyin import pinyin,Style,load_phrases_dict,lazy_pinyin
+FIX={'得先把':'dei3 xian1 ba3','待着':'dai1 zhe5','待在':'dai1 zai4','一页':'yi2 ye4','这一页':'zhe4 yi2 ye4','另一边':'ling4 yi4 bian1','有一只':'you3 yi4 zhi1','哪一朵':'na3 yi4 duo3','跳得最远':'tiao4 de5 zui4 yuan3','东西':'dong1 xi5','眼睛':'yan3 jing5','灯笼':'deng1 long5','告诉':'gao4 su5','太阳':'tai4 yang5','试试':'shi4 shi5','得把字找回来':'dei3 ba3 zi4 zhao3 hui2 lai2','得把灯点亮':'dei3 ba3 deng1 dian3 liang4','只听字的话':'zhi3 ting1 zi4 de5 hua4','又长出':'you4 zhang3 chu1','更好藏':'geng4 hao3 cang2','藏在':'cang2 zai4','躲在':'duo3 zai4','长得有点像':'zhang3 de5 you3 dian3 xiang4','数清楚':'shu3 qing1 chu5','数一数':'shu3 yi5 shu3','有几只':'you3 ji3 zhi1','几只鸟':'ji3 zhi1 niao3','来了几只':'lai2 le5 ji3 zhi1','都跑丢了':'dou1 pao3 diu1 le5','还没学过':'hai2 mei2 xue2 guo4','背':'bei4','接着照':'jie1 zhe5 zhao4','接着演':'jie1 zhe5 yan3','捂着':'wu3 zhe5','指着':'zhi3 zhe5','亮着':'liang4 zhe5','空着':'kong1 zhe5','空空的':'kong1 kong1 de5','躲着的':'duo3 zhe5 de5','朝那边':'chao2 na4 bian1','睁不开':'zheng1 bu4 kai1','推不开':'tui1 bu4 kai1','点不亮':'dian3 bu2 liang4','关不上':'guan1 bu2 shang4','找不到':'zhao3 bu2 dao4','看不清':'kan4 bu4 qing1','读不通':'du2 bu4 tong1','不敢':'bu4 gan3','不一样':'bu2 yi2 yang4','不出来':'bu4 chu1 lai2','不太一样':'bu2 tai4 yi2 yang4','一样':'yi2 yang4','一站一站':'yi2 zhan4 yi2 zhan4','一朵一朵':'yi4 duo3 yi4 duo3','一下':'yi2 xia4','一阵':'yi2 zhen4','一路上':'yi2 lu4 shang4','一张':'yi4 zhang1','一扇':'yi2 shan4','一盏':'yi4 zhan3','一座':'yi2 zuo4','一片':'yi2 pian4','一只':'yi4 zhi1','一只鸟也没有':'yi4 zhi1 niao3 ye3 mei2 you3','一群一群':'yi4 qun2 yi4 qun2','一圈一圈':'yi4 quan1 yi4 quan1','一支':'yi4 zhi1','一笑':'yi2 xiao4','一个':'yi2 ge4','哪一个':'na3 yi2 ge4','那一盏':'na4 yi4 zhan3','那一扇':'na4 yi2 shan4','那条':'na4 tiao2','望一望':'wang4 yi5 wang4','比一比':'bi3 yi5 bi3','照一照':'zhao4 yi5 zhao4','读一读':'du2 yi5 du2','换一换':'huan4 yi5 huan4','听一听':'ting1 yi5 ting1','找一找':'zhao3 yi5 zhao3','点一点':'dian3 yi5 dian3','指一指':'zhi3 yi5 zhi3','一起':'yi4 qi3','一条':'yi4 tiao2','一遍':'yi2 bian4','一块':'yi2 kuai4','一大一小':'yi2 da4 yi4 xiao3','一门':'yi4 men2','再一次':'zai4 yi2 ci4','再来一次':'zai4 lai2 yi2 ci4','小精灵':'xiao3 jing1 ling2','小演员':'xiao3 yan3 yuan2','什么样':'shen2 me5 yang4','什么':'shen2 me5','月亮':'yue4 liang5','地方':'di4 fang5','脑袋':'nao3 dai5','星星':'xing1 xing5','漆漆':'qi1 qi1','朋友':'peng2 you5','石片':'shi2 pian4','住':'zhu4','谁':'shei2','猫狗':'mao1 gou3','地图':'di4 tu2','手电筒':'shou3 dian4 tong3','念给':'nian4 gei3','挡着':'dang3 zhe5','踩对':'cai3 dui4','还差':'hai2 cha4','缺':'que1','照片':'zhao4 pian4','走一走':'zou3 yi5 zou3','停不下来':'ting2 bu2 xia4 lai2','一排':'yi4 pai2','一串':'yi2 chuan4','一句话':'yi2 ju4 hua4','一把':'yi4 ba3','转出来':'zhuan4 chu1 lai2','对不上':'dui4 bu2 shang4','一桶':'yi4 tong3','一道':'yi2 dao4','敲一次':'qiao1 yi2 ci4','问一问':'wen4 yi5 wen4','推不动':'tui1 bu2 dong4'}
+load_phrases_dict({k:[[p] for p in lazy_from] for k,v in FIX.items() if len(k)>1 for lazy_from in [[__import__('pypinyin.contrib.tone_convert',fromlist=['x']).to_tone(q) if q[-1]!='5' else q[:-1] for q in v.split()]] if len(lazy_from)==len(k)})
+P={'，':',','。':'.','！':'!','？':'?','、':',','：':','}
+def narr(t):
+    o=[]
+    for seg in re.findall(r'[\u4e00-\u9fff]+|[^\u4e00-\u9fff]',t):
+        if seg in P:o.append(P[seg])
+        elif re.match(r'[\u4e00-\u9fff]',seg):o+=lazy_pinyin(seg,style=Style.TONE3,neutral_tone_with_five=True)
+    return o
+def hear(y):
+    s=rec.create_stream();s.accept_waveform(SR,np.concatenate([np.zeros(int(SR*.4)),y,np.zeros(int(SR*.9))]).astype(np.float32));s.input_finished()
+    while rec.is_ready(s):rec.decode_stream(s)
+    return rec.get_result(s),rec.timestamps(s) if hasattr(rec,'timestamps') else []
+py=lambda t:[re.sub(r'\d','',x) for x in lazy_pinyin(re.sub(r'[^\u4e00-\u9fff]','',t),style=Style.TONE3)]
+def dist(a,b):
+    d=list(range(len(b)+1))
+    for i,x in enumerate(a,1):
+        p,d[0]=d[0],i
+        for j,z in enumerate(b,1):p,d[j]=d[j],min(d[j]+1,d[j-1]+1,p+(x!=z))
+    return d[-1]
+def trim(y):
+    e=np.convolve(np.abs(y),np.ones(160)/160,'same');ix=np.where(e>e.max()*.025)[0];return y[max(0,ix[0]-int(.02*SR)):min(len(y),ix[-1]+int(.07*SR))]
+def norm(y,g=.12):
+    y=y/np.sqrt((y[np.abs(y)>np.abs(y).max()*.1]**2).mean())*g;y=np.tanh(y*1.05)/1.05;k=int(.006*SR);y[:k]*=np.linspace(0,1,k);k=int(.04*SR);y[-k:]*=np.linspace(1,0,k);return np.clip(y,-.97,.97)
+def best(t,toks,scale,seeds):
+    want=py(t);c=[]
+    for sd in range(seeds):
+        mel,mag,a,b,n,cum,F=synth(toks,scale=scale,seed=sd,temp=.55 if sd%2 else .7);y=trim(istft(mag,a,b,256,n));h,ts=hear(norm(y));e=dist(want,py(h));dur=len(y)/SR;c.append((e+abs(dur-(.25*len(want)+.1+.25*sum(x in',.!?' for x in toks[:-1])))*.8,e,sd,y,h,ts))
+        if e==0 and sd>=min(2,seeds-1):break
+    return min(c,key=lambda x:x[0])
+def enc(y,f,br):
+    import wave;w=wave.open(f+'.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close();subprocess.run(['ffmpeg','-v','error','-y','-i',f+'.wav','-codec:a','libmp3lame','-b:a',br,f+'.mp3'],check=True);return base64.b64encode(open(f+'.mp3','rb').read()).decode()
+if __name__=='__main__':
+    k,n=int(sys.argv[2]),int(sys.argv[3]);O='/home/user/zw/dl/v2/';os.makedirs(O,exist_ok=True);out={};bad=[]
+    if sys.argv[1]=='w':T=[(t,surface(t)+['.'],1.08) for t in sorted(json.load(open('/home/user/zw/dl/texts.json')),key=len) if len(t)>1 and all(c in R for c in t)]
+    else:T=[(t,narr(t),1.02) for t in json.load(open('/home/user/zw/dl/narr.json')) if len(t)>1]
+    if len(sys.argv)>4:  # 只重做听着不对的和缺的
+        have={};[have.update(json.load(open(O+f)) if os.path.exists(O+f) else {}) for f in (f'{sys.argv[1]}-0.json',f'{sys.argv[1]}-1.json')];BAD=set(json.load(open(O+'bad.json')));T=[x for x in T if x[0] in BAD or x[0] not in have]
+    for i,(t,toks,sc) in enumerate(T):
+        if i%n!=k:continue
+        miss=[x for x in toks if x not in TOK]
+        if miss:print('没有这个音',t,miss);continue
+        s,e,sd,y,h,ts=best(t,toks,sc,(40 if len(sys.argv)>4 else 8) if sys.argv[1]=='w' else (24 if len(sys.argv)>4 else 5));y=norm(y);d=len(y)/SR;z=re.sub(r'[^\u4e00-\u9fff]','',t);L=len(z)
+        m=[0]+[max(.12*(q+1),min(d-.1,ts[q+1]-ts[0])) for q in range(L-1)] if len(ts)==L else [d*q/L for q in range(L)]
+        out[t]=[enc(y,O+f'{sys.argv[1]}{"x" if len(sys.argv)>4 else ""}{i:03d}','32k'),[round(float(v),3) for v in m],round(d,3)] if sys.argv[1]=='w' else [enc(y,O+f'{sys.argv[1]}{"x" if len(sys.argv)>4 else ""}{i:03d}','32k'),round(d,3)]
+        if e:bad.append((t,h,e))
+    json.dump(out,open(O+f'{sys.argv[1]}-{k}{"x" if len(sys.argv)>4 else ""}.json','w'),ensure_ascii=False);print(k,len(out),'听着不对的',bad)

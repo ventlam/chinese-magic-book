@@ -1,0 +1,27 @@
+// 换装：过关挑一件能反复换、能不要；衣柜里能戴能摘；旧存档和合并；拍照。node tools/wear.js 宽x高 名字
+const {go}=require('./lib2.js');(async()=>{const [sz='1280x800',n='wr']=process.argv.slice(2),[W,H]=sz.split('x').map(Number);const h=await go({W,H,lo:1,fast:true,touch:W<900,site:process.env.SITE}),p=h.page,E=[];p.on('pageerror',e=>E.push(e.message));let bad=0;const T=(t,ok,x='')=>{if(!ok)bad++;console.log(ok?'✓':'✗',t,ok?'':x)};
+const st=()=>p.evaluate(()=>{const q=window.__z.app.p,a=window.__z.app,s=(a.g?.play||a.scene)?.sprite;return{own:q.own||[],wear:q.wear||[],put:s?.put?.length,sel:[...document.querySelectorAll('.gift .opt.sel')].map(b=>b.getAttribute('aria-label')),dis:document.querySelectorAll('.done .gift .opt:disabled').length,flag:Object.keys(q.flags).filter(k=>k[0]==='w'),t:document.querySelector('.gift p')?.textContent}});
+const tap=async s=>{const b=p.locator(s).first();await b.scrollIntoViewIfNeeded();W<900?await b.tap({timeout:4000}):await b.click({timeout:4000});await p.waitForTimeout(120)};
+// 真的走到第一组最后，弹出结束卡
+await p.evaluate(async()=>{const {app,S}=window.__z;const L=(await import('./js/levels/index.js')).LEVELS;app.p=S.addProfile(0);const q=app.p;'开门灯关我你来去大小'.split('').forEach(c=>S.log(q,{itemId:c,taskId:'t',evidence:'exposed',result:'seen'}));q.pos={unit:1,beat:L[1].beats.length-1,v:3};document.querySelector('#over').hidden=true;app.scene?.dispose();app.scene=null;app.start({unit:1});});
+for(let i=0;i<120;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>!!document.querySelector('.sheet.done')))break;const g=await p.evaluate(()=>{const b=document.querySelector('.sheet.act .go');if(b&&!b.disabled&&!document.querySelector('#over').hidden){b.click();return 1}});}
+await p.evaluate(()=>{window.__z.app.st.covered=true});let a=await st();T('结束卡上有三件可挑',await p.locator('.done .gift .opt').count()===3,JSON.stringify(a));await h.snap(n+'-1');
+await tap('.done .gift .opt[aria-label="小红花"]');a=await st();T('戴上小红花',a.wear.join()==='flower'&&a.own.join()==='flower'&&a.put===1&&a.dis===0,JSON.stringify(a));
+await tap('.done .gift .opt[aria-label="红围巾"]');a=await st();T('再点红围巾，就换成红围巾，只收一件',a.wear.join()==='scarf'&&a.own.join()==='scarf'&&a.sel.join()==='红围巾',JSON.stringify(a));
+await tap('.done .gift .opt[aria-label="圆眼镜"]');await tap('.done .gift .opt[aria-label="小红花"]');a=await st();T('来回换四次，还是一件',a.own.join()==='flower'&&a.put===1,JSON.stringify(a));await h.snap(n+'-2');
+await tap('.done .gift .opt[aria-label="小红花"]');a=await st();T('再点一下，摘下来，可以重新挑',!a.own.length&&!a.wear.length&&a.put===0&&!a.flag.length,JSON.stringify(a));
+await tap('.done .gift .opt[aria-label="小红花"]');
+// 第二次结束卡：已经有一件，能打开衣柜
+await p.evaluate(async()=>{const {app}=window.__z;app.sessionEnd({...app.g,play:app.g.play,unit:2,round:0,doneRound:true,newToday:'',got:3},false)});await p.waitForTimeout(200);
+await tap('.done .gift .opt[aria-label="小王冠"]').catch(()=>0);const lab=await p.evaluate(()=>[...document.querySelectorAll('.done .gift .opt')].map(b=>b.getAttribute('aria-label')));T('下一次给的是没收过的三件',lab.join()==='红围巾,圆眼镜,小挎包',lab.join());
+await tap('.done .gift .opt[aria-label="圆眼镜"]');a=await st();T('花和眼镜一起戴',a.wear.join()==='flower,glasses'&&a.put===2,JSON.stringify(a));
+await tap('.done .gift .ghost');await tap('.closet .opt[aria-label="小红花"]');a=await st();T('衣柜里把花摘下来，花还留着',a.wear.join()==='glasses'&&a.own.join()==='flower,glasses',JSON.stringify(a));await h.snap(n+'-3');await tap('.closet>.row .solid');
+await tap('.done .gift .opt[aria-label="红围巾"]');a=await st();T('回到结束卡还能换，花不会自己跑回来',a.wear.join()==='scarf'&&a.own.join()==='flower,scarf',JSON.stringify(a));
+// 书桌上的换装
+await p.evaluate(()=>{const {app,S}=window.__z;app.p.own=['flower','scarf','crown','bow'];app.p.wear=['scarf','flower'];S.save();app.leave()});await p.waitForTimeout(900);await h.snap(n+'-4');await p.evaluate(()=>{window.__z.app.st.covered=true});await tap('.dressup');await tap('.closet .opt[aria-label="小王冠"]');a=await st();T('书桌上点换装：戴王冠，花自动摘下',a.wear.join()==='scarf,crown'&&a.put===2,JSON.stringify(a));await tap('.closet .opt[aria-label="小红花"]');a=await st();T('再换回小红花',a.wear.join()==='scarf,flower',JSON.stringify(a));await h.snap(n+'-5');
+const sm=await p.evaluate(()=>[...document.querySelectorAll('.closet button')].map(b=>{const r=b.getBoundingClientRect();return[b.getAttribute('aria-label')||b.textContent,r.width|0,r.height|0,r.left|0,r.right|0]}).filter(x=>x[1]<48||x[2]<48||x[3]<0||x[4]>innerWidth));T('按钮够大，没有出界',!sm.length,JSON.stringify(sm));
+await tap('.closet>.row .solid');await p.reload();await p.waitForFunction(()=>window.__z?.app?.p);await p.waitForTimeout(500);a=await st();T('关掉再打开，穿戴还在',a.wear.join()==='scarf,flower'&&a.own.length===4,JSON.stringify(a));
+// 旧存档：以前戴上就锁住的
+const o=await p.evaluate(async()=>{const {app,S}=window.__z;const q=app.p;delete q.own;q.wear=['scarf','flower','crown'];S.save();await app.home();return{own:q.own,wear:q.wear,btn:!!document.querySelector('.dressup')}});T('旧存档里戴过的都收进衣柜，能接着换',o.own.length===3&&o.wear.join()==='scarf,crown'&&o.btn,JSON.stringify(o));
+const m=await p.evaluate(()=>{const {app,S}=window.__z;const t=JSON.parse(S.exportText());const k=app.p.id;t.profiles[k].own=['bell'];t.profiles[k].wear=['bell'];S.merge(S.readBackup(JSON.stringify(t)));return[app.p.own.length,app.p.wear.join()]});T('合并备份：衣服合在一起，身上穿的不变',m[0]===4&&m[1]==='scarf,crown',JSON.stringify(m));
+T('没有报错',!E.length,E.join('|'));console.log(bad?`${bad} 处没过`:'全部通过');await h.close();})().catch(e=>{console.error(e.message.slice(0,600));process.exit(1)});

@@ -1,0 +1,1 @@
+const {open}=require('./serve.js');(async()=>{const [,,pg,out,W=1200,H=800,q='']=process.argv;const o=await open({W:+W,H:+H,page:pg,q});await o.page.screenshot({path:out,timeout:60000});await o.close();})().catch(e=>{console.error(e.message);process.exit(1)});

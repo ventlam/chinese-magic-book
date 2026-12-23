@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset=utf-8><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script type=module>
+import { Stage, W, D } from './js/stage.js'; import { doll, sprite, pet, bird } from './js/actors.js';
+const q=new URLSearchParams(location.search); const st=new Stage(document.getElementById('c')); st.pad={t:+q.get('pt')||10,b:+q.get('pb')||10,l:0,r:0};
+const m=await import('./js/scenes/'+(q.get('s')||'door')+'.js'); const t0=performance.now(); const S=m.build(); console.log('build ms',performance.now()-t0); st.world.add(S.g); st.mood(S.mood,.01);
+window.__z={st,S,doll,sprite,pet,bird}; m.demo?.(st,S,{doll,sprite,pet,bird,q});
+if((q.get('s')||'door')==='door'){const d=doll(+q.get('d')||0);d.g.position.set(-1.5,S.G,1.9);st.world.add(d.g);const p=sprite();p.g.position.set(1.0,S.G,1.7);st.world.add(p.g);st.ticks.add(dt=>p.tick(dt));if(q.get('on')){S.door.big.set(1);S.lamp.big.lit(true);S.lamp.small.lit(true);S.door.small.set(1)}st.ticks.add(()=>[S.lamp.big,S.lamp.small].forEach(l=>l.face(st.cam)));}
+st.look(S.box[q.get('b')||'full'],q.get('el')?+q.get('el'):undefined,true);
+</script>
+<script type=module>if(/home=1/.test(location.search)){const {props}=await import('./js/scenes/table.js');const f=()=>{if(!window.__z)return setTimeout(f,50);window.__z.st.world.add(props());window.__z.st.look([-9.4,9.4,-1,4.6,-5.6,5.6],.62,true)};f();}</script>

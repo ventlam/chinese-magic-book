@@ -1,0 +1,6 @@
+# 生成的数据和第三方代码：不显示逐行差异，不计入语言统计
+site/data/narr*.js -diff linguist-generated
+site/data/voice*.js -diff linguist-generated
+site/data/outline.js -diff linguist-generated
+site/data/curriculum.js -diff linguist-generated
+site/js/three.js -diff linguist-vendored

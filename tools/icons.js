@@ -1,0 +1,1 @@
+const {open}=require('./serve.js');(async()=>{const o=await open({page:'icon.svg',q:'',ready:null,W:512,H:512});for(const n of [512,192]){await o.page.setViewportSize({width:n,height:n});await o.page.screenshot({path:__dirname+'/../site/icon-'+n+'.png',omitBackground:true});}await o.close();})();

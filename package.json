@@ -1,0 +1,13 @@
+{
+  "name": "chinese-magic-book",
+  "version": "1.0.0",
+  "description": "汉字造物书：给大班到一年级孩子的识字纸上剧场",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node serve.mjs",
+    "build": "node build.mjs",
+    "test": "node tools/test_levels.mjs && node tools/test_schedule.mjs && node --test test/core.test.mjs"
+  }
+}
