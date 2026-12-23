@@ -106,6 +106,28 @@ test('旁白里每一句关卡台词都有录音', async () => {
   }
 });
 
+// 错选项填进去也能读成话，孩子选了会被判错。查出来过的读法都记在这里，下面的测试不让它们再出现
+const READABLE = [
+  /爸妈|妈爸|家妈妈|妈妈有|妈妈在了|我[有的]回/, // 家里人
+  /[猫狗灯](来|去|大|小|关)门/, /狗有猫/, /看小狗/, /里大灯|来大灯/, /门外下小猫|门里下猫/, // 小屋
+  /一[看有]/, /三大鸟/, /来在门/, /有在门/, // 湖边
+  /有[我你]的/, /是你[了不]/, /的[不来]在/, /大口[的在]/, /下的手/, // 小镇
+  /口了：/, /你[在家了]！/, // 长街
+  /有.{0,2}了[，。]/, /有了月/, /日子/, /星日/, /有[来去]/, // 高山
+];
+
+test('补字题至少有两个错选项，填进去都不能读成话', () => {
+  for (const level of Object.values(LEVELS)) {
+    const own = Object.entries(level.gaps || {}).flatMap(([c, list]) => list.map(([t, wrong]) => [t, c, wrong]));
+    const inPlay = level.beats.filter((b) => b.t === 'gap').flatMap((b) => b.list || []);
+    for (const [text, right, wrong] of [...own, ...inPlay]) {
+      assert.ok(new Set(wrong).size >= 2 && !wrong.includes(right), text);
+      const reads = wrong.map((c) => text.replace('□', c)).filter((t) => READABLE.some((r) => r.test(t)));
+      assert.deepEqual(reads, [], level.title);
+    }
+  }
+});
+
 test('备份导出后能读回，重复合并不会多出记录', () => {
   store.reset();
   const p = store.addProfile(0);
