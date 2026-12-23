@@ -11,7 +11,7 @@ for fam in('serif','sans'):
             with tarfile.open([f'/home/user/zw/dl/{x}' for x in os.listdir('/home/user/zw/dl') if x.startswith(f'fontsource-noto-{fam}-sc')][0]) as t:
                 open(o,'wb').write(t.extractfile(f'package/files/noto-{fam}-sc-chinese-simplified-{w}-normal.woff2').read());open('/home/user/zw/site/OFL-Noto.txt','wb').write(t.extractfile('package/LICENSE').read())
 f=TTFont('/home/user/zw/dl/f/serif700.woff2');gs=f.getGlyphSet();cm=f.getBestCmap();U=f['head'].unitsPerEm
-chars='开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不汉字造物书'
+chars='开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花汉字造物书'
 out={}
 for c in chars:
     pen=DecomposingRecordingPen(gs);gs[cm[ord(c)]].draw(pen);cs=[];cur=None

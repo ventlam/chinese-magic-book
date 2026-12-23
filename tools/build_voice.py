@@ -2,8 +2,10 @@
 import json,os,subprocess,numpy as np,parselmouth,base64,sys
 from parselmouth.praat import call
 SR=24000;D='/home/user/zw/dl/syl/'
-R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3'.split()))
+R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1'.split()))
 SPEC={'看门':'kan1 men2','只有':'zhi3 you3'}
+# 轻声：第二个字念得又短又轻
+LIGHT={'爸爸':'ba4 ba5','妈妈':'ma1 ma5','星星':'xing1 xing5'}
 def surface(t):
     s=SPEC[t].split() if t in SPEC else [R[c] for c in t];n=len(s);lex=s[:]
     if t in SPEC and len(s)>1 and lex[0][-1]=='3' and lex[1][-1]=='3':s[0]=s[0][:-1]+'2'
@@ -21,6 +23,9 @@ def surface(t):
             else:
                 for q in range(j-2,i-1,-2):s[q]=s[q][:-1]+'2'
         i=max(j,i+1)
+    for w,v in LIGHT.items():
+        k=t.find(w)
+        while k>=0:s[k+1]=v.split()[1] if v[-1]=='5' else s[k+1];k=t.find(w,k+1)
     return s
 import tarfile
 TG=tarfile.open('/home/user/dl/hanzikite-pinyin-mp3-1.0.0.tgz')
@@ -28,7 +33,7 @@ def ensure(f):
     if os.path.exists(D+f+'.wav'):return
     open(D+f+'.mp3','wb').write(TG.extractfile(f'package/mp3/{f}.mp3').read());subprocess.run(['ffmpeg','-v','error','-y','-i',D+f+'.mp3','-af','highpass=f=70','-ac','1','-ar','24000',D+f+'.wav'],check=True)
 def wav(s,mid=False):
-    f={'li5':'li3'}.get(s,s);ensure(f);x=parselmouth.Sound(D+f+'.wav');y=x.values[0].copy();e=np.convolve(np.abs(y),np.ones(240)/240,'same');m=e.max();ix=np.where(e>m*(.035 if s[-1]!='3' else .05))[0];iz=np.where(e>m*(.2 if mid else .07))[0];a=max(0,ix[0]-int(.012*SR));b=min(len(y),(iz[-1] if mid is not None else ix[-1])+int(.02*SR));return y[a:b]
+    f={'li5':'li3','zi5':'zi3'}.get(s,s);ensure(f);x=parselmouth.Sound(D+f+'.wav');y=x.values[0].copy();e=np.convolve(np.abs(y),np.ones(240)/240,'same');m=e.max();ix=np.where(e>m*(.035 if s[-1]!='3' else .05))[0];iz=np.where(e>m*(.2 if mid else .07))[0];a=max(0,ix[0]-int(.012*SR));b=min(len(y),(iz[-1] if mid is not None else ix[-1])+int(.02*SR));return y[a:b]
 def full(s):
     y=wav(s,None);y=y/np.sqrt((y[np.abs(y)>np.abs(y).max()*.1]**2).mean())*.13;n=int(.008*SR);y[:n]*=np.linspace(0,1,n);n=int(.05*SR);y[-n:]*=np.linspace(1,0,n);return np.clip(y,-.95,.95)
 LONG=('x','sh','zh','q','k','s','f')
@@ -61,15 +66,10 @@ def clause(t):
         a,b=st[i],st[i+1];r=tg[i]/(b-a);r=max(.3,min(1.4,r));call(DT,'Add point',a+e,r);call(DT,'Add point',b-e,r)
     call([mn,DT],'Replace duration tier');y=call(mn,'Get resynthesis (overlap-add)').values[0].copy();y=y/np.sqrt((y[np.abs(y)>np.abs(y).max()*.1]**2).mean())*.13;y=np.clip(y,-.95,.95);k=int(.05*SR);y[-k:]*=np.linspace(1,0,k)
     out=[0];[out.append(out[-1]+max(.3,min(1.4,tg[i]/(st[i+1]-st[i])))*(st[i+1]-st[i])) for i in range(n)];return y,[round(v,3) for v in out[:-1]],ss
-if __name__=='__main__':
-    T=json.load(open('/home/user/zw/dl/texts.json'));O='/home/user/zw/dl/clip/';os.makedirs(O,exist_ok=True);man={};U={}
-    unit={};order=''.join(R)
-    for t in sorted(T,key=len):
-        if len(t)==1 and t in R:y,m,ss=full(R[t]),[0],[R[t]]
-        else:y,m,ss=clause(t)
-        g=1 if all(order.index(c)<10 for c in t) else 2 if all(order.index(c)<20 for c in t) else 3 if all(order.index(c)<30 for c in t) else 0
-        f=O+f'{len(man):03d}';parselmouth.Sound(y,SR).save(f+'.wav','WAV');subprocess.run(['ffmpeg','-v','error','-y','-i',f+'.wav','-codec:a','libmp3lame','-b:a','40k',f+'.mp3'],check=True)
-        man[t]=dict(d=round(len(y)/SR,3),m=m,s=' '.join(ss),f=f+'.mp3',g=g)
-    json.dump(man,open('/home/user/zw/dl/voice.json','w'),ensure_ascii=False)
-    for g in(0,1,2,3):
-        o={t:[base64.b64encode(open(v['f'],'rb').read()).decode(),v['m'],v['d']] for t,v in man.items() if v['g']==g};p=f'/home/user/zw/site/data/voice{g}.js';open(p,'w').write('// 单字是真人录音（@hanzikite/pinyin-mp3，Unlicense），词句由这些录音接成\nexport default '+json.dumps(o,ensure_ascii=False,separators=(',',':'))+';\n');print(g,len(o),os.path.getsize(p)//1024,'KB')
+if __name__=='__main__': # 只出单字；词句由 build_voice2.py 合成，pack_voice.py 装进 site/data
+    T=[t for t in json.load(open('/home/user/zw/dl/texts.json')) if len(t)==1 and t in R];O='/home/user/zw/dl/clip/';os.makedirs(O,exist_ok=True);V='/home/user/zw/dl/voice.json';man=json.load(open(V)) if os.path.exists(V) else {}
+    for t in T:
+        if t in man:continue
+        y=full(R[t]);f=O+'zi-'+R[t];parselmouth.Sound(y,SR).save(f+'.wav','WAV');subprocess.run(['ffmpeg','-v','error','-y','-i',f+'.wav','-codec:a','libmp3lame','-b:a','40k',f+'.mp3'],check=True)
+        man[t]=dict(d=round(len(y)/SR,3),m=[0],s=R[t],f=f+'.mp3')
+    json.dump(man,open(V,'w'),ensure_ascii=False);print(len(T),'个单字')
