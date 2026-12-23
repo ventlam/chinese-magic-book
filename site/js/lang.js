@@ -31,6 +31,11 @@ export function lake(t) {
   if ((m = s.match(/^(大|小)鱼在水里，(大|小)鸟在(水上|门里|门外)$/))) return { expect: { fish: SZ[m[1]], bird: SZ[m[2]], place: LP[m[3]] }, kind: 'where' }; if ((m = s.match(/^(大|小)鸟在(水上|门里|门外)，(大|小)鱼在水里$/))) return { expect: { fish: SZ[m[3]], bird: SZ[m[1]], place: LP[m[2]] }, kind: 'where' };
   if ((m = s.match(/^(大|小)鸟在(水上|门里|门外)，(大|小)鸟在(水上|门里|门外)$/)) && m[1] !== m[3]) return { expect: { ['bird-' + SZ[m[1]]]: LP[m[2]], ['bird-' + SZ[m[3]]]: LP[m[4]] }, kind: 'two' };
   if ((m = s.match(/^(大|小)鸟飞(来|去)了?$/))) return { expect: { dir: m[2] === '来' ? 'come' : 'go' }, kind: 'dir' };
+  // 这几句只给补字题用：台上能演，但没有配“照着安排”的选项（plain）
+  if ((m = s.match(/^([一二三])只鸟$/))) return { expect: { count: NUM[m[1]] }, kind: 'birds', plain: true };
+  if ((m = s.match(/^([一二三])只(猫|狗)在(门里|门外|门口)$/))) return { expect: { count: NUM[m[1]], pet: CR[m[2]], place: LP[m[3]] || 'step' }, kind: 'pets', plain: true };
+  if (s === '小鸟飞了') return { expect: { now: 'no-out' }, kind: 'now', plain: true };
+  if ((m = s.match(/^(大|小)(猫|狗)不在(门里|门外)了$/))) return { expect: { pet: CR[m[2]], size: SZ[m[1]], from: LP[m[3]] }, kind: 'left', plain: true };
   return null;
 }
 // 第四组：近处还是远处、谁的、眼睛和耳朵多大
