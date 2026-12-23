@@ -128,6 +128,18 @@ test('补字题至少有两个错选项，填进去都不能读成话', () => {
   }
 });
 
+test('补字题补好以后都能演，复习时才会出；只给补字用的句子不拿来出读纸条的题', () => {
+  for (const level of Object.values(LEVELS)) {
+    const known = new Set(ORDER.slice(0, level.unit * 10));
+    for (const [c, list] of Object.entries(level.gaps || {}))
+      for (const [t] of list) {
+        const text = t.replace('□', c), got = LANG[level.lang](text);
+        assert.ok(got, `演不出来：${text}`);
+        if (got.plain) assert.equal(level.ui(text, known), null, text);
+      }
+  }
+});
+
 test('备份导出后能读回，重复合并不会多出记录', () => {
   store.reset();
   const p = store.addProfile(0);
