@@ -10,6 +10,8 @@ export const roundsOf = (L) => { const r = []; L.beats.forEach((b) => { (r[b.r] 
 export function candidates(L, known, { decide = '', unseen, only, texts } = {}) { return (texts || L.pool()).filter((t) => !unknown(t, known).length && (!only || only(t))).map((t) => { const ui = L.ui(t, known); return ui && { t, ui, d: deciders(L.lang, t, ui.slots) }; }).filter((x) => x && x.d.length && [...decide].every((c) => x.d.includes(c)) && (!unseen || unseen(x.t))); }
 export const pickOne = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 export function shuffle(a, r = Math.random) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// 排一串题：挨着的两个不一样，每个字出现的次数差不多。排到最后只剩刚出过的那个字，就整串重排，不会一直等下去
+export function spread(set, n) { const max = Math.ceil(n / set.length); for (let t = 0; t < 200; t++) { const o = []; while (o.length < n) { const can = set.filter((c) => c !== o[o.length - 1] && o.filter((x) => x === c).length < max); if (!can.length) break; o.push(pickOne(can)); } if (o.length === n) return o; } return Array.from({ length: n }, (_, i) => set[i % set.length]); }
 export { LANG, han };
 // 旧进度放到哪里：关卡重做过的，落到同一回合的开头；以前演完最后一组停在那里、后来又加了新的一组，就从新的那组开始
 export function settle(pos) {

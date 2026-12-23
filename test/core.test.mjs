@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { GAP, fresh, introduce, attempt, slipBack } from '../site/js/schedule.js';
-import { LANG, LEVELS, LAST, settle } from '../site/js/levels/index.js';
+import { LANG, LEVELS, LAST, settle, spread } from '../site/js/levels/index.js';
 import { CHARS, ORDER, UNITS } from '../site/js/course.js';
 import { ALLWORDS } from '../site/js/words.js';
 import * as store from '../site/js/store.js';
@@ -103,6 +103,15 @@ test('旁白里每一句关卡台词都有录音', async () => {
     for (const i of [0, level.unit]) Object.assign(told, (await import(`../site/data/narr${i}.js`)).default);
     const lines = [level.guide, level.free?.say, ...level.acts.map((a) => a.goal), ...Object.values(level.meet).map((m) => m.say), ...level.beats.flatMap((b) => [b.say, b.end, b.after])];
     assert.deepEqual(lines.filter((t) => t && t.length > 1 && !told[t]), [], level.title);
+  }
+});
+
+test('敲鼓的题每次都排得出来，挨着的两个不一样', () => {
+  for (let i = 0; i < 5000; i++) {
+    const seq = spread(['一', '二', '三'], 8);
+    assert.equal(seq.length, 8);
+    assert.ok(seq.every((c, k) => c !== seq[k - 1]), seq.join(''));
+    assert.equal(new Set(seq).size, 3);
   }
 });
 

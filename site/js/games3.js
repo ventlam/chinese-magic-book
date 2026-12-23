@@ -6,7 +6,7 @@ import { el, I } from './ui.js';
 import * as Pics from './pics.js';
 import * as S from './store.js';
 import { LANG } from './lang.js';
-import { shuffle, pickOne } from './levels/index.js';
+import { shuffle, spread } from './levels/index.js';
 import { wordFor } from './words.js';
 import { DOT } from './games2.js';
 
@@ -21,7 +21,7 @@ export const GAMES3 = {
 
   // ---- 打鼓叫船：帆上写着几，就敲几下 ----
   async drum(b) {
-    const P = this.play, st = this.st, w = P.w, seq = [], n = b.n || 8; P.clear(); P.home(); P.S.moored.visible = false; await this.tell(b.say, true); while (seq.length < n) { const c = pickOne(shuffle([...b.set])); if (c !== seq[seq.length - 1] && seq.filter((x) => x === c).length < Math.ceil(n / 3)) seq.push(c); }
+    const P = this.play, st = this.st, w = P.w, seq = [], n = b.n || 8; P.clear(); P.home(); P.S.moored.visible = false; await this.tell(b.say, true); seq.push(...spread([...b.set], n));
     for (const [i, c] of seq.entries()) { if (this.dead) return; const want = numOf(c), m = P.boat(i % 2 === 0), run = S.runId(), gx = 2.3, v = 2.6 + i * .28; let att = 1, sail = true, wob = 0; m.position.set(6.4, .34, 1.25); w.add(m); P.boats.push(m); const f = this.tickOn((dt, t) => { if (sail) m.position.x = Math.max(gx, m.position.x - v * dt); m.rotation.z = Math.sin(t * 1.9 + i) * .035 + wob * Math.sin(t * 24) * .12; wob = Math.max(0, wob - dt * 1.6); }), tag = this.ui.tag({ cls: 'lab sail', html: `<b>${c}</b>`, label: '船帆上的字', at: m.position, dy: innerWidth < 560 ? -44 : -72 });
       for (;;) { let hits = 0, over = false; const got = att > 5 ? want : await new Promise((r) => { let tm; const row = el('div', { class: 'dotbox' }), show = () => row.replaceChildren(DOT(att > 2 ? Math.max(want, hits) : hits, hits)); const d = el('button', { class: 'drumb', 'aria-label': '敲鼓', html: DRUM, on: { click: () => { if (over) return; hits++; this.snd.boom(hits - 1); P.ripple(V3(-.1 + hits * .5, .37, 2.5), 1); d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit'); show(); clearTimeout(tm); tm = setTimeout(() => { over = true; r(hits); }, this.app.fast ? 330 : 1500); } } }); show(); this.ui.fill(row, d); this.now = { t: 'do', gap: 70, ok: () => hits < want && !over ? d : null, no: () => over || hits > want ? null : d }; }); if (this.dead) return; const ok = got === want; this.note1(c, ok, { id: b.id, ctx: 'drum:' + (i % 3), att, hint: att > 2 ? 3 : 0, run, conf: NUM[got] || undefined });
         if (ok) { this.snd.say(c); st.wait(.55).then(() => this.snd.horn(i % 2 === 0 && i > 5)); if (att <= 5) this.score(m.position.clone().add(V3(0, .8, 0))); this.ui.untag(tag); sail = false; f(); const a = m.position.clone(), to = V3(.95 + i * .56, .36, -.35 - (i % 2) * .4); st.tw(.8, (e, k) => { m.position.lerpVectors(a, to, e); m.scale.setScalar(1 - e * .42); m.rotation.z = Math.sin(k * 9) * .06 * (1 - k); }, E.io); await st.wait(.3); break; }
