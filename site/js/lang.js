@@ -33,10 +33,38 @@ export function lake(t) {
   if ((m = s.match(/^(大|小)鸟飞(来|去)了?$/))) return { expect: { dir: m[2] === '来' ? 'come' : 'go' }, kind: 'dir' };
   return null;
 }
-export const LANG = { door, rooms, lake };
+// 第四组：近处还是远处、谁的、眼睛和耳朵多大
+const OWN = { 我: 'child', 你: 'sprite' }, FAR = { 这: 'near', 那: 'far' }, PET = { 猫: 'cat', 狗: 'dog' };
+export function town(t) {
+  const cs = split(t); let m;
+  const own = cs.map((c) => c.match(/^(这|那)只(猫|狗)是(我|你)的$/)); if (own.every(Boolean)) { if (own.length === 1) { m = own[0]; return { expect: { pet: FAR[m[1]] + '-' + PET[m[2]], owner: OWN[m[3]] }, kind: 'own1' }; } if (own.length !== 2 || own[0][1] === own[1][1]) return null; const e = {}, pets = {}; own.forEach((q) => { e[FAR[q[1]]] = OWN[q[3]]; pets[FAR[q[1]]] = PET[q[2]]; }); return { expect: { near: e.near, far: e.far }, kind: 'own', pets, order: own.map((q) => FAR[q[1]]) }; }
+  if (cs.length === 1 && (m = cs[0].match(/^(谁|小猫|小狗)的手在(我|你)的(头|手)上$/))) { const e = { at: OWN[m[2]] + '-' + (m[3] === '头' ? 'head' : 'hand') }; if (m[1] !== '谁') e.hand = PET[m[1][1]]; return { expect: e.hand ? { hand: e.hand, at: e.at } : e, kind: 'hand' }; }
+  if ((cs.length === 3 || cs.length === 2) && (m = cs.join('，').match(/^(?:门口的)?(小|大)(猫|狗)，(眼|耳)(大|小)，(眼|耳)(大|小)$/)) && m[3] !== m[5]) { const e = { [m[3]]: SZ[m[4]], [m[5]]: SZ[m[6]] }; return { expect: { eye: e.眼, ear: e.耳 }, kind: 'face', pet: PET[m[2]], big: m[1] === '大' }; }
+  if (cs.length === 2) { const d = cs.map((c) => c.match(/^(大|小)门上有(大|小)口子$/)); if (d.every(Boolean) && d[0][1] !== d[1][1]) { const e = {}; d.forEach((q) => { e[SZ[q[1]]] = SZ[q[2]]; }); return { expect: { 'gate-big': e.big, 'gate-small': e.small }, kind: 'holes' }; } }
+  return null;
+}
+// 第五组：谁在家、谁爱谁、谁在门口说话
+export const FAMILY = ['dad', 'mum', 'child', 'sprite', 'dog']; const WHO = { 爸爸: 'dad', 妈妈: 'mum', 我: 'child', 你: 'sprite', 小狗: 'dog', 狗: 'dog' }, PX = '(爸爸|妈妈|我|你|小狗|狗)';
+export function home(t) {
+  const s = t.replace(/[“”]/g, '').replace(/：/g, ''), cs = split(s); let m; if (!cs.length) return null;
+  if (cs.length === 1 && (m = cs[0].match(new RegExp(`^${PX}爱${PX}(?:和${PX})?$`)))) { const [f, a, b] = [m[1], m[2], m[3]].map((x) => WHO[x]); if (f === a || f === b || a === b) return null; const to = b ? FAMILY.filter((k) => k === a || k === b).join('+') : a; return { expect: { from: f, to }, kind: 'love' }; }
+  if (cs.length === 1 && (m = cs[0].match(/^(有人|爸爸|妈妈|小狗)在门(口|里|外)说你好$/))) return { expect: { who: m[1] === '有人' ? 'some' : WHO[m[1]], place: PL['门' + m[2]] }, kind: 'greet' };
+  const e = Object.fromEntries(FAMILY.map((k) => [k, 'out'])), seen = new Set(), order = [], put = (k, v) => { if (seen.has(k)) return false; seen.add(k); e[k] = v; if (v === 'in') order.push(k); return true; };
+  for (const c of cs) { if ((m = c.match(/^(大人|大家)(?:也)?(?:回家了|在家)$/))) { if (!(m[1] === '大人' ? ['dad', 'mum'] : FAMILY).every((k) => put(k, 'in'))) return null; } else if ((m = c.match(new RegExp(`^${PX}(?:和${PX})?也?(不)?(?:回家了?|在家)$`)))) { if (m[3] && /了$/.test(c)) return null; if (!m[3] && /回家$/.test(c)) return null; for (const x of [m[1], m[2]].filter(Boolean)) if (!put(WHO[x], m[3] ? 'out' : 'in')) return null; } else return null; }
+  return order.length ? { expect: e, kind: 'home', order } : null;
+}
+// 第六组：山上山下、天上有什么、风把什么吹到哪儿
+export const SKY = ['sun', 'moon', 'star', 'cloud']; const W6 = { 云: 'cloud', 雨: 'rain', 花: 'flower' }, SK = { 日: 'sun', 月: 'moon', 星星: 'star', 云: 'cloud' };
+export function hill(t) {
+  const cs = split(t); let m;
+  if (cs.length === 2) { const q = cs.map((c) => c.match(/^山(上|下)有(云|雨|花)$/)); if (q.every(Boolean) && q[0][1] !== q[1][1]) { const e = {}; q.forEach((x) => { e[x[1] === '上' ? 'peak' : 'foot'] = W6[x[2]]; }); return { expect: { peak: e.peak, foot: e.foot }, kind: 'hill', order: q.map((x) => x[1] === '上' ? 'peak' : 'foot') }; } }
+  if (cs.length === 2 && cs[0] === '风一来' && (m = cs[1].match(/^(火花|花|云|小鸟)飞(上|下)了(天|山)$/))) { if (m[2] === '下' && m[3] === '天') return null; return { expect: { what: { 火花: 'spark', 花: 'petal', 云: 'cloud', 小鸟: 'bird' }[m[1]], to: m[3] === '天' ? 'sky' : m[2] === '上' ? 'peak' : 'foot' }, kind: 'wind' }; }
+  const e = Object.fromEntries(SKY.map((k) => [k, 'out'])), order = []; for (const [i, c] of cs.entries()) { if (!(m = c.match(/^(天上|也)有(日月|(?:日|月|云|星星)(?:和(?:日|月|云|星星))?)$/)) || (m[1] === '天上') !== (i === 0)) return null; for (const x of m[2] === '日月' ? ['日', '月'] : m[2].split('和')) { if (e[SK[x]] === 'in') return null; e[SK[x]] = 'in'; order.push(SK[x]); } } return order.length ? { expect: e, kind: 'sky', order } : null;
+}
+export const LANG = { door, rooms, lake, town, home, hill };
 
 // 只要换掉这个字，答案就会变，而且变出来的答案也在可选项里：这个字才算“决定了答案”
-const FAM = [['开', '关'], ['我', '你'], ['门', '灯'], ['大', '小'], ['来', '去'], ['上', '下'], ['里', '外', '口'], ['口', '上'], ['上', '里'], ['上', '外'], ['猫', '狗', '灯'], ['鸟', '鱼', '猫', '狗'], ['一', '二', '三'], ['不', ''], ['飞', '停']], WORDS = [['水上', '门里', '水'], ['水上', '门外', '水'], ['灯下', '门里', '下'], ['灯下', '门外', '下']];
+const FAM = [['开', '关'], ['我', '你'], ['门', '灯'], ['大', '小'], ['来', '去'], ['上', '下'], ['里', '外', '口'], ['口', '上'], ['上', '里'], ['上', '外'], ['猫', '狗', '灯'], ['鸟', '鱼', '猫', '狗'], ['一', '二', '三'], ['不', ''], ['飞', '停'], ['这', '那'], ['头', '手'], ['眼', '耳'], ['爸', '妈'], ['人', '家'], ['日', '月', '云'], ['云', '雨', '花'], ['天', '山']], WORDS = [['水上', '门里', '水'], ['水上', '门外', '水'], ['灯下', '门里', '下'], ['灯下', '门外', '下'], ['火花', '花', '火'], ['小猫', '小狗', '猫'], ['小狗', '小猫', '狗'], ['爸爸', '妈妈', '爸'], ['妈妈', '爸爸', '妈'], ['我', '爸爸', '我'], ['我', '妈妈', '我'], ['爸爸', '我', '爸'], ['妈妈', '我', '妈'], ['星星', '云', '星'], ['星星', '月', '星'], ['云', '星星', '云'], ['飞上了天', '飞上了山', '天'], ['有人', '爸爸', '人'], ['有人', '妈妈', '人'], ['大人', '爸爸', '人'], ['大家', '大人', '家'], ['小狗', '爸爸', '狗'], ['小狗', '妈妈', '狗'], ...['妈妈', '爸爸', '你', '我', '月', '日', '云', '星星'].map((x) => ['和' + x, '', '和'])];
 export const swaps = (c) => [...new Set(FAM.filter((f) => f.includes(c)).flat())].filter((x) => x !== c && x !== '');
 const same = (a, b) => { const k = Object.keys(a), q = Object.keys(b); return k.length === q.length && k.every((x) => a[x] === b[x]); };
 const inUI = (e, slots) => Object.keys(e).length === slots.length && slots.every((s) => s.key in e && s.opts.includes(e[s.key]));

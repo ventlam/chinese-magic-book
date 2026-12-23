@@ -1,8 +1,8 @@
-// 每一组的关卡配置。句子一律从课程数据里取，或由句库按“学过的字”现挑；第 4 组以后照这个样子加一份配置就行
+// 每一组的关卡配置。句子一律从课程数据里取，或由句库按“学过的字”现挑；第 7 组以后照这个样子加一份配置就行
 import { UNITS, PILOT, unknown } from '../course.js';
 import { LANG, deciders, han } from '../lang.js';
-import u01 from './u01.js'; import u02 from './u02.js'; import u03 from './u03.js';
-export const LEVELS = { 1: u01, 2: u02, 3: u03 }; export const LAST = Math.max(...Object.keys(LEVELS));
+import u01 from './u01.js'; import u02 from './u02.js'; import u03 from './u03.js'; import u04 from './u04.js'; import u05 from './u05.js'; import u06 from './u06.js';
+export const LEVELS = { 1: u01, 2: u02, 3: u03, 4: u04, 5: u05, 6: u06 }; export const LAST = Math.max(...Object.keys(LEVELS));
 for (const [id, L] of Object.entries(LEVELS)) { L.unit = +id; L.u = UNITS[id - 1]; L.pilot = PILOT.find((p) => p.unit === +id); L.beats = L.make(L.u, L.pilot); L.beats.forEach((b, i) => { b.i = i; b.id = `u${id}-${b.id || b.t + i}`; }); }
 export const newOf = (b) => b.new || '';
 export const roundsOf = (L) => { const r = []; L.beats.forEach((b) => { (r[b.r] ||= []).push(b); }); return r; };
@@ -11,3 +11,8 @@ export function candidates(L, known, { decide = '', unseen, only, texts } = {}) 
 export const pickOne = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 export function shuffle(a, r = Math.random) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export { LANG, han };
+// 旧进度放到哪里：关卡重做过的，落到同一回合的开头；以前演完最后一组停在那里、后来又加了新的一组，就从新的那组开始
+export function settle(pos) {
+  const o = { ...pos }; if (o.v !== 3) { const cut = { 1: o.v === 2 ? null : [10, 21, 33, 39], 2: [11, 24, 38, 44], 3: [10, 21, 33, 38] }[o.unit]; if (cut && o.beat) { const r = cut.findIndex((n) => o.beat < n), B = LEVELS[o.unit].beats; o.beat = r < 0 ? B.length : B.findIndex((b) => b.r === r); } o.v = 3; }
+  return o.unit < LAST && o.beat >= LEVELS[o.unit].beats.length ? { unit: o.unit + 1, beat: 0, v: 3 } : o;
+}

@@ -9,7 +9,7 @@ import * as S from './store.js';
 import { shuffle, pickOne } from './levels/index.js';
 import { wordFor } from './words.js';
 
-export const LOOK = { 开: '关', 关: '开', 门: '灯', 灯: '门', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 有: '在', 上: '下', 下: '上', 里: '外', 外: '里', 猫: '狗', 狗: '猫', 看: '有', 口: '里', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '鸟', 水: '小', 鱼: '鸟', 了: '不', 不: '了' };
+export const LOOK = { 开: '关', 关: '开', 门: '灯', 灯: '门', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 有: '在', 上: '下', 下: '上', 里: '外', 外: '里', 猫: '狗', 狗: '猫', 看: '有', 口: '里', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '鸟', 水: '小', 鱼: '鸟', 了: '不', 不: '了', 是: '不', 这: '那', 那: '这', 谁: '说', 的: '是', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '妈', 爱: '家', 和: '也', 也: '和', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '日', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云' };
 const PLANE = '<svg viewBox="0 0 150 104" aria-hidden="true"><path d="M4 60 146 10 104 96 74 72z" fill="#fffdf4"/><path d="M4 60 146 10 62 66z" fill="#f1e6cd"/><path d="M62 66 146 10 74 72 66 94z" fill="#d9c7a0"/><path d="M4 60 146 10 104 96" fill="none" stroke="#c8a477" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
 // ---------- 天黑了：一层夜色，手电照到哪里哪里亮 ----------
@@ -33,7 +33,7 @@ export const GAMES = {
   note1(c, ok, o) { if (ok && this.hardRun !== o.run) { this.hardRun = o.run; if (o.att === 1) this.hard = 0; else if ((o.hint || 0) >= 2) this.hard++; } this.log({ itemId: c, taskId: o.id, contextId: o.ctx, evidence: o.kind || 'meaning', result: ok ? 'ok' : 'no', attempt: o.att, hint: o.hint || 0, run: o.run, conf: ok ? undefined : o.conf }); },
 
   // ---- 每一关开头：要做什么，做到哪里算完 ----
-  intro(act, r) { return new Promise((done) => { const o = document.querySelector('#over'), n = ['一', '二', '三', '四'], U = this.L; o.className = 'soft'; o.hidden = false; const go = el('button', { class: 'play go', html: I.play + '<span>出发</span>', on: { click: () => { go.disabled = true; this.snd.tap(); this.snd.hush(); o.hidden = true; o.className = ''; done(); } } });
+  intro(act, r) { return new Promise((done) => { const o = document.querySelector('#over'), n = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'], U = this.L; o.className = 'soft'; o.hidden = false; const go = el('button', { class: 'play go', html: I.play + '<span>出发</span>', on: { click: () => { go.disabled = true; this.snd.tap(); this.snd.hush(); o.hidden = true; o.className = ''; done(); } } });
     o.replaceChildren(el('div', { class: 'sheet act' }, el('span', { class: 'eyebrow', textContent: `第${n[this.unit - 1]}站　${U.u.title}` }), el('h2', { textContent: `第${n[r]}关　${act.name}` }), this.ui.route(U.acts, r, this.unit), el('p', { class: 'goal', textContent: act.goal }), el('div', { class: 'row' }, go))); this.last = act.goal; this.snd.narrate(act.goal); }); },
 
   // ---- 门推不开，灯点不亮：先听懂，再知道要去找字 ----
