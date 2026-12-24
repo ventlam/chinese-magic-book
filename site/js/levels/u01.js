@@ -6,7 +6,8 @@ const A = (v, z, o) => `${v}-${z}-${o}`;
 let POOL;
 export default {
   lang: 'door', title: '月亮来敲门', badge: 'moon', guide: '读读纸条，照着它选。',
-  pool() { if (POOL) return POOL; const o = [], W = ['我', '你'], one = (w) => { const r = []; for (const d of ['', '来', '去']) for (const v of ['开', '关']) for (const z of ['', '大', '小']) for (const x of ['门', '灯']) r.push(w + d + v + z + x); return r; }; for (const w of W) one(w).forEach((t) => o.push(t + '。')); for (const a of W) { const b = a === '我' ? '你' : '我'; for (const x of one(a)) for (const y of one(b)) { const dx = /[来去]/.test(x), dy = /[来去]/.test(y), sx = /[大小]/.test(x), sy = /[大小]/.test(y); if (sx !== sy || dx !== dy) continue; if (x.slice(1) === y.slice(1)) continue; if (dx && x[1] === y[1]) continue; o.push(x + '，' + y + '。'); } } for (const v of ['开', '关']) for (const z of ['', '大', '小']) for (const x of ['门', '灯']) o.push(v + z + x + '。'); o.push('你来。', '你去。', '我来。', '我去。'); return POOL = o; },
+  pool() { // “我来开门，你去开门”“我来开门，你去关门”都像在绕口令，两个人各管一样东西才出
+    if (POOL) return POOL; const o = [], W = ['我', '你'], one = (w) => { const r = []; for (const d of ['', '来', '去']) for (const v of ['开', '关']) for (const z of ['', '大', '小']) for (const x of ['门', '灯']) r.push(w + d + v + z + x); return r; }; for (const w of W) one(w).forEach((t) => o.push(t + '。')); for (const a of W) { const b = a === '我' ? '你' : '我'; for (const x of one(a)) for (const y of one(b)) { const dx = /[来去]/.test(x), dy = /[来去]/.test(y), sx = /[大小]/.test(x), sy = /[大小]/.test(y); if (sx !== sy || dx !== dy) continue; if (x.slice(1) === y.slice(1)) continue; if (dx && (x[1] === y[1] || x.slice(3) === y.slice(3))) continue; o.push(x + '，' + y + '。'); } } for (const v of ['开', '关']) for (const z of ['', '大', '小']) for (const x of ['门', '灯']) o.push(v + z + x + '。'); o.push('你来。', '你去。', '我来。', '我去。'); return POOL = o; },
   ui(t, known) {
     const p = door(t); if (!p) return null; const e = p.expect, sized = p.sized, vs = known.has('关') ? ['open', 'close'] : ['open'], slots = [];
     const opts = (a, extra = []) => { if (!sized) return vs.flatMap((v) => ['door', 'lamp'].map((o) => A(v, 'big', o))); const [v, z, o] = a.split('-'); return [...new Set([a, ...(vs.length > 1 ? [A(flip[v], z, o)] : []), A(v, flip[z], o), A(v, z, flip[o]), ...extra])]; };
@@ -47,9 +48,9 @@ export default {
 
     // 第二关：月亮怕亮
     { r: 1, p: 0, t: 'script', id: 'far', run: async (g) => { const P = g.play; P.home(); await P.veilTo(false); P.set('big-door', 0); P.set('big-lamp', 1); P.moonAt(V3(3.05, 3.15, -2.2), .72); P.S.moon.face.set('oh'); await P.st.wait(.5); await g.tell('山后面探出一个圆脑袋。是月亮！它捂着眼睛，好像怕亮。'); } },
-    { r: 1, p: 0, t: 'try', id: 'hear2', lit: true, list: [{ say: '把灯关上试试。', want: 'big-lamp', ch: '灯' }], end: '关不上，还缺一个字。' },
+    { r: 1, p: 0, t: 'try', id: 'hear2', lit: true, list: [{ say: '把灯关掉试试。', want: 'big-lamp', ch: '灯' }], end: '关不掉，还缺一个字。' },
     { r: 1, p: 0, t: 'meet', new: '关' },
-    { r: 1, p: 1, t: 'shy', id: 'shy', say: '月亮想过来，可是一路上总有东西挡着它。看它想要什么样，写给它。',
+    { r: 1, p: 1, t: 'shy', id: 'shy', say: '月亮想过来，可是一路上总有东西挡着它。看它想要什么，就把字写给它。',
       path: [V3(3.05, 3.15, -2.2), V3(1.9, 3.1, -1.5), V3(.75, 3.1, -1.1), V3(-.2, 3.5, -.35), V3(-1.05, 1.36, .5), V3(-.35, 1.25, 1.2), V3(-.3, 1.3, 2.1)], size: [.72, .72, .74, .74, .8, .8, .86],
       turns: [
         { want: 'close-lamp', say: '太亮了，月亮用手捂着眼睛。' },
@@ -68,7 +69,7 @@ export default {
     // 第三关：捉迷藏
     { r: 2, p: 0, t: 'script', id: 'grow', run: async (g) => { const P = g.play; P.home(); P.moonOff(); P.all(0); await P.veilTo(false); await g.tell('书页里又长出一扇门和一盏灯，月亮更好藏了。'); await P.grow(); await P.st.wait(.5); } },
     { r: 2, p: 0, t: 'meet', new: '大' }, { r: 2, p: 0, t: 'meet', new: '小' },
-    { r: 2, p: 1, t: 'seek', id: 'seek', n: 6, say: '月亮留了纸条，写着它躲在哪里。读一读，直接去翻。' },
+    { r: 2, p: 1, t: 'seek', id: 'seek', n: 6, say: '月亮留了纸条，写着它躲在哪里。读一读，把它找出来。' },
     { r: 2, p: 2, t: 'meet', new: '来' }, { r: 2, p: 2, t: 'meet', new: '去' },
     { r: 2, p: 2, t: 'planes', id: 'planes', set: '来去大小', list: ['来', '去', '小', '大'], say: '月亮把字折成了纸飞机。听到哪个，就点哪个。' },
     { r: 2, p: 3, t: 'note', id: 'extra', text: u.extra[0], main: true, say: '月亮躲进城里不出来了。这是最后一张纸条，两个人一起去。' },

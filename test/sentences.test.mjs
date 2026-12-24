@@ -1,0 +1,54 @@
+// 孩子会读到的每一句都要像平常说的话：把说不通的句式列在这里，句库、关卡、补字、自由创作和留给别人的纸条都查一遍
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LEVELS } from '../site/js/levels/index.js';
+import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
+import { LANG, deciders } from '../site/js/lang.js';
+import { ORDER } from '../site/js/course.js';
+
+const ODD = [
+  /天上有[日月](?!月)/, /[有和][日月](?!月)(?![日月])/, // 天上有日、也有月：日和月连着说“日月”
+  /有[大小]灯/, // 门口有大灯
+  /云飞/, /花飞[上下]了山/, // 云飞上了天、花飞下了山
+  /飞去了?(?![\u4e00-\u9fff])/, // 小鸟飞去了
+  /^[一二三]只.{0,2}[猫狗鸟]在..(。|$)/, // 三只鸟在门外：要说“门外有三只鸟”
+  /二大|大二/, // 要说“两”
+  /大家在家|在门里说/, /我和你回家了|你和我回家了|小狗和(我|你|爸爸|妈妈)/, // 长街
+  /眼[大小]|耳[大小]/, /[猫狗]的手在/, // 小镇
+];
+const combos = (slots) => slots.reduce((o, s) => o.flatMap((v) => (Array.isArray(s) ? s : [s]).map((x) => [...v, x])), [[]]);
+const same = (t) => { // 两半说的是同一件事，平常会说“也”或者“都”
+  let m = t.match(/^(.+)在(门.)，(.+)在(门.)。$/); if (m) return m[2] === m[4];
+  m = t.match(/^山[上下]有(.)，山[上下]有(.)。$/); if (m) return m[1] === m[2];
+  m = t.match(/^[这那]只.是(.)的。[这那]只.是(.)的。$/); if (m) return m[1] === m[2];
+  m = t.match(/^.门上有(.)口子，.门上有(.)口子。$/); if (m) return m[1] === m[2];
+  m = t.match(/^[我你][来去](.{2,3})，[我你][来去](.{2,3})。$/); return !!m && (m[1] === m[2] || m[1].slice(1) === m[2].slice(1));
+};
+const shown = (L) => {
+  const o = [...L.pool()], add = (...a) => o.push(...a.filter((x) => typeof x === 'string'));
+  for (const [c, l] of Object.entries(L.gaps || {})) l.forEach(([t]) => add(t.replace('□', c)));
+  for (const b of [...L.beats, L.free]) {
+    add(b.text, b.fall, ...(b.any || []), ...(b.texts || []), ...(b.spare || []), ...(b.words || []), ...(b.says || []), ...(b.asks || []).map((q) => q.w));
+    if (b.t === 'gap') b.list.forEach(([t, c]) => add(t.replace('□', c)));
+    if (b.t === 'make') combos(b.slots).filter((v) => !b.differ || v[b.differ[0]] !== v[b.differ[1]]).forEach((v) => add(v.join('') + b.end));
+    if (b.t === 'send') b.tpl.forEach((x) => combos(slotsOf(x).map((s) => s.map((_, i) => i))).filter((v) => !TPL[x].ok || TPL[x].ok(v)).forEach((v) => add(textOf(x, v))));
+  }
+  return [...new Set(o)];
+};
+
+test('六组里没有说不通的句子', () => {
+  for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => same(t) || ODD.some((r) => r.test(t))), [], L.title);
+});
+
+test('换过的纸条能留给别人，以前写的短码也还打得开', () => {
+  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]]]) {
+    const got = decode(encode(t, v)); assert.equal(got.text, textOf(t, v)); assert.ok(LANG[LEVELS[TPL[t].unit].lang](got.text), got.text);
+  }
+  assert.ok(decode(encode('Q', [0, 0, 0, 0])).err);
+});
+
+test('“三月一日”读得出月和日，读反了答案就不一样', () => {
+  const L = LEVELS[6], known = new Set(ORDER.slice(0, 60)), ui = L.ui('三月一日。', known);
+  assert.deepEqual(LANG.hill('三月一日。').expect, { month: 3, day: 1 });
+  for (const c of '日月') assert.ok(deciders('hill', '三月一日。', ui.slots).includes(c));
+});

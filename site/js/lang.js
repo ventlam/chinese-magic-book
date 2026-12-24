@@ -16,7 +16,7 @@ const X = '(我|你|(?:大|小)?(?:猫|狗|灯))', PL = { 门里: 'in', 门外: 
 const ent = (x) => x === '我' ? 'child' : x === '你' ? 'sprite' : ({ 猫: 'cat', 狗: 'dog', 灯: 'lamp' })[x.at(-1)] + (x[0] === '大' ? '-big' : x[0] === '小' ? '-small' : '');
 export function rooms(t) {
   const out = {}; let look = false;
-  for (let c of split(t)) { let m; if (c === '你看') continue; if ((m = c.match(new RegExp(`^${X}在${P2}$`)))) { const k = ent(m[1]); if (out[k]) return null; out[k] = PL[m[2]]; } else if ((m = c.match(new RegExp(`^(门里|门外|门口|门上|灯下)有${X}$`)))) { const k = ent(m[2]); if (out[k] || k === 'child' || k === 'sprite') return null; out[k] = PL[m[1]]; } else if ((m = c.match(/^([我你])([上下])[来去]$/))) { const k = ent(m[1]); if (out[k]) return null; out[k] = PL[m[2]]; } else if ((m = c.match(/^(猫|狗|我|你)看(猫|狗|我|你|灯)$/)) && m[1] !== m[2]) { out.look = ent(m[1]) + '>' + ent(m[2]); look = true; } else return null; }
+  for (let c of split(t)) { let m; if (c === '你看') continue; if ((m = c.match(new RegExp(`^${X}在${P2}$`)))) { const k = ent(m[1]); if (out[k]) return null; out[k] = PL[m[2]]; } else if ((m = c.match(new RegExp(`^(门里|门外|门口|门上|灯下)有${X}$`)))) { const k = ent(m[2]); if (out[k] || k === 'child' || k === 'sprite') return null; out[k] = PL[m[1]]; } else if ((m = c.match(/^([我你])([上下])[来去]$/))) { const k = ent(m[1]); if (out[k]) return null; out[k] = PL[m[2]]; } else if ((m = c.match(/^(猫|狗|我|你)在?看(猫|狗|我|你|灯)$/)) && m[1] !== m[2]) { out.look = ent(m[1]) + '>' + ent(m[2]); look = true; } else return null; }
   const k = Object.keys(out); if (!k.length || (look && k.length > 1)) return null; if (k.length === 1 && !look && (/^(cat|dog)/.test(k[0]) || /^lamp-/.test(k[0]))) return { expect: { who: k[0], place: out[k[0]] }, one: true }; if (new Set(k.map((x) => x.split('-')[0])).size < k.length && k.some((x) => !x.includes('-'))) return null; return { expect: out, look };
 }
 // 第三组：几只、在哪里、飞没飞
@@ -26,14 +26,16 @@ export function lake(t) {
   if ((m = s.match(/^([一二三])$/))) return { expect: { n: NUM[m[1]] }, kind: 'n' };
   if ((m = s.match(/^([一二三])大([一二三])小$/))) return { expect: { big: NUM[m[1]], small: NUM[m[2]] }, kind: 'boats' };
   if ((m = s.match(/^([一二三])只(大|小)?鸟在(门里|门外|水上)([飞停])?$/))) { const e = { count: NUM[m[1]], place: LP[m[3]] }; if (m[4]) e.act = m[4] === '飞' ? 'fly' : 'rest'; if (m[2]) e.size = SZ[m[2]]; return { expect: e, kind: 'birds' }; }
+  if ((m = s.match(/^(门里|门外|水上)有([一二三])只(大|小)?鸟$/))) { const e = { count: NUM[m[2]], place: LP[m[1]] }; if (m[3]) e.size = SZ[m[3]]; return { expect: e, kind: 'birds' }; }
   if ((m = s.match(/^(?:一、二、三，)?(大|小)(鱼|鸟|猫|狗)来了$/))) return { expect: { guest: CR[m[2]] + '-' + SZ[m[1]] }, kind: 'guest' };
   if ((m = s.match(/^(小|大)鸟(不)?在(门外|门里|水上)了?$/)) && (!m[2] || /了$/.test(s))) return { expect: { now: (m[2] ? 'no-' : '') + LP[m[3]] }, kind: 'now', big: m[1] === '大' };
   if ((m = s.match(/^(大|小)鱼在水里，(大|小)鸟在(水上|门里|门外)$/))) return { expect: { fish: SZ[m[1]], bird: SZ[m[2]], place: LP[m[3]] }, kind: 'where' }; if ((m = s.match(/^(大|小)鸟在(水上|门里|门外)，(大|小)鱼在水里$/))) return { expect: { fish: SZ[m[3]], bird: SZ[m[1]], place: LP[m[2]] }, kind: 'where' };
   if ((m = s.match(/^(大|小)鸟在(水上|门里|门外)，(大|小)鸟在(水上|门里|门外)$/)) && m[1] !== m[3]) return { expect: { ['bird-' + SZ[m[1]]]: LP[m[2]], ['bird-' + SZ[m[3]]]: LP[m[4]] }, kind: 'two' };
-  if ((m = s.match(/^(大|小)鸟飞(来|去)了?$/))) return { expect: { dir: m[2] === '来' ? 'come' : 'go' }, kind: 'dir' };
+  if ((m = s.match(/^(大|小)鸟飞[上下]?(来|去)了?$/))) return { expect: { dir: m[2] === '来' ? 'come' : 'go' }, kind: 'dir' };
   // 这几句只给补字题用：台上能演，但没有配“照着安排”的选项（plain）
   if ((m = s.match(/^([一二三])只鸟$/))) return { expect: { count: NUM[m[1]] }, kind: 'birds', plain: true };
   if ((m = s.match(/^([一二三])只(猫|狗)在(门里|门外|门口)$/))) return { expect: { count: NUM[m[1]], pet: CR[m[2]], place: LP[m[3]] || 'step' }, kind: 'pets', plain: true };
+  if ((m = s.match(/^(门里|门外|门口)有([一二三])只(猫|狗)$/))) return { expect: { count: NUM[m[2]], pet: CR[m[3]], place: LP[m[1]] || 'step' }, kind: 'pets', plain: true };
   if (s === '小鸟飞了') return { expect: { now: 'no-out' }, kind: 'now', plain: true };
   if ((m = s.match(/^(大|小)(猫|狗)不在(门里|门外)了$/))) return { expect: { pet: CR[m[2]], size: SZ[m[1]], from: LP[m[3]] }, kind: 'left', plain: true };
   return null;
@@ -43,8 +45,8 @@ const OWN = { 我: 'child', 你: 'sprite' }, FAR = { 这: 'near', 那: 'far' }, 
 export function town(t) {
   const cs = split(t); let m;
   const own = cs.map((c) => c.match(/^(这|那)只(猫|狗)是(我|你)的$/)); if (own.every(Boolean)) { if (own.length === 1) { m = own[0]; return { expect: { pet: FAR[m[1]] + '-' + PET[m[2]], owner: OWN[m[3]] }, kind: 'own1' }; } if (own.length !== 2 || own[0][1] === own[1][1]) return null; const e = {}, pets = {}; own.forEach((q) => { e[FAR[q[1]]] = OWN[q[3]]; pets[FAR[q[1]]] = PET[q[2]]; }); return { expect: { near: e.near, far: e.far }, kind: 'own', pets, order: own.map((q) => FAR[q[1]]) }; }
-  if (cs.length === 1 && (m = cs[0].match(/^(谁|小猫|小狗)的手在(我|你)的(头|手)上$/))) { const e = { at: OWN[m[2]] + '-' + (m[3] === '头' ? 'head' : 'hand') }; if (m[1] !== '谁') e.hand = PET[m[1][1]]; return { expect: e.hand ? { hand: e.hand, at: e.at } : e, kind: 'hand' }; }
-  if ((cs.length === 3 || cs.length === 2) && (m = cs.join('，').match(/^(?:门口的)?(小|大)(猫|狗)，(眼|耳)(大|小)，(眼|耳)(大|小)$/)) && m[3] !== m[5]) { const e = { [m[3]]: SZ[m[4]], [m[5]]: SZ[m[6]] }; return { expect: { eye: e.眼, ear: e.耳 }, kind: 'face', pet: PET[m[2]], big: m[1] === '大' }; }
+  if (cs.length === 1 && (m = cs[0].match(/^(谁|我|你|小猫|小狗)的手在(我|你)的(头|手)上$/))) { const e = { at: OWN[m[2]] + '-' + (m[3] === '头' ? 'head' : 'hand') }; if (m[1] !== '谁') e.hand = OWN[m[1]] || PET[m[1][1]]; return { expect: e.hand ? { hand: e.hand, at: e.at } : e, kind: 'hand' }; }
+  if (cs.length === 3 && (m = cs.join('，').match(/^(?:门口的|这只)(小|大)(猫|狗)，(大大|小小)的(眼|耳)，(大大|小小)的(眼|耳)$/)) && m[4] !== m[6]) { const e = { [m[4]]: SZ[m[3][0]], [m[6]]: SZ[m[5][0]] }; return { expect: { eye: e.眼, ear: e.耳 }, kind: 'face', pet: PET[m[2]], big: m[1] === '大' }; }
   if (cs.length === 2) { const d = cs.map((c) => c.match(/^(大|小)门上有(大|小)口子$/)); if (d.every(Boolean) && d[0][1] !== d[1][1]) { const e = {}; d.forEach((q) => { e[SZ[q[1]]] = SZ[q[2]]; }); return { expect: { 'gate-big': e.big, 'gate-small': e.small }, kind: 'holes' }; } }
   return null;
 }
@@ -58,25 +60,26 @@ export function home(t) {
   for (const c of cs) { if ((m = c.match(/^(大人|大家)(?:也)?(?:回家了|在家)$/))) { if (!(m[1] === '大人' ? ['dad', 'mum'] : FAMILY).every((k) => put(k, 'in'))) return null; } else if ((m = c.match(new RegExp(`^${PX}(?:和${PX})?也?(不)?(?:回家了?|在家)$`)))) { if (m[3] && /了$/.test(c)) return null; if (!m[3] && /回家$/.test(c)) return null; for (const x of [m[1], m[2]].filter(Boolean)) if (!put(WHO[x], m[3] ? 'out' : 'in')) return null; } else return null; }
   return order.length ? { expect: e, kind: 'home', order } : null;
 }
-// 第六组：山上山下、天上有什么、风把什么吹到哪儿
+// 第六组：几月几日、山上山下、天上有什么、风把什么吹到哪儿
 export const SKY = ['sun', 'moon', 'star', 'cloud']; const W6 = { 云: 'cloud', 雨: 'rain', 花: 'flower' }, SK = { 日: 'sun', 月: 'moon', 星星: 'star', 云: 'cloud' };
 export function hill(t) {
   const cs = split(t); let m;
+  if (cs.length === 1 && (m = cs[0].match(/^([一二三])(月|日)([一二三])(月|日)$/)) && m[2] !== m[4]) { const e = { [m[2]]: NUM[m[1]], [m[4]]: NUM[m[3]] }; return { expect: { month: e.月, day: e.日 }, kind: 'date' }; }
   if (cs.length === 2) { const q = cs.map((c) => c.match(/^山(上|下)有(云|雨|花)$/)); if (q.every(Boolean) && q[0][1] !== q[1][1]) { const e = {}; q.forEach((x) => { e[x[1] === '上' ? 'peak' : 'foot'] = W6[x[2]]; }); return { expect: { peak: e.peak, foot: e.foot }, kind: 'hill', order: q.map((x) => x[1] === '上' ? 'peak' : 'foot') }; } }
   if (cs.length === 2 && cs[0] === '风一来' && (m = cs[1].match(/^(火花|花|云|小鸟)飞(上|下)了(天|山)$/))) { if (m[2] === '下' && m[3] === '天') return null; return { expect: { what: { 火花: 'spark', 花: 'petal', 云: 'cloud', 小鸟: 'bird' }[m[1]], to: m[3] === '天' ? 'sky' : m[2] === '上' ? 'peak' : 'foot' }, kind: 'wind' }; }
-  const e = Object.fromEntries(SKY.map((k) => [k, 'out'])), order = []; for (const [i, c] of cs.entries()) { if (!(m = c.match(/^(天上|也)有(日月|(?:日|月|云|星星)(?:和(?:日|月|云|星星))?)$/)) || (m[1] === '天上') !== (i === 0)) return null; for (const x of m[2] === '日月' ? ['日', '月'] : m[2].split('和')) { if (e[SK[x]] === 'in') return null; e[SK[x]] = 'in'; order.push(SK[x]); } } return order.length ? { expect: e, kind: 'sky', order } : null;
+  const e = Object.fromEntries(SKY.map((k) => [k, 'out'])), order = []; for (const [i, c] of cs.entries()) { if (!(m = c.match(/^(天上|也)有(日月(?:和(?:云|星星))?|(?:日|月|云|星星)(?:和(?:日|月|云|星星))?)$/)) || (m[1] === '天上') !== (i === 0)) return null; for (const x of m[2].replace('日月', '日和月').split('和')) { if (e[SK[x]] === 'in') return null; e[SK[x]] = 'in'; order.push(SK[x]); } } return order.length ? { expect: e, kind: 'sky', order } : null;
 }
 export const LANG = { door, rooms, lake, town, home, hill };
 
 // 只要换掉这个字，答案就会变，而且变出来的答案也在可选项里：这个字才算“决定了答案”
-const FAM = [['开', '关'], ['我', '你'], ['门', '灯'], ['大', '小'], ['来', '去'], ['上', '下'], ['里', '外', '口'], ['口', '上'], ['上', '里'], ['上', '外'], ['猫', '狗', '灯'], ['鸟', '鱼', '猫', '狗'], ['一', '二', '三'], ['不', ''], ['飞', '停'], ['这', '那'], ['头', '手'], ['眼', '耳'], ['爸', '妈'], ['人', '家'], ['日', '月', '云'], ['云', '雨', '花'], ['天', '山']], WORDS = [['水上', '门里', '水'], ['水上', '门外', '水'], ['灯下', '门里', '下'], ['灯下', '门外', '下'], ['火花', '花', '火'], ['小猫', '小狗', '猫'], ['小狗', '小猫', '狗'], ['爸爸', '妈妈', '爸'], ['妈妈', '爸爸', '妈'], ['我', '爸爸', '我'], ['我', '妈妈', '我'], ['爸爸', '我', '爸'], ['妈妈', '我', '妈'], ['星星', '云', '星'], ['星星', '月', '星'], ['云', '星星', '云'], ['飞上了天', '飞上了山', '天'], ['有人', '爸爸', '人'], ['有人', '妈妈', '人'], ['大人', '爸爸', '人'], ['大家', '大人', '家'], ['小狗', '爸爸', '狗'], ['小狗', '妈妈', '狗'], ...['妈妈', '爸爸', '你', '我', '月', '日', '云', '星星'].map((x) => ['和' + x, '', '和'])];
+const FAM = [['开', '关'], ['我', '你'], ['门', '灯'], ['大', '小'], ['来', '去'], ['上', '下'], ['里', '外', '口'], ['口', '上'], ['上', '里'], ['上', '外'], ['猫', '狗', '灯'], ['鸟', '鱼', '猫', '狗'], ['一', '二', '三'], ['不', ''], ['飞', '停'], ['这', '那'], ['头', '手'], ['眼', '耳'], ['爸', '妈'], ['人', '家'], ['日', '月', '云'], ['云', '雨', '花'], ['天', '山']], WORDS = [['大大', '小小', '大'], ['小小', '大大', '小'], ['水上', '门里', '水'], ['水上', '门外', '水'], ['灯下', '门里', '下'], ['灯下', '门外', '下'], ['火花', '花', '火'], ['小猫', '小狗', '猫'], ['小狗', '小猫', '狗'], ['爸爸', '妈妈', '爸'], ['妈妈', '爸爸', '妈'], ['我', '爸爸', '我'], ['我', '妈妈', '我'], ['爸爸', '我', '爸'], ['妈妈', '我', '妈'], ['星星', '云', '星'], ['星星', '月', '星'], ['云', '星星', '云'], ['飞上了天', '飞上了山', '天'], ['有人', '爸爸', '人'], ['有人', '妈妈', '人'], ['大人', '爸爸', '人'], ['大家', '大人', '家'], ['小狗', '爸爸', '狗'], ['小狗', '妈妈', '狗'], ...['妈妈', '爸爸', '你', '我', '月', '日', '云', '星星'].map((x) => ['和' + x, '', '和'])];
 export const swaps = (c) => [...new Set(FAM.filter((f) => f.includes(c)).flat())].filter((x) => x !== c && x !== '');
 const same = (a, b) => { const k = Object.keys(a), q = Object.keys(b); return k.length === q.length && k.every((x) => a[x] === b[x]); };
 const inUI = (e, slots) => Object.keys(e).length === slots.length && slots.every((s) => s.key in e && s.opts.includes(e[s.key]));
 export function variants(scene, text, slots) { // 每个字能换成什么，换完的答案是什么
   const base = LANG[scene](text); if (!base) return []; const cs = [...text], out = [], put = (t, ch, alt, i) => { const r = LANG[scene](t); if (r && !same(r.expect, base.expect) && inUI(r.expect, slots)) out.push({ i, ch, alt, expect: r.expect, text: t }); };
   cs.forEach((c, i) => { for (const a of [...swaps(c), ...(c === '不' ? [''] : [])]) put([...cs.slice(0, i), a, ...cs.slice(i + 1)].join(''), c, a, i); });
-  for (const [w, x, c] of WORDS) if (text.includes(w)) put(text.replace(w, x), c, x[0], text.indexOf(w));
+  for (const [w, x, c] of WORDS) for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + 1)) put(text.slice(0, i) + x + text.slice(i + w.length), c, x[0], i);
   for (const f of FAM) for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const [a, b] = [f[i], f[j]]; if (!a || !b || !text.includes(a) || !text.includes(b)) continue; const t = cs.map((c) => c === a ? b : c === b ? a : c).join(''); put(t, a, b, text.indexOf(a)); put(t, b, a, text.indexOf(b)); } // 两个字对调
   return out;
 }
