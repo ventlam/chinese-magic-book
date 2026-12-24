@@ -34,7 +34,7 @@ export default {
     { name: '滚水珠', pic: 'dew', goal: '第六站是最高的那座山。把种子种进花盆，它渴了。大叶子上有水珠，一颗一颗滚下来给它喝。', parts: ['pot', 'dew', 'sun', 'moon'], done: '种子喝饱了，冒出一点绿', next: '下一关：小苗要晒太阳，也要淋雨。' },
     { name: '照看小苗', pic: 'sprout', goal: '小苗举着牌子，要什么都写在上面。照着给它，它就长高。到了晚上，再去看看天上。', parts: ['cloud', 'rain', 'sprout', 'stars'], done: '小苗长高了', next: '下一关：起风了，要把它送上山顶。' },
     { name: '起风了', pic: 'gust', goal: '小苗要住到山顶上。风很大，帮着大风把种子吹到对的地方，再看看山上是什么天气。', parts: ['gust', 'peak', 'flower', 'slip'], done: '小苗住到山顶了', next: '下一关：花快要开了。' },
-    { name: '花开了', pic: 'bloom', goal: '花就要开了，一路上认识的朋友都来看。点亮烟花，把它们写到天上去。', parts: ['slip', 'spark', 'zi', 'bloom'], done: '花开了，六站都走完了', next: '月亮、猫和狗、小鸟、爸爸妈妈，都来看花了。' },
+    { name: '花开了', pic: 'bloom', goal: '花就要开了，一路上认识的朋友都来看。点亮烟花，把它们写到天上去。', parts: ['slip', 'spark', 'zi', 'bloom'], done: '山顶上开满了花', next: '大家都来看花了。下一站：树林边要开一场运动会。' },
   ],
   free: { t: 'make', id: 'u6-free', say: '今天山里是什么天气，你来定。', slots: ['山上有', ['云', '雨', '花'], '，山下有', ['雨', '花']], differ: [1, 3], end: '。' },
   make: (u) => [

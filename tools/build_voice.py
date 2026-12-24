@@ -2,10 +2,10 @@
 import json,os,subprocess,numpy as np,parselmouth,base64,sys
 from parselmouth.praat import call
 SR=24000;D='/home/user/zw/dl/syl/'
-R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1'.split()))
+R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花木树林草地白红黄绿蓝他她它们叫个见吗把跑跳坐站出进前后到','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1 mu4 shu4 lin2 cao3 di4 bai2 hong2 huang2 lv4 lan2 ta1 ta1 ta1 men5 jiao4 ge4 jian4 ma5 ba3 pao3 tiao4 zuo4 zhan4 chu1 jin4 qian2 hou4 dao4'.split()))
 SPEC={'看门':'kan1 men2','只有':'zhi3 you3'}
 # 轻声：第二个字念得又短又轻
-LIGHT={'爸爸':'ba4 ba5','妈妈':'ma1 ma5','星星':'xing1 xing5'}
+LIGHT={'木头':'mu4 tou5','前头':'qian2 tou5','后头':'hou4 tou5','看见':'kan4 jian5','爸爸':'ba4 ba5','妈妈':'ma1 ma5','星星':'xing1 xing5'}
 def surface(t):
     s=SPEC[t].split() if t in SPEC else [R[c] for c in t];n=len(s);lex=s[:]
     if t in SPEC and len(s)>1 and lex[0][-1]=='3' and lex[1][-1]=='3':s[0]=s[0][:-1]+'2'
@@ -33,9 +33,10 @@ def ensure(f):
     if os.path.exists(D+f+'.wav'):return
     open(D+f+'.mp3','wb').write(TG.extractfile(f'package/mp3/{f}.mp3').read());subprocess.run(['ffmpeg','-v','error','-y','-i',D+f+'.mp3','-af','highpass=f=70','-ac','1','-ar','24000',D+f+'.wav'],check=True)
 def wav(s,mid=False):
-    f={'li5':'li3','zi5':'zi3'}.get(s,s);ensure(f);x=parselmouth.Sound(D+f+'.wav');y=x.values[0].copy();e=np.convolve(np.abs(y),np.ones(240)/240,'same');m=e.max();ix=np.where(e>m*(.035 if s[-1]!='3' else .05))[0];iz=np.where(e>m*(.2 if mid else .07))[0];a=max(0,ix[0]-int(.012*SR));b=min(len(y),(iz[-1] if mid is not None else ix[-1])+int(.02*SR));return y[a:b]
+    f={'li5':'li3','zi5':'zi3','men5':'men2','lv4':'luu4'}.get(s,s);ensure(f);x=parselmouth.Sound(D+f+'.wav');y=x.values[0].copy();e=np.convolve(np.abs(y),np.ones(240)/240,'same');m=e.max();ix=np.where(e>m*(.035 if s[-1]!='3' else .05))[0];iz=np.where(e>m*(.2 if mid else .07))[0];a=max(0,ix[0]-int(.012*SR));b=min(len(y),(iz[-1] if mid is not None else ix[-1])+int(.02*SR));return y[a:b]
 def full(s):
-    y=wav(s,None);y=y/np.sqrt((y[np.abs(y)>np.abs(y).max()*.1]**2).mean())*.13;n=int(.008*SR);y[:n]*=np.linspace(0,1,n);n=int(.05*SR);y[-n:]*=np.linspace(1,0,n);return np.clip(y,-.95,.95)
+    y=wav(s,None);y=y[:int(len(y)*.6)] if s=='men5' else y          # “们”念轻声，短一点
+    y=y/np.sqrt((y[np.abs(y)>np.abs(y).max()*.1]**2).mean())*.13;n=int(.008*SR);y[:n]*=np.linspace(0,1,n);n=int(.05*SR);y[-n:]*=np.linspace(1,0,n);return np.clip(y,-.95,.95)
 LONG=('x','sh','zh','q','k','s','f')
 def contour(s,prev,last):
     t=s[-1]

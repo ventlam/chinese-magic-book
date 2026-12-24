@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { LEVELS } from '../site/js/levels/index.js';
+import { LEVELS, LAST } from '../site/js/levels/index.js';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { LANG, deciders } from '../site/js/lang.js';
 import { ORDER } from '../site/js/course.js';
@@ -16,13 +16,19 @@ const ODD = [
   /二大|大二/, // 要说“两”
   /大家在家|在门里说/, /我和你回家了|你和我回家了|小狗和(我|你|爸爸|妈妈)/, // 长街
   /眼[大小]|耳[大小]/, /[猫狗]的手在/, // 小镇
+  /天是[^蓝]/, /云是[^白]/, /草是[^绿]/, /绿花|绿鸟/, // 树林和草地上的颜色
+  /[他她它]们.{0,2}一个|[他她它]是[他她它]/, /把.{1,3}给[红白黄蓝]/, // 邮局
+  /小鸟[走跑坐]|[猫狗]飞/, /[走跑跳]在/, /[坐站][来去]|[坐站][进出]/, // 运动场
 ];
 const combos = (slots) => slots.reduce((o, s) => o.flatMap((v) => (Array.isArray(s) ? s : [s]).map((x) => [...v, x])), [[]]);
 const same = (t) => { // 两半说的是同一件事，平常会说“也”或者“都”
-  let m = t.match(/^(.+)在(门.)，(.+)在(门.)。$/); if (m) return m[2] === m[4];
+  let m = t.match(/^(.+)在([门树].)，(.+)在([门树].)。$/); if (m) return m[2] === m[4];
   m = t.match(/^山[上下]有(.)，山[上下]有(.)。$/); if (m) return m[1] === m[2];
   m = t.match(/^[这那]只.是(.)的。[这那]只.是(.)的。$/); if (m) return m[1] === m[2];
   m = t.match(/^.门上有(.)口子，.门上有(.)口子。$/); if (m) return m[1] === m[2];
+  m = t.match(/^(树下|草地上|树林里)有(.+)，(树下|草地上|树林里)有(.+)。$/); if (m) return m[1] === m[3] || m[2] === m[4];
+  m = t.match(/^把(.+)给(.)，把(.+)给(.)。$/); if (m) return m[1] === m[3] || m[2] === m[4];
+  m = t.match(/^(?:小[猫狗鸟]|.花|[这那]个)([叫是坐站走跑跳].+)，(?:小[猫狗鸟]|.花|[这那]个)([叫是坐站走跑跳].+)。$/); if (m) return m[1] === m[2];
   m = t.match(/^[我你][来去](.{2,3})，[我你][来去](.{2,3})。$/); return !!m && (m[1] === m[2] || m[1].slice(1) === m[2].slice(1));
 };
 const shown = (L) => {
@@ -37,12 +43,12 @@ const shown = (L) => {
   return [...new Set(o)];
 };
 
-test('六组里没有说不通的句子', () => {
+test('九组里没有说不通的句子', () => {
   for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => same(t) || ODD.some((r) => r.test(t))), [], L.title);
 });
 
 test('换过的纸条能留给别人，以前写的短码也还打得开', () => {
-  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]]]) {
+  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]], ['V', [0, 1]], ['W', [0, 1]], ['X', [0, 1]], ['Y', [0, 1]], ['2', [0, 0, 1, 1]], ['3', [0, 0, 1, 1]]]) {
     const got = decode(encode(t, v)); assert.equal(got.text, textOf(t, v)); assert.ok(LANG[LEVELS[TPL[t].unit].lang](got.text), got.text);
   }
   assert.ok(decode(encode('Q', [0, 0, 0, 0])).err);
@@ -63,7 +69,7 @@ test('会读到的句子、能点的词，每一段都有录音', async () => {
     const parts = [...shown(L), ...picks].flatMap((t) => t.match(/[\u4e00-\u9fff]+/g));
     assert.deepEqual([...new Set(parts)].filter((t) => !voice[t]), [], L.title);
   }
-  const all = await load('voice', upTo(6)); // 别人寄来的旧纸条也要念得出来
+  const all = await load('voice', upTo(LAST)); // 别人寄来的旧纸条也要念得出来
   for (const t in TPL) for (const s of slotsOf(t).flat()) assert.ok(all[s], `${t} ${s}`);
 });
 

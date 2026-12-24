@@ -8,10 +8,11 @@ import { LANG, deciders, diagnose, han } from './lang.js';
 import { ORDER, INDEX, CHARS, POLICY, unknown, mainReading, unitOf, keyOf } from './course.js';
 import { PLAYS as PLAYS1 } from './theatre.js';
 import { PLAYS2 } from './theatre2.js';
+import { PLAYS3 } from './theatre3.js';
 import { TPL, slotsOf, textOf, encode } from './share.js';
 import * as T from './three.js';
 import { V3 } from './kit.js';
-import { wordFor } from './words.js';
+import { wordFor, alike, BYPIC } from './words.js';
 import { has as hasGlyph } from './glyph3d.js';
 import { GAMES } from './games.js';
 import { GAMES2 } from './games2.js';
@@ -21,12 +22,15 @@ import { putBoard } from './put.js';
 import { GAMES4 } from './games4.js';
 import { GAMES5 } from './games5.js';
 import { GAMES6 } from './games6.js';
-const PLAYS = { ...PLAYS1, ...PLAYS2 };
+import { GAMES7 } from './games7.js';
+import { GAMES8 } from './games8.js';
+import { GAMES9 } from './games9.js';
+const PLAYS = { ...PLAYS1, ...PLAYS2, ...PLAYS3 };
 
 const eq = (a, b) => Object.keys(b).every((k) => a[k] === b[k]);
-const SKINOF = { 1: 'lantern', 2: 'window', 3: 'fish', 4: 'lantern', 5: 'window', 6: 'kite' };
+const SKINOF = { 1: 'lantern', 2: 'window', 3: 'fish', 4: 'lantern', 5: 'window', 6: 'kite', 7: 'lantern', 8: 'window', 9: 'kite' };
 // 易混的字，找字时放在一起
-const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 上: '下', 下: '上', 里: '外', 外: '里', 有: '在', 猫: '狗', 狗: '猫', 看: '有', 口: '门', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '来', 水: '小', 鱼: '鸟', 了: '不', 不: '下', 是: '不', 这: '那', 那: '这', 谁: '的', 的: '谁', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '你', 爱: '家', 和: '回', 也: '了', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '是', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云' };
+const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 上: '下', 下: '上', 里: '外', 外: '里', 有: '在', 猫: '狗', 狗: '猫', 看: '有', 口: '门', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '来', 水: '小', 鱼: '鸟', 了: '不', 不: '下', 是: '不', 这: '那', 那: '这', 谁: '的', 的: '谁', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '你', 爱: '家', 和: '回', 也: '了', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '是', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云', 木: '不', 树: '林', 林: '木', 草: '花', 地: '他', 白: '日', 红: '绿', 黄: '草', 绿: '红', 蓝: '草', 他: '地', 她: '好', 它: '家', 们: '门', 叫: '和', 个: '人', 见: '看', 吗: '妈', 把: '爸', 给: '红', 走: '跑', 跑: '跳', 跳: '跑', 坐: '站', 站: '坐', 出: '山', 进: '这', 前: '后', 后: '前', 到: '在' };
 
 // 每一种摆法怎么做，一句话说清楚
 const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的圈里，放好了点“好了”。', put: '照着纸条，把图片拖到亮着的圈里，放好了点“好了”。', own: '读一读它是谁的，把主人拖到它旁边，放好了点“好了”。', hand: '读一读在哪里，把小手拖过去，放好了点“好了”。', give: '纸条上说的是谁，就把图片拖给谁，放好了点“好了”。', sky: '纸条上说有什么，就点什么。点好了再点“开演”。', home: '纸条上说谁在家里，就点谁。点好了再点“开演”。', two: '照着纸条，每一格选一张图，选好了点“开演”。', one: '哪张图和纸条说的一样，就点哪张，再点“开演”。' };
@@ -41,7 +45,7 @@ export class Game {
   // 答错后的提醒：只留到答对为止，答对了换回提醒以前的那句话
   async remind(t, quick) { if (this.dead) return; this.back ||= { t: this.last, big: this.big }; return this.speakUp(t, quick); }
   async speakUp(t, quick) { this.last = t;
-    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
+    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
   // 等旁白说完，把上面的字换成这一步要做什么
   then(t) { const p = this.telling, b = this.beat; p?.then(() => { if (!this.dead && this.beat === b && this.ui.say.textContent) { this.last = t; this.ui.caption(t); } }); }
   // 等旁白说完，再念字
@@ -108,7 +112,7 @@ export class Game {
   async count(b) { const P = this.play; for (const q of b.list) { const run = S.runId(); let n = 1; this.now = { t: 'count', n: q.n }; for (;;) { await this.tell(q.say, true); const got = await new Promise((r) => { let c = 0, tm; const pin = () => { this.ui.unpin(); this.ui.pin({ id: 'w', at: P.pin('under'), label: '湖面', tap: true, on: () => { c++; this.snd.drum(c - 1); P.ripple(V3(2.4 + c * .3, .36, 1.2), 1); clearTimeout(tm); tm = setTimeout(() => { this.ui.unpin(); r(c); }, 2200); } }); }; pin(); }); const ok = got === q.n; this.log({ itemId: q.ch, taskId: 'listen-' + b.id, contextId: q.say, evidence: 'oral', result: ok ? 'ok' : 'no', attempt: n, run }); if (ok) { this.snd.good(); break; } if (++n > 3) break; await this.tell('数一数，再来一次。'); } if (this.dead) return; } }
 
   // 台上哪儿空着，大字就立在哪儿，不挡住小精灵和小动物
-  cast() { const P = this.play; return [P.child, P.sprite, ...Object.values(P.pets || {}), ...Object.values(P.ents || {}), P.dad, P.mum, P.dog, ...(P.birds || []), ...(P.fishes || []), ...(P.company || [])].filter((a) => a?.g?.parent && a.g.visible); }
+  cast() { const P = this.play; return [P.child, P.sprite, ...Object.values(P.pets || {}), ...Object.values(P.ents || {}), P.dad, P.mum, P.dog, P.he, P.she, ...(P.birds || []), ...(P.fishes || []), ...(P.company || [])].filter((a) => a?.g?.parent && a.g.visible); }
   room() { const P = this.play, st = this.st, G = P.S.G, z = P.S.glyph?.z ?? 2.45, box = (l) => l.reduce((r, v) => { const q = st.screen(v); return [Math.min(r[0], q.x), Math.max(r[1], q.x), Math.min(r[2], q.y), Math.max(r[3], q.y)]; }, [1e9, -1e9, 1e9, -1e9]), of = (o) => { const b = new T.Box3().setFromObject(o), c = []; if (b.isEmpty()) return null; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const k of [b.min.z, b.max.z]) c.push(V3(x, y, k)); return box(c); };
     const l = [...this.cast().map((a) => a.g), ...(P.extra || []).filter((m) => m.parent)].map(of).filter(Boolean), hid = (x) => { const r = box([V3(x - .85, G, z), V3(x + .85, G + 2, z)]); return l.reduce((n, q) => n + Math.max(0, Math.min(r[1], q[1]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[2], q[2])) / Math.max(1, (q[1] - q[0]) * (q[3] - q[2])), 0); };
     let best = 0, low = 9; [P.S.glyph?.x ?? 0, 0, .7, -.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8, 3.3, 3.8, -3.6].forEach((x, i) => { const h = hid(x) + i * .012; if (h < low) { low = h; best = x; } }); return V3(best, G, z); }
@@ -127,13 +131,14 @@ export class Game {
   fillText(b, v) { return b.slots.map((s) => Array.isArray(s) ? s[0] : s).join('') + b.end; }
 
   // ---- 找字 ----
-  async find(b) { const k = this.known(), base = [...b.set].filter((c) => k.has(c)); let list = b.weak ? [...base].sort((a, c) => (this.score1(a) - this.score1(c)) || Math.random() - .5) : shuffle(base); if (b.n) list = list.slice(0, b.n); await this.tell(FINDSAY[b.skin] || FINDSAY.lantern, true); for (const c of list) { if (this.dead) return; await this.findOne(c, { set: b.set + (b.with || ''), skin: b.skin, taskId: b.id }); } }
-  findOne(c, { set, skin, taskId }) {
-    const k = this.known(), pool = [...new Set([NEAR[c], ...shuffle([...set]), ...shuffle([...k])])].filter((x) => x && x !== c && (k.has(x) || set.includes(x))), n = Math.min(innerWidth < 430 ? 3 : 4, Math.max(2, pool.length + 1)), opts = shuffle([c, ...pool.slice(0, n - 1)]), font = Math.random() < .5 && k.size > 3 ? 'kai' : 'song', run = S.runId(), ctx = 'find:' + opts.join('') + ':' + font; let att = 1, hint = 0; const word = wordFor(c, k), born = performance.now(); this.now = { t: 'find', c };
-    return new Promise((done) => { const say = async () => { await this.snd.say(c); if (word !== c) { await this.st.wait(.12); await this.snd.say(word); } }; this.cue = say; const row = this.ui.props(opts, skin, font, async (x, node, e) => { if (row.dataset.off) return; if (performance.now() - born < 350) return;
-        if (x === c) { row.dataset.off = 1; node.classList.add('yes'); { const q = node.getBoundingClientRect(); this.score({ x: q.left + q.width / 2, y: q.top + q.height / 2 }); } this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'ok', attempt: att, hint, run }); if (this.app.fast) await this.st.wait(.1); else await new Promise((r) => setTimeout(r, 850)); this.cue = null; done(att === 1 && !hint); return; }
+  async find(b) { const k = this.known(), base = [...b.set].filter((c) => k.has(c)); let list = b.weak ? [...base].sort((a, c) => (this.score1(a) - this.score1(c)) || Math.random() - .5) : shuffle(base); if (b.n) list = list.slice(0, b.n); list.sort((a, c) => !!BYPIC[a] - !!BYPIC[c]); if (list.length && !BYPIC[list[0]]) await this.tell(FINDSAY[b.skin] || FINDSAY.lantern, true); for (const c of list) { if (this.dead) return; await this.findOne(c, { set: b.set + (b.with || ''), skin: b.skin, taskId: b.id }); } }
+  async findOne(c, { set, skin = SKINOF[this.unit], taskId }) { // 听声音找字；念出来一样的几个字改成看图找
+    const pic = BYPIC[c] && pickOne(BYPIC[c]); if (pic) { await this.tell('看一看，画上是谁？该用哪个字，就点哪个字。', true); if (this.dead) return; }
+    const k = this.known(), pool = [...new Set([...(pic ? Object.keys(BYPIC) : [NEAR[c]]), ...shuffle([...set]), ...shuffle([...k])])].filter((x) => x && x !== c && (pic || !alike(x, c)) && (k.has(x) || set.includes(x))), n = Math.min(innerWidth < 430 ? 3 : 4, Math.max(2, pool.length + 1)), opts = shuffle([c, ...pool.slice(0, n - 1)]), font = Math.random() < .5 && k.size > 3 ? 'kai' : 'song', run = S.runId(), ctx = 'find:' + opts.join('') + ':' + font; let att = 1, hint = 0; const word = wordFor(c, k), born = performance.now(); this.now = { t: 'find', c };
+    return new Promise((done) => { const say = async () => { if (pic) { l.classList.remove('beat'); void l.offsetWidth; l.classList.add('beat'); this.snd.tick(); return; } await this.snd.say(c); if (word !== c) { await this.st.wait(.12); await this.snd.say(word); } }; this.cue = say; const row = this.ui.props(opts, skin, font, async (x, node, e) => { if (row.dataset.off) return; if (performance.now() - born < 350) return;
+        if (x === c) { row.dataset.off = 1; node.classList.add('yes'); if (pic) this.snd.say(c); { const q = node.getBoundingClientRect(); this.score({ x: q.left + q.width / 2, y: q.top + q.height / 2 }); } this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'ok', attempt: att, hint, run }); if (this.app.fast) await this.st.wait(.1); else await new Promise((r) => setTimeout(r, 850)); this.cue = null; done(att === 1 && !hint); return; }
         const r = node.getBoundingClientRect(), edge = Math.min(e.clientX - r.left, r.right - e.clientX), nb = (e.clientX - r.left < r.width / 2) ? node.previousElementSibling : node.nextElementSibling; if (e.detail && edge < 9 && nb?.dataset.c === c) { this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'slip', attempt: att, hint, run }); this.snd.tick(); return; } // 点在两张牌中间，先当误触
-        this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'no', attempt: att, hint, run, conf: x }); node.classList.add('no'); this.miss(); att++; if (att === 2) { hint = 1; await this.remind('再听一遍。', true); say(); } else { hint = 3; [...row.children].forEach((q) => { if (q.dataset.c === c) q.classList.add('tip', 'yes'); }); say(); } }); const l = el('button', { class: 'listen', html: I.again + '<span>听</span>', 'aria-label': '再听一遍要找的字', on: { click: say } }); this.ui.fill(row, l); this.soon(say, .25); });
+        this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'no', attempt: att, hint, run, conf: x }); node.classList.add('no'); this.miss(); att++; if (att === 2) { hint = 1; await this.remind(pic ? '再看一看，画上是男孩、女孩，还是小动物？' : '再听一遍。', true); say(); } else { hint = 3; [...row.children].forEach((q) => { if (q.dataset.c === c) q.classList.add('tip', 'yes'); }); say(); } }); const l = pic ? el('div', { class: 'ask small whois' }, el('img', { src: Pics.pic(pic), alt: Pics.label(pic) })) : el('button', { class: 'listen', html: I.again + '<span>听</span>', 'aria-label': '再听一遍要找的字', on: { click: say } }); this.ui.fill(...(pic ? [l, row] : [row, l])); this.soon(say, .25); });
   }
 
   // ---- 读纸条，照着办 ----
@@ -198,5 +203,5 @@ export class Game {
 
   async finish(all) { if (this.dead) return; this.ui.clear(); this.ui.caption(''); const p = this.p; { const L = this.L, z = this.list?.[this.list.length - 1]; this.doneRound = !!(this.list && this.at >= this.total && !this.held && !this.slow && (L.beats[z.i + 1]?.r ?? -1) !== z.r); if (this.doneRound) p.flags[`r${this.unit}-${this.round}`] ||= S.localDate(); } if (all && p.pos.unit === this.unit && !p.flags['unit-' + this.unit]) { p.flags['unit-' + this.unit] ||= S.localDate(); if (this.unit < LAST) p.pos = { unit: this.unit + 1, beat: 0, v: 3 }; else p.pos = { unit: this.unit, beat: LEVELS[this.unit].beats.length, v: 3 }; S.save(); } p.flags.sessions = (p.flags.sessions || 0) + 1; S.save(); this.app.sessionEnd(this, all); }
 }
-Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6);
+Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9);
 const FINDSAY = { lantern: '听声音，点亮那一盏灯笼。', window: '听声音，找到那一扇窗。', boat: '听声音，点一点那条船。', fish: '听声音，抓住那条鱼。', kite: '听声音，拉住那只风筝。' };
