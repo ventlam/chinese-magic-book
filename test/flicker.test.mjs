@@ -29,5 +29,5 @@ test('人物、动物和衣柜里的东西，转来转去也没有会闪的地�
   const eyes = [-.9, -.45, 0, .45, .9].map((a) => eye(a, .42, 20)), bad = [], see = (name, o) => { o.tick?.(.01, 0); const l = look(o.g || o, eyes); if (l.length) bad.push(name + ' ' + l.join('；')); };
   A.COSTUMES.forEach((_, i) => see('孩子' + i, A.doll(i))); Object.keys(A.GROWN).forEach((k) => see(k, A.grown(k))); Object.keys(A.FOLK).forEach((k) => see(k, A.folk(k)));
   A.WEAR.forEach((w) => see('戴着' + w.id, A.sprite([w.id]))); for (const k of ['cat', 'dog']) for (const b of [true, false]) see(k, A.pet(k, b)); Object.keys(A.FUR).forEach((f) => see(f, A.pet('cat', true, f)));
-  for (const i of [0, 1, 2]) { const b = A.bird(i, true); see('鸟' + i, b); b.flying = true; see('飞着的鸟' + i, b); } see('鱼', A.fish()); for (const k of Object.keys(A.HERD)) for (const b of [true, false]) see(k, A.beast(k, b)); for (const k of ['white', 'yellow']) see(k, A.bird(k, true)); assert.deepEqual(bad, []);
+  for (const i of [0, 1, 2]) { const b = A.bird(i, true); see('鸟' + i, b); b.flying = true; see('飞着的鸟' + i, b); } see('鱼', A.fish()); for (const k of ['cat', 'dog', 'child', 'sprite']) see('手 ' + k, A.palm(k)); for (const k of Object.keys(A.HERD)) for (const b of [true, false]) see(k, A.beast(k, b)); for (const k of ['white', 'yellow']) see(k, A.bird(k, true)); assert.deepEqual(bad, []);
 });

@@ -2,6 +2,7 @@
 import * as Pics from './pics.js';
 import { shuffle } from './levels/index.js';
 import { motion } from './stage.js';
+import { cover, apart } from './cover.js';
 const STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500l5.300 11.200 12.200 1.600-8.900 8.500 2.200 12.200L20 30l-10.800 6 2.200-12.200-8.900-8.500 12.200-1.600z" fill="#f0b93a" stroke="#c88843" stroke-width="1.500" stroke-linejoin="round"/></svg>';
 export const $ = (s) => document.querySelector(s);
 export function el(tag, o = {}, ...kids) { const e = document.createElement(tag); for (const k in o) { if (k === 'class') e.className = o[k]; else if (k === 'html') e.innerHTML = o[k]; else if (k === 'on') for (const n in o.on) e.addEventListener(n, o.on[n]); else if (k in e && !/^aria|^data/.test(k)) e[k] = o[k]; else e.setAttribute(k, o[k]); } kids.flat().forEach((c) => c != null && e.append(c)); return e; }
@@ -44,8 +45,8 @@ export class UI {
   // ---- 台上的落点：跟着镜头走 ----
   pin(o) { const b = el('button', { class: 'pin' + (o.tap ? ' tap' : ''), 'aria-label': o.label || '', on: { click: () => o.on(o.id) } }); b.dataset.pin = o.id; this.pins.append(b); const p = { b, at: o.at, id: o.id }; this.live.push(p); this.follow(); return p; }
   unpin() { this.live = []; this.pins.replaceChildren(); }
-  // ---- 台上会动的字：跟着纸景里的东西走，或者自己在屏幕上飞 ----
-  tag(o) { const b = el('button', { class: 'tag ' + (o.cls || ''), 'aria-label': o.label || '字牌', html: o.html || '', on: { click: () => o.on?.() } }); if (o.c) b.dataset.c = o.c; this.pins.append(b); const p = { b, at: o.at, free: 1, keep: o.keep, dx: o.dx || 0, dy: o.dy || 0 }; this.live.push(p); this.follow(); return p; }
+  // ---- 台上会动的字：跟着纸景里的东西走，或者自己在屏幕上飞。给了 of，按钮就盖住那个东西看得见的地方，大小跟着它变 ----
+  tag(o) { const b = el('button', { class: 'tag ' + (o.cls || ''), 'aria-label': o.label || '字牌', html: o.html || '', on: { click: () => o.on?.() } }); if (o.c) b.dataset.c = o.c; this.pins.append(b); const p = { b, at: o.at, free: 1, keep: o.keep, dx: o.dx || 0, dy: o.dy || 0, of: o.of, edge: o.edge, side: o.side, over: o.over, pad: o.pad, min: o.min, word: o.at && !!o.html }; this.live.push(p); this.follow(); return p; }
   heard() { const n = this.snd.sounded(); setTimeout(() => { if (this.snd.sounded() === n) this.snd.tick(); }, 60); }
   poke(x, y) { const r = el('i', { class: 'poke' }); r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.append(r); setTimeout(() => r.remove(), 520); }
   untag(p) { this.live = this.live.filter((q) => q !== p); p.b.remove(); }
@@ -56,7 +57,8 @@ export class UI {
   quest(parts, i) { const s = $('#steps'); s.className = 'quest'; s.replaceChildren(...parts.flatMap((k, j) => [j ? el('i', { class: 'ln' + (j <= i ? ' on' : '') }) : null, el('span', { class: 'q' + (j < i ? ' on' : j === i ? ' now' : '') }, el('img', { src: Pics.pic(k), alt: '' }))]).filter(Boolean)); }
   route(acts, r, u) { return el('div', { class: 'route' }, acts.flatMap((a, j) => [j ? el('i', { class: 'ln' + (j <= r ? ' on' : '') }) : null, el('span', { class: 'q' + (j < r ? ' on' : j === r ? ' now' : '') }, el('img', { src: Pics.pic(a.pic), alt: '' }))]).filter(Boolean)); }
   follow() { // 两个圈离得太近就轻轻推开，手指点得准
-    for (const p of this.live) if (p.free && p.at) { const q = this.st.screen(p.at); let x = q.x + (p.dx || 0), y = q.y + (p.dy || 0); p.fit?.(); if (p.keep) { const w = p.b.offsetWidth / 2 + 6, h = p.b.offsetHeight / 2 + 6, top = 64 + h; if (x + w > innerWidth || x - w < 0) x = q.x - p.dx; if (y < top) { y = Math.max(top, q.y); if (Math.abs(x - q.x) < 2 * w) x = q.x + (q.x > innerWidth / 2 ? -1 : 1) * (w + 40); } x = Math.max(w, Math.min(innerWidth - w, x)); } p.b.style.left = x + 'px'; p.b.style.top = y + 'px'; }
+    const on = this.live.filter((p) => p.of && (p.r = cover(this.st, p.of, p), p.b.classList.toggle('tuck', !p.r), p.r)); apart(on.filter((p) => !p.over).map((p) => p.r));
+    for (const p of this.live) if (p.of) { const r = p.r; if (!r) continue; const x = (r.l + r.r) / 2, y = (r.t + r.b) / 2, z = p.b.style; Object.assign(z, { left: x + 'px', top: y + 'px', width: r.r - r.l + 'px', height: r.b - r.t + 'px' }); if (p.word) { const c = this.st.screen(p.at), dx = 2 * (c.x - x), dy = 2 * (c.y - y); z.padding = `${Math.max(0, dy)}px ${Math.max(0, -dx)}px ${Math.max(0, -dy)}px ${Math.max(0, dx)}px`; } } else if (p.free && p.at) { const q = this.st.screen(p.at); let x = q.x + (p.dx || 0), y = q.y + (p.dy || 0); if (p.keep) { const w = p.b.offsetWidth / 2 + 6, h = p.b.offsetHeight / 2 + 6, top = 64 + h; if (x + w > innerWidth || x - w < 0) x = q.x - p.dx; if (y < top) { y = Math.max(top, q.y); if (Math.abs(x - q.x) < 2 * w) x = q.x + (q.x > innerWidth / 2 ? -1 : 1) * (w + 40); } x = Math.max(w, Math.min(innerWidth - w, x)); } p.b.style.left = x + 'px'; p.b.style.top = y + 'px'; }
     const l = this.live.filter((p) => !p.free).map((p) => { const q = this.st.screen(p.at), w = p.b.offsetWidth / 2; return { p, x: q.x, y: q.y, w }; });
     for (let k = 0; k < 3; k++) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], need = Math.min(a.w, b.w) * 2 + 6; let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy) || 1; if (d >= need) continue; if (d < 2) { dx = 0; dy = 1; } const m = (need - d) / 2 / d; a.x -= dx * m; a.y -= dy * m; b.x += dx * m; b.y += dy * m; }
     for (const { p, x, y, w } of l) { p.b.style.left = Math.max(w + 4, Math.min(innerWidth - w - 4, x)) + 'px'; p.b.style.top = y + 'px'; } }
