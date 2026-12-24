@@ -73,6 +73,8 @@ test('会读到的句子、能点的词，每一段都有录音', async () => {
     assert.deepEqual([...new Set(parts)].filter((t) => !voice[t]), [], L.title);
   }
   const all = await load('voice', upTo(LAST)); // 别人寄来的旧纸条也要念得出来
+  const orders = readFileSync(new URL('../site/js/games11.js', import.meta.url), 'utf8').match(/ORDERS = (.*?)\]\]/)[1].match(/'[\u4e00-\u9fff]{2,}'/g).map((w) => w.slice(1, -1)); // 点心铺客人条子上的词，点对了要整个念出来
+  assert.ok(orders.length >= 4); assert.deepEqual(orders.filter((w) => !all[w]), []);
   for (const t in TPL) for (const s of slotsOf(t).flat()) assert.ok(all[s], `${t} ${s}`);
 });
 
@@ -86,6 +88,11 @@ test('写在代码里的旁白和提醒，每一句都有录音', async () => {
   const full = readdirSync(dir).filter((f) => /^(games?\d*|flight|start)\.js$/.test(f)).flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').replace(/(^|[;}\s])\/\/ .*$/gm, '$1').matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*[。？！”])'/g)].map((m) => [f, m[1]])).filter(([, t]) => !t.includes('□'));
   assert.ok(full.length > 60);
   assert.deepEqual(full.filter(([f, t]) => !said(f)[t]), []);
+  // 关卡里每一步写着的整句，不管叫 say、then 还是别的名字，都会念出来；text 是纸条，照字词念
+  for (const L of Object.values(LEVELS)) {
+    const own = await load('narr', [0, L.unit]);
+    assert.deepEqual(L.beats.flatMap((b) => Object.entries(b).filter(([k, t]) => k !== 'text' && typeof t === 'string' && /[。？！”]$/.test(t) && !own[t]).map(([k, t]) => [b.id, k, t])), [], L.title);
+  }
   for (const L of Object.values(LEVELS)) {
     const own = await load('narr', [0, L.unit]), src = readFileSync(new URL(`levels/u${String(L.unit).padStart(2, '0')}.js`, dir), 'utf8');
     assert.deepEqual([...[...src.matchAll(/tell\('([^']+)'/g)].map((m) => m[1]), ...L.beats.map((b) => b.say2).filter(Boolean)].filter((t) => !own[t]), [], L.title);
