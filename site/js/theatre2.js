@@ -84,6 +84,7 @@ export class StreetPlay extends Play {
   async meetActors() { for (const [i, k] of this.ORDER.entries()) { this.popIn(this[k], this.S.wait[i], this.SC[k]); await this.st.wait(.22); } await this.st.wait(.5); }
   clear() { this.extra.forEach((m) => { this.w.remove(m); m.traverse?.((o) => o.geometry?.dispose()); }); this.extra = []; this.w.remove(this.gran.g); [...this.ORDER, 'gran'].forEach((k) => { this[k].rest?.(); this[k].face.set('smile'); }); }
   add(m) { this.extra.push(m); this.w.add(m); return m; }
+  area(id) { return this.S.area[id]; }
   pin(id) { const G = this.S.G; return { step: this.S.door.clone().add(V3(0, .75, .1)), in: this.S.inside[2].clone().add(V3(0, .95, .1)), out: V3(this.S.dir * -3.2, G + .7, 1.8) }[id]; }
   async prepare(ui) { this.clear(); this.home(); const q = ui?.on || {}; if (q.kind === 'greet') { this.ORDER.forEach((k) => { if (k !== 'child' && k !== 'sprite') this.w.remove(this[k].g); }); this.put(this.child, this.S.inside[3], this.SC.child); this.put(this.sprite, this.S.inside[4], this.SC.sprite); } if (q.kind === 'love') this.row(); await this.st.wait(.05); }
   row() { const x = this.S.dir; [['dad', -3.9], ['mum', -2.1], ['child', -.35], ['sprite', 1.35], ['dog', 2.95]].forEach(([k, px]) => this.put(this[k], V3(x * px, this.S.G, 2.05), this.SC[k] * 1.12)); }

@@ -21,13 +21,13 @@ export default {
   gaps: { 只: [['三□鸟。', ['在', '有']], ['一□鸟在门外。', ['里', '不']], ['一□狗在门口。', ['在', '不']], ['三□猫在门里。', ['有', '下', '了']]], 了: [['小鱼来□。', ['在', '有', '里']], ['小鸟飞□。', ['有', '在', '口']], ['小鸟不在门里□。', ['在', '有', '来']], ['大狗来□。', ['有', '在', '里']]], 不: [['小鸟□在门外了。', ['看', '了']], ['小猫□在门里了。', ['看', '了']]] },
   meet: {
     一: { word: '一二三', say: '小精灵扔出一块石片，跳了一下。', only: '一', show: (P) => P.skip(1) }, 二: { word: '一二三', say: '再扔一块。', only: '二', show: (P) => P.skip(2) }, 三: { word: '一二三', say: '这一块跳得最远。', only: '三', show: (P) => P.skip(3) },
-    鸟: { word: '小鸟', say: '谁飞到了台阶上？', show: async (P) => { P.clear(); await P.perform({ count: 1, place: 'out', act: 'rest' }); } },
+    鸟: { word: '小鸟', say: '谁飞到了台阶上？', show: async (P) => { P.clear(); await P.perform({ count: 1, place: 'step', act: 'rest' }); } },
     飞: { word: '飞来', say: '它张开翅膀。', show: async (P) => { P.clear(); await P.perform({ dir: 'come' }); } },
     只: { word: '一只鸟', say: '数一数，来了几只。', show: async (P) => { P.clear(); await P.perform({ count: 3, place: 'out', act: 'rest' }); } },
     水: { word: '水里', say: '湖面起了一圈一圈的波纹。', show: async (P) => { P.clear(); P.snd.splash(); await P.ripple({ x: 2.75, y: .36, z: 1.2, clone() { return this; } }, 3); } },
     鱼: { word: '小鱼', say: '是谁跳出来了？', show: async (P) => { P.clear(); await P.leap(1.4); } },
     不: { word: '不来', say: '小精灵摇摇头。', show: async (P) => { P.clear(); await P.st.tw(1.2, (e, k) => { P.sprite.head.rotation.y = Math.sin(k * 18) * .5 * (1 - k); }); } },
-    了: { word: '飞了', say: '台阶上空空的，它已经走远。', show: async (P) => { P.clear(); await P.perform({ now: 'no-out' }); } },
+    了: { word: '飞了', say: '台阶上空空的，它已经走远。', show: async (P) => { P.clear(); await P.perform({ now: 'no-step' }); } },
   },
   // 主线：鸟屋空着，叫船去接，请小鸟进屋，再把少的那只找回来，最后开音乐会
   acts: [

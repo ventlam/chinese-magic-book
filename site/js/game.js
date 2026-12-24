@@ -139,7 +139,8 @@ export class Game {
   async note(b) {
     if (b.warm && this.reviewed0()) return; const L = this.L, P = this.play, text = this.textFor(b), k = this.known(), ui = L.ui(text, k), pr = LANG[L.lang](text), dec = deciders(L.lang, text, ui.slots), run = S.runId(), taskId = b.id, cold = !!b.cold && !S.wasSeen(this.p, text), spoiled = !!this.p.flags['ans-' + S.plainText(text)]; let att = 1, hint = 0, heard = '';
     await P.prepare(ui); if (this.dead) return; const live = !!ui.put?.live; // 先讲故事，再说清楚这一张要怎么做；同一种做法头两回念出来，往后只写在上面
-    if (live) P.cam('put'); const kind = ui.how || (ui.slots.length > 1 ? 'two' : 'one'), how = HOW[kind], seen = this.p.flags['how-' + kind] || 0; let keep = null; this.p.flags['how-' + kind] = seen + 1; if (b.say) { await this.tell(b.say, seen > 1); if (this.dead) return; } if (seen < 2 || !b.say) await this.tell(how, true); else this.then(how);
+    const close = !!P.S.box.put && !!ui.put?.items.every((i) => i.to.every((x) => P.area?.(x))); if (close) P.cam('put'); // 凑近看，门里门外才分得开
+    const kind = ui.how || (ui.slots.length > 1 ? 'two' : 'one'), how = HOW[kind], seen = this.p.flags['how-' + kind] || 0; let keep = null; this.p.flags['how-' + kind] = seen + 1; if (b.say) { await this.tell(b.say, seen > 1); if (this.dead) return; } if (seen < 2 || !b.say) await this.tell(how, true); else this.then(how);
     let ear = false; this.now = { t: 'note', text, slots: ui.slots, ans: pr.expect, ui }; const extra = () => el('button', { class: 'ear', html: I.ear, 'aria-label': '点一个字，听它怎么念', 'aria-pressed': ear, on: { click: () => { ear = !ear; this.snd.tap(); show(true); if (ear) this.tell('点一个字，听它怎么念。', true); } } }); const show = (still) => { const s = this.ui.slip(text, { still, press: ear ? (i, c) => { heard += c; if (hint < 2) hint = 2; this.snd.say(c); this.ui.mark([c], 'say'); setTimeout(() => this.ui.mark([], 'say'), 700); } : null, extra: [extra()] }); if (ear) s.classList.add('pickable'); return s; }; show();
     const res = (ok) => spoiled ? 'practice' : ok ? 'ok' : 'no';
     for (;;) {
@@ -156,7 +157,7 @@ export class Game {
       else { this.p.flags['ans-' + S.plainText(text)] = S.localDate(); hint = 3; await this.tell('一起照着纸条演一遍。'); await P.prepare(ui); await this.speak(text); await P.perform(pr.expect, pr); this.hard++; break; } // 看过答案，这一题以后都只当练习
       if (this.dead) return; if (!live) await P.prepare(ui); if (this.dead) return; this.ui.caption(how); this.last = how; show(true); if (att >= 3) this.ui.mark(key);
     }
-    if (live) P.cam('near'); this.misread = null; if (hint >= 2) this.hard++; else if (att === 1) this.hard = 0; S.markSeen(this.p, text); if (this.dead) return; if (hint < 3) { this.ui.stamp(); this.score(P.child.g.position.clone().add(V3(0, 1.6, 0))); await P.cheer(); } else this.combo = 0; if (this.dead) return; await this.speak(text); if (b.main || b.cold) await this.ui.wait('接着演'); else await this.st.wait(.4);
+    if (close) P.cam('near'); this.misread = null; if (hint >= 2) this.hard++; else if (att === 1) this.hard = 0; S.markSeen(this.p, text); if (this.dead) return; if (hint < 3) { this.ui.stamp(); this.score(P.child.g.position.clone().add(V3(0, 1.6, 0))); await P.cheer(); } else this.combo = 0; if (this.dead) return; await this.speak(text); if (b.main || b.cold) await this.ui.wait('接着演'); else await this.st.wait(.4);
   }
   reviewed0() { return !!this.reviewDone; }
   speak(text) { return this.snd.say(text, (i) => this.ui.speakAt(i)); }
