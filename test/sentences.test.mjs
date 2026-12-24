@@ -5,7 +5,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { LEVELS, LAST } from '../site/js/levels/index.js';
 import { TPL, slotsOf, textOf, encode, decode, picks, near, fits } from '../site/js/share.js';
 import { LANG, deciders } from '../site/js/lang.js';
-import { ORDER } from '../site/js/course.js';
+import { ORDER, CHARS } from '../site/js/course.js';
+import { ALLWORDS } from '../site/js/words.js';
 
 const ODD = [
   /[有和][日月]|日月/, // 天上有日月：平常说太阳、月亮，日和月放在“三月一日”里读
@@ -53,6 +54,11 @@ const load = async (kind, groups) => Object.assign({}, ...(await Promise.all(gro
 
 test('十二组里没有说不通的句子', () => {
   for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => same(t) || ODD.some((r) => r.test(t))), [], L.title);
+});
+
+test('词卡、字盒里的词和课程里的例句，也要像平常说的话', () => {
+  const words = [...ALLWORDS(), ...ORDER.slice(0, LAST * 10).flatMap((c) => [...CHARS[c].examples.map((e) => e.text), CHARS[c].context]), ...Object.values(LEVELS).flatMap((L) => [L.u.practice, ...L.u.extra])];
+  assert.deepEqual([...new Set(words)].filter((t) => /日月|[门墙窗桌路]里|在[上下](?![\u4e00-\u9fff])|马上[船车]|眼[大小]|耳[大小]/.test(t) || /^(一只[眼耳]|吃蛋|叫我|跑来|到家|不来|里外)$/.test(t)), []);
 });
 
 test('“里”只跟着装得下东西的地方说；旁白也不说“在门里”', async () => {
