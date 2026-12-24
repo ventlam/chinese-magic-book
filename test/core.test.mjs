@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { GAP, fresh, introduce, attempt, slipBack } from '../site/js/schedule.js';
 import { LANG, LEVELS, LAST, settle, spread } from '../site/js/levels/index.js';
@@ -166,6 +166,13 @@ test('备份导出后能读回，重复合并不会多出记录', () => {
   store.reset();
   assert.deepEqual(store.merge(store.readBackup(backup)), { add: 1, fresh: 1 });
   assert.ok(store.readBackup('{').err);
+});
+
+test('点不到的样式（示范的小手这一类）没有用在按钮上', () => {
+  const css = readFileSync(new URL('style.css', root), 'utf8'), off = new Set([...css.matchAll(/(?:^|[}\n])\.([\w-]+)\{[^}]*pointer-events:none/g)].map((m) => m[1]));
+  assert.ok(off.has('guide'));
+  const used = readdirSync(new URL('js/', root)).filter((f) => f.endsWith('.js') && f !== 'three.js').flatMap((f) => [...readFileSync(new URL('js/' + f, root), 'utf8').matchAll(/el\('button', \{ class: '([^']*)'/g)].flatMap((m) => m[1].trim().split(/\s+/).filter((c) => off.has(c)).map((c) => f + ' ' + c)));
+  assert.deepEqual(used, []);
 });
 
 test('index.html 引用的本地文件都存在', () => {
