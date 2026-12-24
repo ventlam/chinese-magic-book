@@ -14,9 +14,9 @@ export function cover(st, o, { edge = null, side = 0, pad = 8, min = 60 } = {}) 
   for (const one of [o].flat()) { one.updateWorldMatrix(true, true); walk(one); }
   y1 = Math.min(y1, low); if (!(y1 - y0 > 6)) return null; const x = (x0 + x1) / 2, y = (y0 + y1) / 2, w = Math.max(min, x1 - x0 + pad * 2) / 2, h = Math.max(min, y1 - y0 + pad * 2) / 2; return { l: x - w, r: x + w, t: y - h, b: y + h, see: [x0, y0, x1, y1] };
 }
-// 挨得近的两块，让出来的边会压到旁边那一个：从两张画的正中间分开，点谁就是谁
+// 挨得近的两块，让出来的边会压到旁边那一个：看两张画左右隔得开还是上下隔得开，就从那一边的正中间分开，点谁就是谁
 export function apart(list) {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { let a = list[i], c = list[j]; if (a.l >= c.r || c.l >= a.r || a.t >= c.b || c.t >= a.b) continue;
-    const mid = (r, k) => (r.see[k] + r.see[k + 2]) / 2, dx = mid(c, 0) - mid(a, 0), dy = mid(c, 1) - mid(a, 1), flat = Math.abs(dx) >= Math.abs(dy); if ((flat ? dx : dy) < 0) [a, c] = [c, a]; const k = flat ? 0 : 1, m = (a.see[k + 2] + c.see[k]) / 2; if (flat) { a.r = Math.min(a.r, m); c.l = Math.max(c.l, m); } else { a.b = Math.min(a.b, m); c.t = Math.max(c.t, m); } }
+    const mid = (r, k) => (r.see[k] + r.see[k + 2]) / 2, room = (k) => Math.max(a.see[k], c.see[k]) - Math.min(a.see[k + 2], c.see[k + 2]), flat = room(0) >= room(1), n = flat ? 0 : 1; if (mid(c, n) < mid(a, n)) [a, c] = [c, a]; const m = (a.see[n + 2] + c.see[n]) / 2; if (flat) { a.r = Math.min(a.r, m); c.l = Math.max(c.l, m); } else { a.b = Math.min(a.b, m); c.t = Math.max(c.t, m); } }
   return list;
 }

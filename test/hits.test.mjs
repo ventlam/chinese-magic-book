@@ -11,6 +11,7 @@ const { Stage } = await import('../site/js/stage.js');
 const { cover, apart } = await import('../site/js/cover.js');
 const { palm } = await import('../site/js/actors.js');
 const { POP, popUp } = await import('../site/js/games4.js');
+const { Puppet } = await import('../site/js/theatre2.js');
 
 const st = Object.create(Stage.prototype); st.cam = new T.PerspectiveCamera(24, 1, .1, 900); st.t = 0;
 const SCREENS = [[1733, 989], [1280, 800], [820, 1180], [390, 844], [320, 568], [844, 390], [568, 320]];
@@ -43,6 +44,11 @@ test('动起来的东西，按钮跟着变：翅膀抬起来，按钮就高一�
 test('挨得近的两个，从中间分开，不会点了这个算那个', () => {
   const box = (x, y, w = 20) => ({ l: x - 30, r: x + 30, t: y - 30, b: y + 30, see: [x - w / 2, y - 15, x + w / 2, y + 15] });
   const [a, c, d] = apart([box(100, 100), box(133, 104), box(300, 100)]); assert.ok(a.r <= c.l && a.r > 110 && c.l < 123); assert.deepEqual([d.l, d.r], [270, 330]); const [u, v] = apart([box(100, 150), box(104, 112)]); assert.ok(v.b <= u.t && v.b >= 127 && u.t <= 135);
+});
+
+test('木偶跳舞：点到眼睛就算眼睛，点到嘴就算嘴，很小的屏幕也一样', () => {
+  for (const [w, h] of SCREENS) { view(w, h, [-2.9, 3.5, .3, 4.95, 1.6, 2.6]); const pu = new Puppet(1); ['head', 'eye', 'ear', 'hand'].forEach((k) => pu.put(k, 'big')); pu.g.scale.setScalar(1.55); pu.g.position.set(.3, 2.05, 2.2);
+    const [l, r, m] = apart([cover(st, pu.on.eye, { side: -1, pad: 4, min: 44 }), cover(st, pu.on.eye, { side: 1, pad: 4, min: 44 }), cover(st, pu.mouth, { pad: 4, min: 44 })]), eyes = dots(pu.on.eye), mouth = dots(pu.mouth); eyes.forEach((s) => { assert.ok(!inside(m, s, -.5), `${w}x${h}：眼睛被嘴盖住了`); assert.ok(inside(l, s) || inside(r, s)); }); mouth.forEach((s) => assert.ok(inside(m, s) && !inside(l, s, -.5) && !inside(r, s, -.5), `${w}x${h}：嘴有一处点不到`)); }
 });
 
 test('要孩子去点的画，按钮的大小都照着画量，不写死', () => {
