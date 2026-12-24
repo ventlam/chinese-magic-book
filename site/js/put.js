@@ -58,7 +58,7 @@ export function putBoard(U, ui, P, o = {}) {
     };
     // ---- 一开始和发呆的时候，有一只手做一遍；每一遍去的圈都不一样，不会漏答案 ----
     const demo = () => { if (stop || over) return; let n = 0; stop = ghost((k) => { const it = items[k % items.length], b = U.tray.querySelector(`[data-i="${it.id}"]`), z = zones.filter((q) => it.to.includes(q.id)); if (!b || !z.length || n++ > places.length) { stop = null; return null; } const to = z[(k + shown) % z.length]; return { from: mid(b), to: mid(to.b), img: Pics.pic(it.pic || it.id) }; }); shown++; };
-    const tick = setInterval(() => { if (!U.tray.isConnected) return; if (o.gone?.()) { clearInterval(tick); quiet(); return; } if (++idle >= (placed.length ? 24 : shown ? 9 : 1)) { idle = 0; if (!ready() || !placed.length) demo(); else { go.classList.remove('nudge'); void go.offsetWidth; go.classList.add('nudge'); } } }, 1000);
+    const tick = setInterval(() => { if (!U.tray.isConnected) return; if (o.gone?.()) { clearInterval(tick); quiet(); return; } if (live && !held && idle % 3 === 2) placed.forEach((p) => p.off && P.wobble(p.who)); if (++idle >= (placed.length ? 24 : shown ? 9 : 1)) { idle = 0; if (!ready() || !placed.length) demo(); else { go.classList.remove('nudge'); void go.offsetWidth; go.classList.add('nudge'); } } }, 1000);
     addEventListener('pointerdown', quiet, true); draw();
   });
 }
