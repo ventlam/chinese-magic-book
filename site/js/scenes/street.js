@@ -37,8 +37,8 @@ export function build(o = {}) {
     const q = rng(82); for (let i = 0; i < 22; i++) { const a = q(.3, Math.PI - .3), R = q(3.9, 5.5); k.sheet(star(q(.05, .1), .45), i % 3 ? C.gold[2] : '#fffaf0', .015, { x: Math.cos(a) * R, y: 1.7 + Math.sin(a) * R * .62, z: -.05, rz: q(1), core: .1 }); }
     [[-2.6, 5.15, .5, .17], [-.4, 5.5, .6, .14], [2.4, 5.25, .55, .17], [4.3, 4.1, .5, .13], [-4.4, 4.0, .5, .13]].forEach(([x, y, l, s]) => hang(k, x, y, .08, l, s)); cloud(k, -3.4, 3.7, .05, 2.0, { c: ['#cfc6e0', '#e4d9e6', '#fbf0ee'] }); cloud(k, 1.3, 4.5, .05, 1.8, { c: ['#cfc6e0', '#e4d9e6', '#fbf0ee'] }); cloud(k, 4.2, 3.3, .05, 1.6, { c: ['#cfc6e0', '#e4d9e6', '#fbf0ee'] }); }); sky.position.set(0, .02, -4.3); root.add(sky);
   S.dir = m; S.door = P(HX - W / 2 - .5, G, HZ - D / 2 + .15); S.inside = [P(1.45, G + .11, -.35), P(2.15, G + .11, -.75), P(2.75, G + .11, -.2), P(3.4, G + .11, -.65), P(4.0, G + .11, -.15)];
-  S.wait = [P(-4.2, G, 1.75), P(-3.35, G, 1.35), P(-2.5, G, 1.8), P(-1.65, G, 1.35), P(-.85, G, 1.9)]; S.spots = { child: S.wait[2], sprite: S.wait[3], step: S.door };
-  S.box = { full: [-4.9, 4.9, 0, 5.1, -1.8, 3.2], near: [-4.7, 4.7, .15, 3.75, -1.2, 2.7], tall: [-4.7, 4.7, 0, 4.5, -1.6, 3.0] };
+  S.wait = [P(-4.2, G, 1.75), P(-3.35, G, 1.35), P(-2.5, G, 1.8), P(-1.65, G, 1.35), P(-.85, G, 1.9)]; S.area = { in: { at: P(2.55, G + 1.08, .35), w: 3.3, h: 1.9, form: 'room' }, step: { at: P(.27, G + .1, -.28), w: 1.15, d: .95, form: 'lawn' }, out: { at: P(-2.6, G + .02, 1.7), w: 2.4, d: .95, form: 'lawn' } }; S.spots = { child: S.wait[2], sprite: S.wait[3], step: S.door };
+  S.box = { full: [-4.9, 4.9, 0, 5.1, -1.8, 3.2], near: [-4.7, 4.7, .15, 3.75, -1.2, 2.7], tall: [-4.7, 4.7, 0, 4.5, -1.6, 3.0] }; S.box.put = S.box.putTall = m > 0 ? [-4.0, 4.5, .1, 2.7, -.8, 2.5] : [-4.5, 4.0, .1, 2.7, -.8, 2.5];
   S.mood = { key: '#ffeedd', ki: 2.25, sky: '#f7f3fb', gnd: '#c9bdb4', hi: 1.5, table: '#efeef2', page: '#fffaf0', gobo: .1, fill: 1.5, bg: '#dcd8dc', win: .85 };
   return S;
 }

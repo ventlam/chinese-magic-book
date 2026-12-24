@@ -55,7 +55,8 @@ export function build(o = {}) {
     cloud(k, -4.0, 3.5, .34, 2.1); cloud(k, 3.9, 3.7, .34, 2.0); cloud(k, 1.9, 4.75, .3, 1.3); cloud(k, -2.6, 4.7, .3, 1.1); [[-3.1, 4.2, .7, .13], [4.6, 3.6, .6, .14], [2.8, 3.7, .7, .12]].forEach(([x, y, l, s]) => hang(k, x, y, .42, l, s)); }); sky.position.set(0, .02, -4.35); root.add(sky);
   // 位置
   S.spots = { in: P(HX, G + .1, HZ - .72), out: P(.85, G, 1.6), step: P(HX, G + .2, HZ + .42), above: P(HX, G + 1.72, HZ + .32), up: P(TX, G + ph + .08, TZ + .45), down: P(TX - .25, G, TZ + 1.95), wait1: P(-3.7, G, 1.95), wait2: P(-2.9, G, 2.15) }; S.dir = m;
-  S.box = { full: [-4.9, 4.9, 0, 5.1, -1.8, 3.1], near: [-3.9, 4.1, .1, 4.3, -1, 2.7], tall: [-4.0, 4.15, 0, 4.6, -1.4, 2.8] };
+  const step = { at: P(HX, G + .12, HZ + .56), w: 1.5, d: .62, form: 'lawn stoop' }; S.area = { in: { at: P(HX, G + .86, HZ + .06), w: 1.02, h: 1.32, form: 'door' }, step, under: step, out: { at: P(.9, G + .02, 1.62), w: 2.3, d: 1.0, form: 'lawn' }, above: { at: P(HX, G + 2.0, HZ + .3), w: .84, h: .84, form: 'spot' } };
+  S.box = { full: [-4.9, 4.9, 0, 5.1, -1.8, 3.1], near: [-3.9, 4.1, .1, 4.3, -1, 2.7], tall: [-4.0, 4.15, 0, 4.6, -1.4, 2.8] }; S.box.put = S.box.putTall = m > 0 ? [-3.95, 2.2, .1, 2.75, -.4, 2.5] : [-2.2, 3.95, .1, 2.75, -.4, 2.5];
   S.mood = { key: '#fff0dc', ki: 2.35, sky: '#fbf7f0', gnd: '#cdbfa8', hi: 1.5, table: '#f2f2f0', page: '#fffaf0', gobo: .12, fill: 1.5, bg: '#dfddd2', win: .55 };
   return S;
 }

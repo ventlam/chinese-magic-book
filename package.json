@@ -8,6 +8,6 @@
   "scripts": {
     "start": "node serve.mjs",
     "build": "node build.mjs",
-    "test": "node tools/test_levels.mjs && node tools/test_schedule.mjs && node --test test/core.test.mjs test/caption.test.mjs"
+    "test": "node tools/test_levels.mjs && node tools/test_schedule.mjs && node --test test/core.test.mjs test/caption.test.mjs test/zones.test.mjs"
   }
 }
