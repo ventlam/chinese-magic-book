@@ -4,6 +4,7 @@ import { C } from './props.js';
 import { E } from './stage.js';
 import { el } from './ui.js';
 import * as Pics from './pics.js';
+import { alike } from './words.js';
 import * as S from './store.js';
 import { shuffle, pickOne } from './levels/index.js';
 import { bloom, PAINT } from './theatre3.js';
@@ -64,7 +65,7 @@ export const GAMES7 = {
     let cells = [], step = null, sliding = false, last = null; this.listenOn(window, 'pointerdown', (e) => { sliding = !!e.target.closest?.('.turf'); last = e.target.closest?.('.turf'); if (last) step?.(cells.find((o) => o.b === last), true); }); this.listenOn(window, 'pointermove', (e) => { if (!sliding) return; const t = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.turf'); if (t && t !== last) { last = t; const o = cells.find((q) => q.b === t); if (step?.(o, true) === false) sliding = false; } }); this.listenOn(window, 'pointerup', () => { sliding = false; });
     await this.tell(b.say, true); const k = this.known();
     for (const text of shuffle(b.says.filter((t) => [...t].every((c) => k.has(c)))).slice(0, b.n || 4)) {
-      if (this.dead) return; const cs = [...text], way = route(cs.length), fill = shuffle([...new Set([...b.set, ...shuffle([...k])])].filter((c) => !cs.includes(c))), say = () => this.snd.say(text), slip = (i) => this.ui.slip(cs.map((c, j) => j < i ? c : '□').join(''), { still: i > 0 }); let i = 0, att = 1, run = S.runId();
+      if (this.dead) return; const cs = [...text], way = route(cs.length), fill = shuffle([...new Set([...b.set, ...shuffle([...k])])].filter((c) => !cs.some((x) => x === c || alike(x, c)))), say = () => this.snd.say(text), slip = (i) => this.ui.slip(cs.map((c, j) => j < i ? c : '□').join(''), { still: i > 0 }); let i = 0, att = 1, run = S.runId();
       cells = Array.from({ length: COL * ROW }, (_, j) => { const h = way.indexOf(j), c = h >= 0 ? cs[h] : fill.pop() || '水', o = { j, c, at: at(j), m: grassM(true, j) }; o.m.position.copy(o.at); w.add(o.m); st.tw(.35 + j * .02, (e) => o.m.scale.setScalar(Math.max(.01, e)), E.back); o.t = this.ui.tag({ c, cls: 'turf', html: `<b>${c}</b>`, label: '一格草', at: o.at, on: () => step?.(o) }); o.b = o.t.b; return o; }); const first = cells[way[0]]; first.b.classList.add('from'); this.snd.page(); slip(0); cart.visible = true; cart.position.set(-3.6, first.at.y - .12, Z + .3); this.cue = say; this.ui.fill(this.earBtn(say)); this.soon(say, .1); st.tw(.6, (e) => cart.position.set(-3.6 + (first.at.x + 3.6 - .72) * e, first.at.y - .12, Z + .3), E.out);
       this.now = { t: 'do', gap: 260, ok: () => step ? cells[way[i]]?.b : null, no: () => step ? cells.find((o) => !o.cut && o.j !== way[i])?.b : null };
       await new Promise((done) => { step = (o, touch) => { if (!o || o.cut) return null; if (touch) o.touched = performance.now(); else if (performance.now() - (o.touched || 0) < 700) return null; const want = cells[way[i]], ok = o === want || o.c === want.c && near(way[i - 1] ?? o.j).includes(o.j); this.note1(want.c, ok, { id: b.id, ctx: 'mow:' + text, att, hint: att > 3 ? 3 : att > 1 ? 1 : 0, run, conf: o.c });

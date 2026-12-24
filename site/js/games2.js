@@ -4,6 +4,7 @@ import { C } from './props.js';
 import { E } from './stage.js';
 import { el, I } from './ui.js';
 import * as Pics from './pics.js';
+import { alike } from './words.js';
 import * as S from './store.js';
 import { LANG, han } from './lang.js';
 import { shuffle, pickOne } from './levels/index.js';
@@ -30,7 +31,7 @@ export const GAMES2 = {
   keyAt(v) { const P = this.play; if (!P.key) { P.key = keyMesh(); P.w.add(P.key); } P.key.visible = true; P.key.position.set(v[0], P.S.G + v[1], v[2]); return P.key; },
   dropKey() { const P = this.play; if (P.key) { P.w.remove(P.key); P.key.geometry.dispose(); P.key = null; } },
   // 干扰字：先放长得像、用起来反着的，再放学过的
-  others(c, set, n) { const k = this.known(); return [...new Set([LOOK[c], ...shuffle([...set]), ...shuffle([...k])])].filter((x) => x && x !== c && (k.has(x) || set.includes(x))).slice(0, n); },
+  others(c, set, n) { const k = this.known(); return [...new Set([LOOK[c], ...shuffle([...set]), ...shuffle([...k])])].filter((x) => x && x !== c && !alike(x, c) && (k.has(x) || set.includes(x))).slice(0, n); },
 
   // ---- 坐吊篮接气球：气球整个在头顶上，或者整个在篮子底下 ----
   async lift(b) {
@@ -110,7 +111,7 @@ export const GAMES2 = {
   // ---- 踩脚印：听一句话，从格子里把它一个字一个字走出来 ----
   async trail(b) {
     const P = this.play; await P.lift?.(false); for (const [n, t] of shuffle(b.texts).entries()) { if (this.dead) return; const cs = han(t), W = 4, H = cs.length > 4 ? 4 : 3, run = S.runId(); P.clear(); P.home(); if (!n) await this.tell(b.say, true); let path = []; for (let g = 0; g < 400 && path.length < cs.length; g++) { path = [Math.floor(Math.random() * W * H)]; while (path.length < cs.length) { const c = path[path.length - 1], x = c % W, y = c / W | 0, nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, d]) => [x + a, y + d]).filter(([a, d]) => a >= 0 && a < W && d >= 0 && d < H).map(([a, d]) => d * W + a).filter((q) => !path.includes(q)); if (!nb.length) break; path.push(pickOne(nb)); } }
-      const pool = shuffle([...new Set([...cs.map((c) => LOOK[c]), ...b.set, ...this.known()])].filter((c) => c && !cs.includes(c) && (this.known().has(c) || b.set.includes(c)))), cell = Array.from({ length: W * H }, (_, i) => path.includes(i) ? cs[path.indexOf(i)] : pool[i % pool.length]), text = (k) => cs.map((c, i) => i < k ? c : '□').join(''); let at = 0, att = 1; const say = () => this.snd.say(t); this.cue = say; this.ui.slip(text(0), { still: true });
+      const pool = shuffle([...new Set([...cs.map((c) => LOOK[c]), ...b.set, ...this.known()])].filter((c) => c && !cs.some((x) => x === c || alike(x, c)) && (this.known().has(c) || b.set.includes(c)))), cell = Array.from({ length: W * H }, (_, i) => path.includes(i) ? cs[path.indexOf(i)] : pool[i % pool.length]), text = (k) => cs.map((c, i) => i < k ? c : '□').join(''); let at = 0, att = 1; const say = () => this.snd.say(t); this.cue = say; this.ui.slip(text(0), { still: true });
       await new Promise((done) => { let busy = false; const me = el('img', { class: 'walker', src: Pics.pic(cs.includes('狗') && !cs.includes('猫') ? 'dog' : 'cat'), alt: '' }), Z = cell.map((c, i) => el('button', { class: 'zi', textContent: c, on: { click: async () => { if (busy || Z[i].classList.contains('on')) return; const want = cs[at], ok = i === path[at]; this.note1(want, ok, { id: b.id, ctx: 'trail:' + t, kind: 'recognition', att, hint: att > 2 ? 3 : att > 1 ? 1 : 0, run: run + at, conf: ok ? undefined : c }); if (ok) { Z.forEach((z) => z.classList.remove('tip')); Z[i].classList.add('on'); put(i); this.snd.jump(); at++; if (att <= 3) this.score(mid(Z[i])); att = 1; this.ui.slip(text(at), { still: true }); if (at === cs.length) { busy = true; this.ui.stamp(); await this.st.wait(.55); done(); } return; } this.miss(); att++; Z[i].classList.add('no'); setTimeout(() => Z[i].classList.remove('no'), 450); if (att > 2) Z[path[at]].classList.add('tip'); if (att > 5) { busy = true; await this.st.wait(.7); if (this.dead) return; Z.forEach((z) => z.classList.remove('tip')); Z[path[at]].classList.add('on'); put(path[at]); this.snd.jump(); at++; att = 1; this.ui.slip(text(at), { still: true }); if (at === cs.length) { await this.st.wait(.55); done(); return; } busy = false; } await this.st.wait(.3); say(); } } })), mid = (z) => { const r = z.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, put = (i) => { me.style.left = Z[i].offsetLeft + Z[i].offsetWidth / 2 + 'px'; me.style.top = Z[i].offsetTop + 'px'; me.classList.add('in'); }; this.now = { t: 'do', gap: 90, ok: () => Z[path[at]], no: () => Z.find((z, i) => !path.includes(i)) }; this.ui.fill(el('div', { class: 'grid4' + (H > 3 ? ' tall' : '') }, Z, me), this.earBtn(say)); this.soon(say, .25); });
       this.cue = null; if (this.dead) return; this.ui.tray.replaceChildren(); this.ui.tray.hidden = true; this.ui.pad(); S.markSeen(this.p, t); this.snd.say(t); const L = LANG[this.L.lang](t + '。') || LANG[this.L.lang](t); if (L) await P.perform(L.expect, L); if (this.dead) return; this.ui.clear(); }
     P.clear();

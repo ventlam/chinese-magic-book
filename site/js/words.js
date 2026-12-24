@@ -1,5 +1,10 @@
 // 每个字常放在哪个词里念
-import { CHARS, ORDER } from './course.js';
+import { CHARS, ORDER, mainReading } from './course.js';
+// 念出来一样的字：声调也一样，或者有一个念轻声。只听声音分不开，不放进同一道听音题
+const TONE = /[\u0300\u0301\u0304\u030c]/g, flat = (c) => mainReading(c).normalize('NFD').replace(TONE, ''), tone = (c) => (mainReading(c).normalize('NFD').match(TONE) || [''])[0];
+export const alike = (a, b) => a !== b && !!CHARS[a] && !!CHARS[b] && flat(a) === flat(b) && (tone(a) === tone(b) || !tone(a) || !tone(b));
+// 他、她、它：听不出是哪一个，认字的时候给一张图，看图来选
+export const BYPIC = { 他: ['he'], 她: ['she'], 它: ['cat', 'dog', 'bird'] };
 import { LEVELS, LAST } from './levels/index.js';
 export function wordFor(c, known) { // 这个字放在哪个学过的词里念
   const W = { 开: ['开门', '开灯'], 门: ['开门', '大门'], 灯: ['开灯', '小灯'], 关: ['关门'], 我: ['我来', '我开门'], 你: ['你去', '你开灯'], 来: ['你来'], 去: ['你去'], 大: ['大门', '大灯'], 小: ['小门', '小灯'], 在: ['在门外', '我在上'], 上: ['上来'], 下: ['下来'], 里: ['门里'], 外: ['门外'], 有: ['门里有灯', '有大有小'], 猫: ['小猫'], 狗: ['小狗'], 看: ['你看'], 口: ['门口'], 一: ['一只鸟', '一二三'], 二: ['一二三'], 三: ['三只鸟', '一二三'], 只: ['一只鸟'], 鸟: ['小鸟'], 飞: ['飞来'], 水: ['水里'], 鱼: ['小鱼'], 了: ['飞了', '来了'], 不: ['不去'],
