@@ -7,7 +7,8 @@ const page = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPri
 Object.assign(globalThis, { location: { search: '', protocol: 'http:', hash: '' }, document: page(), matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, innerWidth: 1000, innerHeight: 700 });
 const T = await import('../site/js/three.js');
 const { Stage } = await import('../site/js/stage.js');
-const { outline, gap, tapOn } = await import('../site/js/put.js');
+const { outline, gap, tapOn, shape } = await import('../site/js/put.js');
+const { UI } = await import('../site/js/ui.js');
 const { LakePlay } = await import('../site/js/theatre.js');
 const { BIRD } = await import('../site/js/actors.js');
 const { lake } = await import('../site/js/lang.js');
@@ -54,6 +55,12 @@ test('答错以后，说的是真正放错的那一样', () => {
   assert.match(why('小鱼在水里，小鸟在门里。', [['fish-small', 'under'], ['bird-small', 'out']]), /地方不对/);
   assert.match(why('小鱼在水里，小鸟在门里。', [['fish-small', 'under'], ['bird-big', 'in']]), /大的还是小的/);
   assert.match(why('三只大鸟在水上飞。', [['bird-big-fly', 'water'], ['bird-big-fly', 'water']]), /数一数/);
+});
+
+test('镜头推近、拉远，手机转过来，圈的大小都跟着变', () => {
+  const ring = (area) => { const css = {}, z = { free: 1, at: area.at, area, b: { style: { setProperty: (k, v) => { css[k] = parseInt(v, 10); } } } }; z.fit = () => shape(st, z); z.fit(); return { z, css }; };
+  for (const s of [{ box: S.lake.box, l: Object.values(S.lake.area) }, { box: { put: MORE.shop.box.near, putTall: MORE.shop.box.tall }, l: MORE.shop.room }, { box: { put: MORE.river.box.near, putTall: MORE.river.box.tall }, l: Object.values(MORE.river.area) }]) { view(1280, 800, s.box); const l = s.l.filter((a) => a?.at && a.w).map(ring), ui = { st, live: l.map((r) => r.z) }; assert.ok(l.length); let was = '';
+    for (const go of [() => {}, () => { st.cur.d *= 1.4; st.move(0); st.cam.updateMatrixWorld(); }, () => view(844, 390, s.box), () => view(390, 844, s.box)]) { go(); UI.prototype.follow.call(ui); for (const { z, css } of l) { const o = outline(z.area, (v) => st.screen(v)); assert.deepEqual([css['--zw'], css['--zh']], [Math.round(o.w), Math.round(o.h)]); } const now = JSON.stringify(l.map((r) => r.css)); assert.notEqual(now, was, '镜头动了，圈没变'); was = now; } }
 });
 
 test('每种屏幕上，里和外、水上和水里的圈都不叠在一起', () => {
