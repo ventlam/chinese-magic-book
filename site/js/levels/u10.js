@@ -4,8 +4,8 @@ const HERD = ['cow', 'horse', 'sheep'], A = ['牛', '马', '羊'];
 let POOL;
 export default {
   lang: 'river', title: '河上来了谁', badge: 'river', guide: '读读纸条，照着它安排。',
-  pool() {
-    if (POOL) return POOL; const o = [], W = ['过桥', '上船', '上车']; for (const x of A) for (const y of A) if (x !== y) { for (const p of W) for (const q of W) if (p !== q) o.push(`小${x}${p}，小${y}${q}。`); o.push(`这是小${x}，那是小${y}。`); }
+  pool() { // “小马上船”会读成“马上”，小马只过桥、过河
+    if (POOL) return POOL; const o = [], W = ['过桥', '上船', '上车']; for (const x of A) for (const y of A) if (x !== y) { for (const p of W) for (const q of W) if (p !== q && !/马上/.test(x + p + y + q)) o.push(`小${x}${p}，小${y}${q}。`); o.push(`这是小${x}，那是小${y}。`); }
     for (const r of ['石桥', '木桥', '小船']) for (const q of ['马车', '牛车', '小羊']) o.push(`小河上有${r}，路上有${q}。`); for (const x of A) for (const p of ['桥上', '路上']) o.push(`小${x}过河，大${x}在${p}看。`); return POOL = o; },
   ui(t) {
     const on = river(t); if (!on) return null; const K = on.kind;
@@ -35,31 +35,31 @@ export default {
     { name: '修石桥', pic: 'bridge', goal: '夜里涨了水，桥上的石板全歪了。一块一块摆正，大家才走得过去。', parts: ['v-stone', 'bridge', 'slip', 'horse'], done: '石桥修好了', next: '下一关：河中间还停着几条船。' },
     { name: '打水漂', pic: 'skip', goal: '几条小船停在河中间，划船的都睡着了。打个水漂，把他们叫醒。', parts: ['slip', 'skip', 'v-horsecart', 'letter'], done: '人和货都过了河', next: '下一站：点心铺要开张了。' },
   ],
-  free: { t: 'make', id: 'u10-free', say: '谁过桥，谁上船，你来定。', slots: ['小', ['牛', '马', '羊'], ['过桥', '上船', '上车'], '，小', ['牛', '马', '羊'], ['过桥', '上船', '上车']], differ: [1, 2, 4, 5], end: '。' },
+  free: { t: 'make', id: 'u10-free', say: '谁过桥，谁上船，你来定。', slots: ['小', ['牛', '马', '羊'], ['过桥', '上船', '上车'], '，小', ['牛', '马', '羊'], ['过桥', '上船', '上车']], differ: [1, 2, 4, 5], bar: '马上', end: '。' },
   make: (u) => [
     // 第一关：画条路
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.herdIn(); await g.tell('运动会散了，大家的肚子咕咕叫。瞧，河边来了三位新朋友，说要开一间点心铺。'); P.clear(); P.home(); } },
     { r: 0, p: 0, t: 'meet', new: '牛' }, { r: 0, p: 0, t: 'meet', new: '马' }, { r: 0, p: 0, t: 'meet', new: '羊' },
     { r: 0, p: 1, t: 'road', id: 'road', core: '牛马羊', more: '猫狗鸟', n: 7, say: '棚子上写着谁的名字，就是谁的。按住小动物，画一条路，把它带到自己的棚子去。', end: '都到河边了，先歇一歇。' },
-    { r: 0, p: 2, t: 'note', id: 'bank', text: '这是小羊，那是小牛。', say: '一位站在你身边，一位还在对岸。读读纸条，各是谁？' },
+    { r: 0, p: 2, t: 'note', id: 'bank', text: '这是小羊，那是小牛。', say: '一位站在你身边，一位还在对岸。读读纸条，它们是谁？' },
     { r: 0, p: 3, t: 'aloud', words: ['小牛', '小马', '小羊'] },
 
     // 第二关：扳岔道
     { r: 1, p: 0, t: 'meet', new: '车' }, { r: 1, p: 0, t: 'meet', new: '船' }, { r: 1, p: 1, t: 'meet', new: '河' },
     { r: 1, p: 1, t: 'fork', id: 'fork', core: '车船河', set: '车船河牛马羊到他跳', n: 7, say: '听到哪个字，就让小车滑到哪块牌子前面。点一点岔口，黄线就换一边。看好了，再点“放车”。', end: '一车米，一车果子，都运到了。' },
-    { r: 1, p: 2, t: 'note', id: 'ride', text: '小牛上车，小羊上船。', say: '货到齐了，有两位要先动身。读读纸条，它们各坐什么走？' },
+    { r: 1, p: 2, t: 'note', id: 'ride', text: '小牛上车，小羊上船。', say: '货到齐了，有两位要先动身。读读纸条，它们坐什么走？' },
     { r: 1, p: 3, t: 'aloud', words: ['马车', '小船', '小河'] },
 
     // 第三关：修石桥
     { r: 2, p: 0, t: 'meet', new: '过' }, { r: 2, p: 0, t: 'meet', new: '桥' }, { r: 2, p: 0, t: 'meet', new: '石' }, { r: 2, p: 1, t: 'meet', new: '路' },
     { r: 2, p: 1, t: 'slab', id: 'slab', core: '过桥石路', n: 6, say: '一个字刻在四块石板上，石板转歪了。点一下，石板就转一转，把字拼完整。', then: '石板都摆正了。听到哪个字，就点哪一块，带小羊踩着过河。', end: '小羊稳稳当当地过来了。' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['小马□桥，小羊上船。', '过', ['吗', '们']], ['小河上有石桥，□上有马车。', '路', ['把', '吗']]] },
-    { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '该动身了。读读纸条，它们各怎么走？' },
+    { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '该动身了。读读纸条，它们要怎么走？' },
     { r: 2, p: 3, t: 'aloud', words: ['石头', '过桥', '马路'] },
 
     // 第四关：打水漂
     { r: 3, p: 0, t: 'inside' },
-    { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['小牛过桥，小马上船。', '小羊上船，小马过桥。', '小马上船，小牛过桥。'], say: '新纸条来了。有一位先留在这边，不用动。自己读，再照着安排。' },
+    { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['小牛过桥，小羊上船。', '小羊上船，小马过桥。', '小羊上车，小牛过桥。'], say: '新纸条来了。有一位先留在这边，不用动。自己读，再照着安排。' },
     { r: 3, p: 1, t: 'skip', id: 'skip', core: '牛马羊车船河过桥石路', set: '牛马羊车船河过桥石路', n: 9, say: '听到哪个字，就叫醒哪条船。按住石头拖一拖，虚线指到船上，松手就漂过去了。', end: '船上的人都醒了，一条一条靠了岸。' },
     { r: 3, p: 2, t: 'note', id: 'view', text: u.extra[0], say: '小精灵想把这里画下来。读读纸条，画上该有什么？' },
     { r: 3, p: 3, t: 'send', id: 'send', tpl: ['4', '5'] },

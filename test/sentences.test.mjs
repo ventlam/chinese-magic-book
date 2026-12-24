@@ -3,18 +3,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { LEVELS, LAST } from '../site/js/levels/index.js';
-import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
+import { TPL, slotsOf, textOf, encode, decode, picks, near, fits } from '../site/js/share.js';
 import { LANG, deciders } from '../site/js/lang.js';
 import { ORDER } from '../site/js/course.js';
 
 const ODD = [
-  /天上有[日月](?!月)/, /[有和][日月](?!月)(?![日月])/, // 天上有日、也有月：日和月连着说“日月”
+  /[有和][日月]/, // 天上有日月：平常说太阳、月亮，日和月放在“三月一日”里读
+  /[门墙窗桌路]里/, // 灯在门里、门里有猫：门是一片平的，装不下东西，“里”跟着水、家、树林这样的地方说
+  /马上[船车]/, // 小马上船：会读成“马上”
   /有[大小]灯/, // 门口有大灯
-  /云飞/, /花飞[上下]了山/, // 云飞上了天、花飞下了山
+  /云飞/, /飞[上下]了山/, // 云飞上了天、小鸟飞下了山
   /飞去了?(?![\u4e00-\u9fff])/, // 小鸟飞去了
   /^[一二三]只.{0,2}[猫狗鸟]在..(。|$)/, // 三只鸟在门外：要说“门外有三只鸟”
   /二大|大二/, // 要说“两”
-  /大家在家|在门里说/, /我和你回家了|你和我回家了|小狗和(我|你|爸爸|妈妈)/, // 长街
+  /大家在家/, /我和你回家了|你和我回家了|小狗和(我|你|爸爸|妈妈)/, // 长街
   /眼[大小]|耳[大小]/, /[猫狗]的手在/, // 小镇
   /天是[^蓝]/, /云是[^白]/, /草是[^绿]/, /绿花|绿鸟/, // 树林和草地上的颜色
   /[他她它]们.{0,2}一个|[他她它]是[他她它]/, /把.{1,3}给[红白黄蓝]/, // 邮局
@@ -40,18 +42,25 @@ const shown = (L) => {
   for (const b of [...L.beats, L.free]) {
     add(b.text, b.fall, ...(b.any || []), ...(b.texts || []), ...(b.spare || []), ...(b.words || []), ...(b.says || []), ...(b.asks || []).map((q) => q.w));
     if (b.t === 'gap') b.list.forEach(([t, c]) => add(t.replace('□', c)));
-    if (b.t === 'make') combos(b.slots).filter((v) => !b.differ || new Set(b.differ.map((i) => v[i])).size === b.differ.length).forEach((v) => add(v.join('') + b.end));
-    if (b.t === 'send') b.tpl.forEach((x) => combos(slotsOf(x).map((s) => s.map((_, i) => i))).filter((v) => !TPL[x].ok || TPL[x].ok(v)).forEach((v) => add(textOf(x, v))));
+    if (b.t === 'make') combos(b.slots).filter((v) => (!b.bar || !v.join('').includes(b.bar)) && (!b.differ || new Set(b.differ.map((i) => v[i])).size === b.differ.length)).forEach((v) => add(v.join('') + b.end));
+    if (b.t === 'send') b.tpl.forEach((x) => picks(x).forEach((v) => add(textOf(x, v))));
   }
   return [...new Set(o)];
 };
+
+const load = async (kind, groups) => Object.assign({}, ...(await Promise.all(groups.map((i) => import(`../site/data/${kind}${i}.js`)))).map((m) => m.default));
 
 test('十二组里没有说不通的句子', () => {
   for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => same(t) || ODD.some((r) => r.test(t))), [], L.title);
 });
 
+test('“里”只跟着装得下东西的地方说；旁白也不说“在门里”', async () => {
+  for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => /里/.test(t) && !/^(里|里外)$/.test(t) && [...t.matchAll(/(.)里/g)].some((m) => !'水家林云这那'.includes(m[1]))), [], L.title);
+  const told = Object.keys(await load('narr', [0, ...Object.keys(LEVELS).map(Number)])); assert.ok(told.length > 400); assert.deepEqual(told.filter((t) => /[门墙窗]里/.test(t)), []);
+});
+
 test('换过的纸条能留给别人，以前写的短码也还打得开', () => {
-  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]], ['V', [0, 1]], ['W', [0, 1]], ['X', [0, 1]], ['Y', [0, 1]], ['2', [0, 0, 1, 1]], ['3', [0, 0, 1, 1]], ['4', [0, 0, 1, 1]], ['5', [0, 0]], ['6', [0, 1]], ['7', [0, 1]], ['8', [0, 0, 0]], ['9', [0, 1]]]) {
+  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]], ['V', [0, 1]], ['W', [0, 1]], ['X', [0, 1]], ['Y', [0, 1]], ['2', [0, 0, 1, 1]], ['3', [0, 0, 1, 1]], ['4', [0, 0, 1, 1]], ['5', [0, 0]], ['6', [0, 1]], ['7', [0, 1]], ['8', [0, 0, 0]], ['9', [0, 1]], ['YA', [0, 1, 1, 0]], ['YB', [4, 5]]]) {
     const got = decode(encode(t, v)); assert.equal(got.text, textOf(t, v)); assert.ok(LANG[LEVELS[TPL[t].unit].lang](got.text), got.text);
   }
   assert.ok(decode(encode('Q', [0, 0, 0, 0])).err);
@@ -63,8 +72,11 @@ test('“三月一日”读得出月和日，读反了答案就不一样', () =>
   for (const c of '日月') assert.ok(deciders('hill', '三月一日。', ui.slots).includes(c));
 });
 
-const load = async (kind, groups) => Object.assign({}, ...(await Promise.all(groups.map((i) => import(`../site/data/${kind}${i}.js`)))).map((m) => m.default));
 const upTo = (u) => Array.from({ length: u + 1 }, (_, i) => i);
+
+test('写新纸条时，每个格子留下的字都配得出一句通顺的话', () => {
+  for (const L of Object.values(LEVELS)) for (const b of L.beats.filter((x) => x.t === 'send')) for (const x of b.tpl) { const all = picks(x); assert.ok(all.length > 1, x); for (const v of all) { const got = decode(encode(x, v)); assert.equal(got.text, textOf(x, v)); assert.ok(LANG[L.lang](got.text), got.text); slotsOf(x).forEach((_, j) => all.forEach((w) => { const t = [...v]; t[j] = w[j]; const n = near(x, t, j); assert.ok(fits(x, n) && n[j] === w[j], textOf(x, t)); })); } }
+});
 
 test('会读到的句子、能点的词，每一段都有录音', async () => {
   for (const L of Object.values(LEVELS)) {

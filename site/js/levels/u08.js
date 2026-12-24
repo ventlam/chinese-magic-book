@@ -41,7 +41,7 @@ export default {
     // 第一关：分请帖
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.rain(); await g.tell('请帖都写好了，要送到每个朋友手里。有三个字念起来一样，写出来不一样，看仔细了。'); } },
     { r: 0, p: 0, t: 'meet', new: '他' }, { r: 0, p: 0, t: 'meet', new: '她' }, { r: 0, p: 0, t: 'meet', new: '它' },
-    { r: 0, p: 1, t: 'sort', id: 'sort', set: '他她它', n: 9, say: '请帖上画着收信的朋友。把它拖进写着那个字的邮筒。', end: '三个邮筒都装得满满的。' },
+    { r: 0, p: 1, t: 'sort', id: 'sort', set: '他她它', n: 9, say: '请帖上画着收信的朋友。看看是谁，该用哪个字，就拖进哪个邮筒。', end: '三个邮筒都装得满满的。' },
     { r: 0, p: 2, t: 'note', id: 'own', text: '红花是她的，白花是他的。', say: '每位朋友还有一朵花。读读纸条，花是谁的？' },
     { r: 0, p: 3, t: 'aloud', words: ['他来了', '她来了'] },
 

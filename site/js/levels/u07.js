@@ -21,7 +21,7 @@ export default {
     树: { word: '大树', say: '它长得高高的，热的时候，底下可以乘凉。', show: async (P) => { P.home(); await P.showTree(); } },
     林: { word: '树林', say: '好多好多棵长在一起，走进去凉凉的。', show: async (P) => { P.home(); await P.showWoods(); } },
     草: { word: '小草', say: '矮矮的，细细的，风一吹就点头。', show: async (P) => { P.home(); await P.showGrass(); } },
-    地: { word: '草地', say: '小脚踩着它，种子睡在它里面。', show: async (P) => { P.home(); await P.showGround(); } },
+    地: { word: '草地', say: '小脚踩在上面，种子睡在底下。', show: async (P) => { P.home(); await P.showGround(); } },
     白: { word: '白云', say: '雪和牛奶，都是这个颜色。', show: async (P) => { P.home(); await P.showBloom('white'); } },
     红: { word: '红花', say: '苹果熟了，就是这个颜色。', show: async (P) => { P.home(); await P.showBloom('red'); } },
     黄: { word: '黄花', say: '香蕉和小鸭子，都是这个颜色。', show: async (P) => { P.home(); await P.showBloom('yellow'); } },

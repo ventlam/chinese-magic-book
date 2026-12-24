@@ -122,7 +122,7 @@ export function shop(t) {
   const order = q.map((x) => GUEST[x[1]]), e = Object.fromEntries(EATERS.map((k) => [k, 'none'])); q.forEach((x) => { e[GUEST[x[1]]] = MEAL[x[3]]; }); const extra = [...order].reverse().map((k) => MATE[k]).find((k) => k && !order.includes(k)) || 'cat', guests = EATERS.filter((k) => order.includes(k) || k === extra), food = [...new Set(order.map((k) => e[k]))], both = food.length === 1;
   return { expect: e, kind: 'eat', order, guests, both, dishes: [...new Set([...food, ...food.map((k) => TWIN[k]), 'apple', 'rice'])].slice(0, both ? 3 : 4) };
 }
-// 第十二组：几只和几只，谁多谁少；白的黄的合起来有几只；门里门外各有几只
+// 第十二组：几只和几只，谁多谁少；白的黄的合起来有几只；门前门后各有几只
 const CROWD = { 猫: 'cat', 狗: 'dog', 鸟: 'bird', 羊: 'sheep' }, NN = '([' + TEN.replace('二', '') + '])';
 export function feast(t) {
   const s = t.replace(/[^\u4e00-\u9fff，。？！]/g, '').replace(/[。？！]+$/, ''); let m;
@@ -130,7 +130,7 @@ export function feast(t) {
   if ((m = s.match(new RegExp(`^${NN}只([猫狗鸟羊])，${NN}只([猫狗鸟羊])。谁([多少])$`)))) { const a = NUM[m[1]], b = NUM[m[3]]; if (m[2] === m[4] || a === b) return null; const g = [{ key: CROWD[m[2]], kind: CROWD[m[2]], n: a }, { key: CROWD[m[4]], kind: CROWD[m[4]], n: b }]; return pack(g, { how: m[5] === '多' ? 'more' : 'less', to: g[(a > b) === (m[5] === '多') ? 0 : 1].key }); }
   if ((m = s.match(new RegExp(`^${NN}只小([猫狗鸟羊])，${NN}只小([猫狗鸟羊])，小([猫狗鸟羊])([多少])$`)))) { const a = NUM[m[1]], b = NUM[m[3]]; if (m[2] === m[4] || a === b || m[5] !== ((a > b) === (m[6] === '多') ? m[2] : m[4])) return null; return pack([{ key: CROWD[m[2]], kind: CROWD[m[2]], n: a }, { key: CROWD[m[4]], kind: CROWD[m[4]], n: b }]); }
   if ((m = s.match(new RegExp(`^${NN}只([白黄])鸟，${NN}只([白黄])鸟。有几只鸟$`)))) { const a = NUM[m[1]], b = NUM[m[3]]; if (m[2] === m[4] || a + b > 10) return null; const h = (c) => c === '白' ? 'white' : 'yellow'; return pack([{ key: h(m[2]), kind: h(m[2]), n: a }, { key: h(m[4]), kind: h(m[4]), n: b }], { how: 'sum', to: a + b }); }
-  if ((m = s.match(new RegExp(`^门([里外])有${NN}只([猫狗鸟羊])，门([里外])有${NN}只([猫狗鸟羊])$`)))) { if (m[1] === m[4] || m[3] === m[6]) return null; const g = [[m[1], m[3], m[2]], [m[4], m[6], m[5]]].map(([w, k, n]) => ({ key: w === '外' ? 'out' : 'in', kind: CROWD[k], n: NUM[n] })).sort((x, y) => (x.key === 'in') - (y.key === 'in')); return { ...pack(g), kind: 'place' }; }
+  if ((m = s.match(new RegExp(`^门([里外前后])有${NN}只([猫狗鸟羊])，门([里外前后])有${NN}只([猫狗鸟羊])$`)))) { if (!/^(外里|里外|前后|后前)$/.test(m[1] + m[4]) || m[3] === m[6]) return null; const g = [[m[1], m[3], m[2]], [m[4], m[6], m[5]]].map(([w, k, n]) => ({ key: '外前'.includes(w) ? 'out' : 'in', kind: CROWD[k], n: NUM[n] })).sort((x, y) => (x.key === 'in') - (y.key === 'in')); return { ...pack(g), kind: 'place' }; }
   return null;
 }
 export const LANG = { door, rooms, lake, town, home, hill, grove, post, field, river, shop, feast };

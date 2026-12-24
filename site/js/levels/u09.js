@@ -56,7 +56,7 @@ export default {
     { r: 2, p: 0, t: 'meet', new: '进' }, { r: 2, p: 0, t: 'meet', new: '前' }, { r: 2, p: 0, t: 'meet', new: '后' }, { r: 2, p: 1, t: 'meet', new: '到' },
     { r: 2, p: 1, t: 'queue', id: 'queue', n: 4, says: LINEUP, say: '小旗子那一边是前头。读读纸条，点着小动物，一个一个排进去。', end: '排好了，一二三，进场！' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['小狗跑□来，小猫走出去。', '进', ['吗', '个']], ['小狗站在门前，小猫坐在门□。', '后', ['个', '见']]] },
-    { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '大门开了。读读纸条，它们各往哪边去，是怎么去的？' },
+    { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '大门开了。读读纸条，看看它们往哪边去，是怎么去的。' },
     { r: 2, p: 3, t: 'aloud', words: ['门前', '门后', '到家'] },
 
     // 第四关：跳格子

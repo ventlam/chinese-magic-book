@@ -3,11 +3,11 @@ import { hill, SKY } from '../lang.js';
 let POOL;
 export default {
   lang: 'hill', title: '花开了', badge: 'bloom', guide: '读读纸条，照着它安排。',
-  pool() { // 日和月单独拿出来不说“天上有日”，就放在“三月一日”“天上有日月”里读；云本来就在天上，不说“云飞上了天”
-    if (POOL) return POOL; const o = [], N = ['一', '二', '三'], K = ['日月', '云', '星星']; for (const a of N) for (const b of N) o.push(`${a}月${b}日。`);
+  pool() { // 平常说太阳、月亮，不说“天上有日月”，日和月就放在“三月一日”里读；云本来就在天上，不说“云飞上了天”
+    if (POOL) return POOL; const o = [], N = ['一', '二', '三'], K = ['云', '星星']; for (const a of N) for (const b of N) o.push(`${a}月${b}日。`);
     for (const [a, b] of [['云', '雨'], ['云', '花'], ['雨', '花'], ['花', '雨']]) o.push(`山上有${a}，山下有${b}。`, `山下有${b}，山上有${a}。`);
-    for (const a of K) { o.push(`天上有${a}。`); for (const b of K) if (a !== b) o.push(`天上有${a}，也有${b}。`); } o.push('天上有日月和星星。', '天上有云和星星。', '天上有星星和云。');
-    o.push('风一来，火花飞上了天。', '风一来，花飞上了天。', ...['上了天', '上了山', '下了山'].map((x) => `风一来，小鸟飞${x}。`)); return POOL = [...new Set(o)]; },
+    for (const a of K) { o.push(`天上有${a}。`); for (const b of K) if (a !== b) o.push(`天上有${a}，也有${b}。`); } o.push('天上有云和星星。', '天上有星星和云。');
+    o.push('风一来，火花飞上了天。', '风一来，花飞上了天。', '风一来，小鸟飞上了天。'); return POOL = [...new Set(o)]; },
   ui(t) {
     const on = hill(t); if (!on) return null; const K = on.kind;
     if (K === 'date') return { on, slots: [['month', 'moon'], ['day', 'sun']].map(([key, pic]) => ({ key, pic, opts: [1, 2, 3], pre: 'd' })) };
@@ -16,7 +16,7 @@ export default {
     const what = ['spark', 'petal', 'cloud', 'bird'], to = ['sky', 'peak', 'foot']; return { on, how: 'put', slots: [{ key: 'what', opts: what }, { key: 'to', opts: to }], put: { items: what.map((id) => ({ id, to })), read: ([p]) => ({ what: p.item.id, to: p.at }) } };
   },
   pic: (id, s) => (s?.pre || '') + id,
-  gaps: { 天: [['□上有日月。', ['不', '子', '了']]], 日: [['天上有□月。', ['口', '子']], ['三月一□。', ['口', '子']]], 月: [['天上有日□。', ['手', '口']], ['二□三日。', ['手', '口']]], 星: [['天上有星□。', ['手', '口']]], 云: [['山上有□，山下有雨。', ['不', '子']]], 雨: [['山上有云，山下有□。', ['不', '也']]], 山: [['□上有云，山下有花。', ['不', '了', '也']]], 风: [['□一来，花飞上了天。', ['也', '的', '不']]], 火: [['风一来，□花飞上了天。', ['也', '了', '不']]], 花: [['山下有□，山上有雨。', ['不', '也']]] },
+  gaps: { 天: [['□上有星星。', ['不', '子', '了']]], 日: [['三月一□。', ['口', '子']], ['一月二□。', ['口', '子']]], 月: [['二□三日。', ['手', '口']], ['三□一日。', ['手', '口']]], 星: [['天上有星□。', ['手', '口']]], 云: [['山上有□，山下有雨。', ['不', '子']]], 雨: [['山上有云，山下有□。', ['不', '也']]], 山: [['□上有云，山下有花。', ['不', '了', '也']]], 风: [['□一来，花飞上了天。', ['也', '的', '不']]], 火: [['风一来，□花飞上了天。', ['也', '了', '不']]], 花: [['山下有□，山上有雨。', ['不', '也']]] },
   meet: {
     天: { word: '天上', say: '抬起头，高高的，蓝蓝的。', show: async (P) => { P.home(); await P.lookUp(); } },
     日: { word: '日月', say: '早上，山后面升起一个又圆又亮的东西。', only: '日', show: async (P) => { P.clear(); await P.perform({ sun: 'in', moon: 'out', star: 'out', cloud: 'out' }); } },
@@ -25,7 +25,7 @@ export default {
     云: { word: '云里', say: '软软的，白白的，慢慢飘过来。', show: async (P) => { P.clear(); await P.set('peak', 'cloud'); } },
     雨: { word: '下雨', say: '滴答，滴答，叶子都湿了。', show: async (P) => { P.clear(); await P.set('foot', 'rain'); await P.st.wait(.6); } },
     山: { word: '山上', say: '一级一级爬上去，可以看得很远。', show: async (P) => { P.home(); await P.hike(); } },
-    风: { word: '大风', say: '呼，帽子差一点飞走。', show: async (P) => { P.home(); P.wind(); await P.sway(); } },
+    风: { word: '大风', say: '呼，帽子差一点就被吹跑了。', show: async (P) => { P.home(); P.wind(); await P.sway(); } },
     火: { word: '大火', say: '把小木柴堆起来，暖暖的，亮亮的。', show: async (P) => { P.clear(); P.fire({ x: -1.0, y: P.S.G + .05, z: 1.9 }); await P.st.wait(1); } },
     花: { word: '小花', say: '红的，黄的，香香的。', show: async (P) => { P.clear(); await P.set('foot', 'flower'); } },
   },
@@ -49,7 +49,7 @@ export default {
     { r: 1, p: 0, t: 'meet', new: '云' }, { r: 1, p: 1, t: 'meet', new: '雨' }, { r: 1, p: 1, t: 'meet', new: '星' },
     { r: 1, p: 2, t: 'garden', id: 'garden', set: '日月云雨星', n: 12, say: '小苗举起了牌子。牌子上写着什么，就给它什么。', end: '三棵小苗都开花了。' },
     { r: 1, p: 3, t: 'lines', id: 'lines', figs: ['fish', 'bird', 'cat'], set: '开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨', say: '天黑了，星星上有字。听到哪个就连哪个，看看会连出什么来。', end: '天上有鱼，有鸟，还有一只猫。' },
-    { r: 1, p: 3, t: 'note', id: 'extra0', text: u.extra[0], say: '晚上做了一个梦，梦里天亮了，又天黑了。把梦里看见的都贴出来。' },
+    { r: 1, p: 3, t: 'note', id: 'extra0', text: '天上有星星，也有云。', say: '到了晚上，抬头能看到什么？照着纸条贴出来。' },
     { r: 1, p: 3, t: 'aloud', words: ['下雨', '星星'] },
 
     // 第三关：起风了
