@@ -1,6 +1,7 @@
 // 孩子会读到的每一句都要像平常说的话：把说不通的句式列在这里，句库、关卡、补字、自由创作和留给别人的纸条都查一遍
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { LEVELS } from '../site/js/levels/index.js';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { LANG, deciders } from '../site/js/lang.js';
@@ -51,4 +52,28 @@ test('“三月一日”读得出月和日，读反了答案就不一样', () =>
   const L = LEVELS[6], known = new Set(ORDER.slice(0, 60)), ui = L.ui('三月一日。', known);
   assert.deepEqual(LANG.hill('三月一日。').expect, { month: 3, day: 1 });
   for (const c of '日月') assert.ok(deciders('hill', '三月一日。', ui.slots).includes(c));
+});
+
+const load = async (kind, groups) => Object.assign({}, ...(await Promise.all(groups.map((i) => import(`../site/data/${kind}${i}.js`)))).map((m) => m.default));
+const upTo = (u) => Array.from({ length: u + 1 }, (_, i) => i);
+
+test('会读到的句子、能点的词，每一段都有录音', async () => {
+  for (const L of Object.values(LEVELS)) {
+    const voice = await load('voice', upTo(L.unit)), picks = [...L.beats, L.free].flatMap((b) => (b.t === 'send' ? b.tpl.flatMap((x) => slotsOf(x).flat()) : b.t === 'make' ? b.slots.filter(Array.isArray).flat() : b.t === 'phone' ? b.lines.flat() : []));
+    const parts = [...shown(L), ...picks].flatMap((t) => t.match(/[\u4e00-\u9fff]+/g));
+    assert.deepEqual([...new Set(parts)].filter((t) => !voice[t]), [], L.title);
+  }
+  const all = await load('voice', upTo(6)); // 别人寄来的旧纸条也要念得出来
+  for (const t in TPL) for (const s of slotsOf(t).flat()) assert.ok(all[s], `${t} ${s}`);
+});
+
+test('写在代码里的旁白和提醒，每一句都有录音', async () => {
+  const dir = new URL('../site/js/', import.meta.url), told = await load('narr', [0]);
+  const lines = readdirSync(dir).filter((f) => /\.js$/.test(f) && f !== 'three.js').flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tell|remind|narrate)\(([^;]*?)\)/g)].flatMap((m) => [...m[1].matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)].map((q) => [f, q[1]]))).filter(([, t]) => t.length > 1);
+  assert.ok(lines.some(([f]) => f === 'flight.js') && lines.length > 40);
+  assert.deepEqual(lines.filter(([, t]) => !told[t]), []);
+  for (const L of Object.values(LEVELS)) {
+    const own = await load('narr', [0, L.unit]), src = readFileSync(new URL(`levels/u0${L.unit}.js`, dir), 'utf8');
+    assert.deepEqual([...[...src.matchAll(/tell\('([^']+)'/g)].map((m) => m[1]), ...L.beats.map((b) => b.say2).filter(Boolean)].filter((t) => !own[t]), [], L.title);
+  }
 });
