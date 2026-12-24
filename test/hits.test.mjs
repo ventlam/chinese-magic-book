@@ -10,7 +10,7 @@ const { V3 } = await import('../site/js/kit.js');
 const { Stage } = await import('../site/js/stage.js');
 const { cover, apart } = await import('../site/js/cover.js');
 const { palm } = await import('../site/js/actors.js');
-const { POP, popUp } = await import('../site/js/games4.js');
+const { POP, popUp, limbs, PART_K } = await import('../site/js/games4.js');
 const { Puppet } = await import('../site/js/theatre2.js');
 
 const st = Object.create(Stage.prototype); st.cam = new T.PerspectiveCamera(24, 1, .1, 900); st.t = 0;
@@ -48,7 +48,10 @@ test('挨得近的两个，从中间分开，不会点了这个算那个', () =>
 
 test('木偶跳舞：点到眼睛就算眼睛，点到嘴就算嘴，很小的屏幕也一样', () => {
   for (const [w, h] of SCREENS) { view(w, h, [-2.9, 3.5, .3, 4.95, 1.6, 2.6]); const pu = new Puppet(1); ['head', 'eye', 'ear', 'hand'].forEach((k) => pu.put(k, 'big')); pu.g.scale.setScalar(1.55); pu.g.position.set(.3, 2.05, 2.2);
-    const [l, r, m] = apart([cover(st, pu.on.eye, { side: -1, pad: 4, min: 44 }), cover(st, pu.on.eye, { side: 1, pad: 4, min: 44 }), cover(st, pu.mouth, { pad: 4, min: 44 })]), eyes = dots(pu.on.eye), mouth = dots(pu.mouth); eyes.forEach((s) => { assert.ok(!inside(m, s, -.5), `${w}x${h}：眼睛被嘴盖住了`); assert.ok(inside(l, s) || inside(r, s)); }); mouth.forEach((s) => assert.ok(inside(m, s) && !inside(l, s, -.5) && !inside(r, s, -.5), `${w}x${h}：嘴有一处点不到`)); }
+    const cs = [...'头眼耳手口'], L = limbs(pu, cs).map((o) => ({ ...o, r: cover(st, o.of, o) })); new Set(L.map((o) => o.over)).forEach((k) => apart(L.filter((o) => o.over === k).map((o) => o.r))); const [l, r, m] = L.filter((o) => o.over === '脸').map((o) => o.r), eyes = dots(pu.on.eye), mouth = dots(pu.mouth); eyes.forEach((s) => { assert.ok(!inside(m, s, -.5), `${w}x${h}：眼睛被嘴盖住了`); assert.ok(inside(l, s) || inside(r, s)); }); mouth.forEach((s) => assert.ok(inside(m, s) && !inside(l, s, -.5) && !inside(r, s, -.5), `${w}x${h}：嘴有一处点不到`));
+    // 画出来的虚线圆圈：里面任何一点都算圈自己的字，圈和圈不碰，也不盖住旁边的东西
+    const d = pu.ring(st) / 2 + 2, at = cs.map((c) => st.screen(pu.spot(PART_K[c]))), under = (s) => L.filter((o) => { const x = (s.x - (o.r.l + o.r.r) / 2) / (o.r.r - o.r.l) * 2, y = (s.y - (o.r.t + o.r.b) / 2) / (o.r.b - o.r.t) * 2; return o.cls.includes('round') ? Math.hypot(x, y) <= 1 : Math.max(Math.abs(x), Math.abs(y)) <= 1; }).at(-1)?.c; assert.ok(d >= 11, `${w}x${h}：圆圈只有 ${d * 2}`);
+    cs.forEach((c, i) => { at.forEach((q, j) => { if (j > i) assert.ok(Math.hypot(q.x - at[i].x, q.y - at[i].y) > d * 2, `${w}x${h}：${c}和${cs[j]}的圆圈碰到了`); }); for (let k = 0; k < 24; k++) for (const e of [0, .5, 1]) { const s = { x: at[i].x + Math.cos(k * Math.PI / 12) * d * e, y: at[i].y + Math.sin(k * Math.PI / 12) * d * e }, u = under(s); assert.ok(u === c || c === '口' && u === '头', `${w}x${h}：${c}的圆圈里有一处是${u}`); } }); }
 });
 
 test('要孩子去点的画，按钮的大小都照着画量，不写死', () => {

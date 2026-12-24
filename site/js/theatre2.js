@@ -29,7 +29,8 @@ export class Puppet { // 缝一片，长一片
   at(k) { const r = this.r; return { head: [0, 0, 0], eye: [0, r * .12, .12], ear: [0, r * .92, -.08], hand: [0, -.68, .06] }[k]; }
   fix() { const r = this.r; this.head.position.y = .12 + r * .86; this.mouth.position.set(0, -r * .3, .12); for (const k in this.on) { const [x, y, z] = this.at(k); this.on[k].position.set(x, k === 'hand' ? -.18 : y, z); if (k === 'hand') this.on[k].scale.x = 1.5; else this.on[k].scale.x = k === 'head' ? 1 : r / .58; } }
   put(k, z) { if (this.on[k]) { this.on[k].parent.remove(this.on[k]); this.on[k].geometry.dispose(); } if (k === 'head') this.size = z; const m = piece(k, z, this.i); this.on[k] = m; (k === 'hand' ? this.g : this.head).add(m); this.fix(); return m; }
-  spot(k) { const p = this.on[k] ? this.on[k].position.clone() : V3(...(this.at(k) || [0, 0, 0])); if (k === 'mouth') p.copy(this.mouth.position); if (k === 'ear') p.x -= this.r * .72; if (k === 'eye') p.x += this.r * .43; if (k === 'hand') p.x += .86; if (k === 'head') p.y += this.r * .95; const o = k === 'hand' ? this.g : this.head; this.g.updateWorldMatrix(true, true); return o.localToWorld(p); }
+  spot(k) { const p = this.on[k] ? this.on[k].position.clone() : V3(...(this.at(k) || [0, 0, 0])); if (k === 'mouth') { p.copy(this.mouth.position); p.y -= .15; } if (k === 'ear') { p.x -= this.r * .92; p.y += this.r * .19; } if (k === 'eye') p.x += this.r * .43; if (k === 'hand') p.x += .86; if (k === 'head') p.y += this.r * .68; const o = k === 'hand' ? this.g : this.head; this.g.updateWorldMatrix(true, true); return o.localToWorld(p); }
+  ring(st) { const s = this.g.scale.y, a = this.spot('eye'), b = a.clone(); b.y += s; return Math.min(46, Math.round(Math.abs(st.screen(a).y - st.screen(b).y) * .37)); } // 指地方的圆圈画多大：刚好放得进眼睛、额头和露出来的耳朵，不碰到旁边
 }
 
 // 水壶、热气
