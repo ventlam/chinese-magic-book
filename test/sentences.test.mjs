@@ -73,6 +73,16 @@ test('换过的纸条能留给别人，以前写的短码也还打得开', () =>
   assert.ok(decode(encode('Q', [0, 0, 0, 0])).err);
 });
 
+test('每一个打得开的短码，正确的摆法都在选项里', () => {
+  const known = new Set(ORDER.slice(0, LAST * 10)); let n = 0; const off = [];
+  for (const [t, T] of Object.entries(TPL)) for (const v of combos(slotsOf(t).map((s) => s.map((_, k) => k)))) {
+    const got = decode(encode(t, v)); if (got.err) continue; n++;
+    const L = LEVELS[T.unit], e = LANG[L.lang](got.text)?.expect, ui = L.ui(got.text, known);
+    if (!e || !ui || Object.keys(e).length !== ui.slots.length || ui.slots.some((s) => !s.opts.includes(e[s.key]))) off.push(got.text);
+  }
+  assert.ok(n > 400); assert.deepEqual(off, []);
+});
+
 test('“三月一日”读得出月和日，读反了答案就不一样', () => {
   const L = LEVELS[6], known = new Set(ORDER.slice(0, 60)), ui = L.ui('三月一日。', known);
   assert.deepEqual(LANG.hill('三月一日。').expect, { month: 3, day: 1 });
