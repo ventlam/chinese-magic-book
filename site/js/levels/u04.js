@@ -21,14 +21,14 @@ export default {
   gaps: { 是: [['这只狗□我的。', ['在', '不']], ['那只猫□你的。', ['在', '里']]], 的: [['这只猫是你□。', ['里', '一']], ['我□手在你的手上。', ['了', '不', '是']]], 手: [['我的□在你的头上。', ['了', '去']], ['谁的□在我的头上？', ['了', '去']]], 子: [['大门上有大口□，小门上有小口子。', ['去', '里']]], 谁: [['□的手在你的头上？', ['不', '了']]] },
   meet: {
     是: { word: '是你', say: '纸窗后面有个影子，点点头。', show: async (P) => { P.home(); P.sprite.g.position.z -= .6; await P.hop(P.sprite, .3, 2); await P.st.tw(.9, (e, k) => { P.sprite.head.rotation.x = Math.sin(k * 14) * .32 * (1 - k); }); } },
-    这: { word: '这里', say: '近的在手边。', show: async (P) => { P.clear(); P.home(); await P.place('near-dog', 1); P.snd.woof(); } },
-    那: { word: '那里', say: '远的在小山坡上。', show: async (P) => { P.clear(); P.home(); await P.place('far-dog', 1); P.snd.woof(); } },
+    这: { word: '这里', say: '有一只小狗，就在手边。', show: async (P) => { P.clear(); P.home(); await P.place('near-dog', 1); P.snd.woof(); } },
+    那: { word: '那里', say: '还有一只，远远地站在小山坡上。', show: async (P) => { P.clear(); P.home(); await P.place('far-dog', 1); P.snd.woof(); } },
     谁: { word: '是谁', say: '有一只手从旁边伸出来。', show: async (P) => { P.clear(); await P.wave('cat'); } },
     的: { word: '我的', say: '小演员抱住了自己的小猫。', show: async (P) => { P.clear(); P.home(); await P.place('near-cat', 1); await P.go(P.child, 'near'); await P.hug(P.child, P.ent('near-cat')); } },
     手: { word: '小手', say: '举得高高的，招一招。', show: async (P) => { P.clear(); await P.wave('child'); } },
     头: { word: '大头', say: '戴帽子的地方。', show: async (P) => { P.clear(); P.home(); await P.nod(P.child); } },
-    眼: { word: '一只眼', say: '睁得圆圆的。', show: async (P) => { P.clear(); await P.big('eye'); } },
-    耳: { word: '一只耳', say: '竖起来听一听。', show: async (P) => { P.clear(); await P.big('ear'); } },
+    眼: { word: '眼睛', say: '睁得圆圆的。', show: async (P) => { P.clear(); await P.big('eye'); } },
+    耳: { word: '耳朵', say: '竖起来听一听。', show: async (P) => { P.clear(); await P.big('ear'); } },
     子: { word: '口子', say: '门板上破了一个洞，有人往外看。', show: async (P) => { P.clear(); P.home(); P.wall(); await P.punch('big', 'big'); } },
   },
   // 主线：小鸟衔来一粒种子，要种到最高的山上。先到镇上认识朋友，帮木偶戏开演，换来一个花盆
@@ -53,7 +53,7 @@ export default {
     { r: 1, p: 1, t: 'clap', id: 'clap', texts: ['小猫的手', '小狗', '我的手', '小狗的手', '小猫', '你的手'], each: 3, say: '木栏后面，朋友一个接一个探出来。牌子上写着什么，就和什么击掌。', end: '啪啪啪，大家都认识你了。' },
     { r: 1, p: 2, t: 'pair', id: 'near', texts: ['这只猫是我的。', '那只猫是我的。'], focus: '这那', say: '四位小客人排好了。纸条上写的是哪一位，要跟谁走？' },
     { r: 1, p: 2, t: 'meet', new: '谁' },
-    { r: 1, p: 2, t: 'note', id: 'hand', text: '我的手在你的手上。', say: '过桥要手拉手。读一读，是谁的手，搭在谁那里？' },
+    { r: 1, p: 2, t: 'note', id: 'hand', text: '我的手在你的手上。', say: '过桥要手拉手。读一读，是谁的手，搭在哪里？' },
     { r: 1, p: 2, t: 'gap', id: 'gap1', list: [['你□手在我的手上。', '的', ['了', '不']], ['那只猫□你的。', '是', ['在', '里']]] },
     { r: 1, p: 2, t: 'aloud', words: ['我的', '小手', '是谁'] },
 
@@ -62,9 +62,9 @@ export default {
     { r: 2, p: 1, t: 'note', id: 'extra1', text: '门口的小猫，大大的眼，小小的耳。', say: '先照着一位客人学一学。它长什么样？' },
     { r: 2, p: 2, t: 'meet', new: '头' },
     { r: 2, p: 2, t: 'puppet', id: 'puppet', texts: ['大大的头，小小的眼', '小小的耳，大大的手', '小小的头，大大的眼', '大大的耳，小小的手'], say: '布片都剪好了，有大有小。读一读纸条，要哪一片就点哪一片。', end: '小木偶站起来了，还冲你眨眼。' },
-    { r: 2, p: 3, t: 'note', id: 'extra0', text: u.extra[0], say: '有人轻轻拍了一下，回过身又不见了。拍在哪里？' },
+    { r: 2, p: 3, t: 'note', id: 'extra0', text: u.extra[0], say: '哎呀，有人轻轻拍了一下，转过身，人又不见了。拍的是哪里？' },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '看戏的客人走散了。照着纸条，送它们回到主人身边。' },
-    { r: 2, p: 3, t: 'meet', new: '子' }, { r: 2, p: 3, t: 'aloud', words: ['大头', '一只眼', '一只耳'] },
+    { r: 2, p: 3, t: 'meet', new: '子' }, { r: 2, p: 3, t: 'aloud', words: ['大头', '看一眼'] },
 
     // 第四关：木偶戏开演
     { r: 3, p: 0, t: 'inside' },

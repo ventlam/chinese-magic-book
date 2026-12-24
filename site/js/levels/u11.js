@@ -23,11 +23,11 @@ export default {
     奶: { word: '牛奶', say: '白白的，香香的，早上来一大杯。', show: async (P) => { P.home(); await P.showMilk(); } },
     米: { word: '大米', say: '一粒一粒，又小又白，煮熟了才香。', show: async (P) => { P.home(); await P.showSack(); } },
     饭: { word: '米饭', say: '刚盛出来的一大碗，还冒着热气呢。', show: async (P) => { P.home(); await P.showFood('rice'); } },
-    瓜: { word: '大瓜', say: '绿皮红瓤，切开来，又甜又多汁。', show: async (P) => { P.home(); await P.showFood('melon', 1.5); } },
+    瓜: { word: '西瓜', say: '绿皮红瓤，切开来，又甜又多汁。', show: async (P) => { P.home(); await P.showFood('melon', 1.5); } },
     果: { word: '水果', say: '红的，黄的，都是树上结出来的，又香又甜。', show: async (P) => { P.home(); await P.showFood(['apple', 'peach']); } },
     桃: { word: '桃子', say: '粉粉的，毛茸茸的，咬一口，汁水直流。', show: async (P) => { P.home(); await P.showFood('peach'); } },
     苹: { word: '苹果', say: '圆圆的，红红的，咬一口，又脆又甜。', show: async (P) => { P.home(); await P.showFood('apple'); } },
-    蛋: { word: '吃蛋', say: '圆溜溜的，外面有一层硬硬的壳，要轻轻敲开。', show: async (P) => { P.home(); await P.showFood('egg'); } },
+    蛋: { word: '鸡蛋', say: '圆溜溜的，外面有一层硬硬的壳，要轻轻敲开。', show: async (P) => { P.home(); await P.showFood('egg'); } },
   },
   // 主线：点心铺开张的这一天，从早上第一批客人，忙到点心全卖光
   acts: [
@@ -48,8 +48,8 @@ export default {
     // 第二关：煮一锅饭
     { r: 1, p: 0, t: 'meet', new: '米' }, { r: 1, p: 0, t: 'meet', new: '饭' }, { r: 1, p: 1, t: 'meet', new: '瓜' },
     { r: 1, p: 1, t: 'stir', id: 'stir', core: '米饭瓜', set: '米饭瓜吃喝奶', n: 7, say: '手指按在锅里，一圈一圈地搅。字浮上来了，听到哪个，就点哪个。', end: '锅盖一掀，满屋子都是香味。' },
-    { r: 1, p: 2, t: 'note', id: 'lunch', text: '我吃米饭，爸爸吃瓜。', say: '到中午了，一家人也来坐一坐。读读纸条，各端什么上去？' },
-    { r: 1, p: 3, t: 'aloud', words: ['吃饭', '米饭', '大瓜'] },
+    { r: 1, p: 2, t: 'note', id: 'lunch', text: '我吃米饭，爸爸吃瓜。', say: '到中午了，一家人也来坐一坐。读读纸条，该端什么上去？' },
+    { r: 1, p: 3, t: 'aloud', words: ['吃饭', '米饭', '吃瓜'] },
 
     // 第三关：切点心
     { r: 2, p: 0, t: 'meet', new: '果' }, { r: 2, p: 0, t: 'meet', new: '桃' }, { r: 2, p: 0, t: 'meet', new: '苹' }, { r: 2, p: 1, t: 'meet', new: '蛋' },

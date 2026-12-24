@@ -1,4 +1,4 @@
-// 第十二组的舞台：傍晚的河边，挂满了灯笼。左边一片草地在门外，右边一个小院子在门里，中间立着一扇圆圆的门
+// 第十二组的舞台：傍晚的河边，挂满了灯笼。左边一片草地在门前，右边一个小院子在门后，中间立着一扇圆圆的门
 import * as T from '../three.js';
 import { V3, TAU, rng, Bag, make, glowing, poly, smooth, disc, rrect, star, ring, blob, crinkle, hole } from '../kit.js';
 import { C, plateau, pine, tree, bush, fern, flower, rock, cloud, mountain, hang } from '../props.js';

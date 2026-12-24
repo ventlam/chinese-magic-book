@@ -5,14 +5,14 @@ let POOL;
 export default {
   lang: 'feast', title: '数一数少了谁', badge: 'count', guide: '读读纸条，照着请它们来。',
   pool() { // 不出“二只”：平常说“两只”，“两”还没学到
-    if (POOL) return POOL; const o = [], n = (i) => N[i - 1]; for (let a = 1; a < 11; a++) for (let b = 1; b < 11; b++) { if (a === b || a === 2 || b === 2 || Math.abs(a - b) > 4) continue; const i = (a * 3 + b) % 4, j = (i + 1 + (a + b) % 3) % 4; if ((a + b) % 2 || a + b < 8) { o.push(`${n(a)}只${K[i]}，${n(b)}只${K[j]}。谁多？`, `${n(a)}只${K[i]}，${n(b)}只${K[j]}。谁少？`); } if (a > 3 && b > 3 && a !== b && (a + b) % 3 === 0) o.push(`门外有${n(a)}只猫，门里有${n(b)}只狗。`); if (a + b < 11 && a > 1 && b > 1 && (a + b) > 5) o.push(`${n(a)}只白鸟，${n(b)}只黄鸟。有几只鸟？`); }
-    o.push('八只猫，九只狗。谁多？', '十只鸟，七只羊。谁少？', '门外有八只猫，门里有九只狗。', '门外有十只猫，门里有七只狗。', '七只小鸟，三只小猫，小猫少。', '四只小羊，六只小狗，小狗多。', '五只小猫，八只小鸟，小鸟多。'); return POOL = [...new Set(o)]; },
+    if (POOL) return POOL; const o = [], n = (i) => N[i - 1]; for (let a = 1; a < 11; a++) for (let b = 1; b < 11; b++) { if (a === b || a === 2 || b === 2 || Math.abs(a - b) > 4) continue; const i = (a * 3 + b) % 4, j = (i + 1 + (a + b) % 3) % 4; if ((a + b) % 2 || a + b < 8) { o.push(`${n(a)}只${K[i]}，${n(b)}只${K[j]}。谁多？`, `${n(a)}只${K[i]}，${n(b)}只${K[j]}。谁少？`); } if (a > 3 && b > 3 && a !== b && (a + b) % 3 === 0) o.push(`门前有${n(a)}只猫，门后有${n(b)}只狗。`); if (a + b < 11 && a > 1 && b > 1 && (a + b) > 5) o.push(`${n(a)}只白鸟，${n(b)}只黄鸟。有几只鸟？`); }
+    o.push('八只猫，九只狗。谁多？', '十只鸟，七只羊。谁少？', '门前有八只猫，门后有九只狗。', '门前有十只猫，门后有七只狗。', '七只小鸟，三只小猫，小猫少。', '四只小羊，六只小狗，小狗多。', '五只小猫，八只小鸟，小鸟多。'); return POOL = [...new Set(o)]; },
   ui(t) {
     const on = feast(t); if (!on) return null; const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], A = on.ask, near = A?.how === 'sum' ? [A.to - 2, A.to - 1, A.to, A.to + 1, A.to + 2].filter((v) => v > 1 && v < 11).slice(A.to > 9 ? -3 : A.to < 4 ? 0 : 1).slice(0, 3) : [];
     return { on, how: 'tally', slots: [...on.groups.map((g) => ({ key: g.key, opts: TEN, why: 'tally' })), ...(A ? [{ key: 'ask', opts: A.how === 'sum' ? TEN : on.groups.map((g) => g.key), why: A.how === 'sum' ? 'sum' : 'more' }] : [])], count: { groups: on.groups.map((g) => ({ key: g.key, pic: PIC[g.key] })), ask: A ? { how: A.how, opts: near } : null } };
   },
   pic: (id) => PIC[id] || id,
-  gaps: { 多: [['三只猫，五只狗。谁□？', ['们', '把']]], 少: [['五只猫，七只狗。谁□？', ['们', '把']]], 几: [['四只白鸟，六只黄鸟。有□只鸟？', ['们', '吗']]], 四: [['□只猫，六只狗。谁多？', ['们', '把']]], 五: [['三只猫，□只狗。谁多？', ['们', '把']]], 六: [['□只羊，四只狗。谁少？', ['们', '吗']]], 七: [['□只小鸟，三只小猫，小猫少。', ['们', '把']]], 八: [['门外有□只猫，门里有九只狗。', ['们', '见']]], 九: [['门外有八只猫，门里有□只狗。', ['们', '见']]], 十: [['□只鸟，七只羊。谁少？', ['们', '把']]] },
+  gaps: { 多: [['三只猫，五只狗。谁□？', ['们', '把']]], 少: [['五只猫，七只狗。谁□？', ['们', '把']]], 几: [['四只白鸟，六只黄鸟。有□只鸟？', ['们', '吗']]], 四: [['□只猫，六只狗。谁多？', ['们', '把']]], 五: [['三只猫，□只狗。谁多？', ['们', '把']]], 六: [['□只羊，四只狗。谁少？', ['们', '吗']]], 七: [['□只小鸟，三只小猫，小猫少。', ['们', '把']]], 八: [['门前有□只猫，门后有九只狗。', ['们', '见']]], 九: [['门前有八只猫，门后有□只狗。', ['们', '见']]], 十: [['□只鸟，七只羊。谁少？', ['们', '把']]] },
   meet: {
     多: { word: '好多', say: '来了一只，又来一只，一下子站满了一大片。', show: async (P) => { P.home(); await P.showMany(); } },
     少: { word: '多少', say: '刚才还有一大群，走着走着，只剩两只了。', show: async (P) => { P.home(); await P.showFew(); } },
@@ -32,7 +32,7 @@ export default {
     { name: '串糖葫芦', pic: 'skewer', goal: '看灯的人都想吃糖葫芦。小旗子上写着几，就串几颗。', parts: ['slip', 'skewer', 'f-candy', 'dog'], done: '糖葫芦人手一串', next: '下一关：要回家了，点点人数。' },
     { name: '少了谁', pic: 'missing', goal: '要回家了，先点点人数。幕布一拉一开，就有一位不见了。看一看，少了谁？', parts: ['slip', 'missing', 'sheep', 'letter'], done: '一个也没有少', next: '今晚的月亮，又圆又亮。' },
   ],
-  free: { t: 'make', id: 'u12-free', say: '来几只，你来定。', slots: ['门外有', ['四', '五', '六', '七', '八', '九', '十'], '只猫，门里有', ['四', '五', '六', '七', '八', '九', '十'], '只狗'], end: '。' },
+  free: { t: 'make', id: 'u12-free', say: '来几只，你来定。', slots: ['门前有', ['四', '五', '六', '七', '八', '九', '十'], '只猫，门后有', ['四', '五', '六', '七', '八', '九', '十'], '只狗'], end: '。' },
   make: (u) => [
     // 第一关：放河灯
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.guestsIn(); await g.tell('灯笼都点上了，河面上亮晶晶的。大家都来看灯啦！'); P.clear(); P.home(); } },
@@ -58,8 +58,8 @@ export default {
     { r: 3, p: 0, t: 'inside' },
     { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['六只猫，八只狗。谁少？', '九只猫，七只狗。谁少？', '五只猫，四只狗。谁多？'], say: '新纸条来了。自己读，再照着请它们来。' },
     { r: 3, p: 1, t: 'absent', id: 'absent', core: '牛马羊猫狗鸟', nums: '四五六七八九十', n: 7, say: '先记住台上有谁。幕布一拉一开，就有一位不见了。读读下面的字，少了谁，就点谁。', end: '小羊呢？原来它在船上睡着了。' },
-    { r: 3, p: 2, t: 'note', id: 'gate', text: u.extra[1], say: '大家在圆圆的大门前集合。读读纸条，两边各站了几位？' },
-    { r: 3, p: 3, t: 'send', id: 'send', tpl: ['8', '9'] },
+    { r: 3, p: 2, t: 'note', id: 'gate', text: u.extra[1], say: '大家在圆圆的大门旁边集合。读读纸条，两边各站了几位？' },
+    { r: 3, p: 3, t: 'send', id: 'send', tpl: ['8', 'YB'] },
     { r: 3, p: 3, t: 'script', id: 'gift', run: async (g) => { const P = g.play; P.clear(); P.home(); await P.allHome(); await P.cheer(); await g.tell('小羊找到了，一个也没有少。大家数着天上的星星，慢慢走回家。'); g.badge('count'); } },
   ],
 };

@@ -22,7 +22,7 @@ export default {
     她: { word: '她来了', say: '来了一个女孩。说到女孩，就写这个字。', show: async (P) => { P.home(); await P.showOne('she'); } },
     它: { word: '它来了', say: '小猫也来了。说到小动物，就写这个字。', show: async (P) => { P.home(); await P.showOne('it'); } },
     们: { word: '我们', say: '一个人不算，好多人站在一起，才用得上它。', show: async (P) => { P.home(); await P.showMany(); } },
-    叫: { word: '叫我', say: '汪，汪。小狗张大嘴巴，在喊谁呢？', show: async (P) => { P.home(); await P.showCall(); } },
+    叫: { word: '大叫', say: '汪，汪。小狗张大嘴巴，在喊谁呢？', show: async (P) => { P.home(); await P.showCall(); } },
     个: { word: '一个人', say: '数一数，来了几位朋友？', show: async (P) => { P.home(); await P.showOne('he'); } },
     见: { word: '看见', say: '抬头一看，朋友就在眼前。', show: async (P) => { P.home(); await P.showSee(); } },
     吗: { word: '好吗', say: '想问别人一句话，最后常常加上它。', show: async (P) => { P.home(); await P.showAsk(); } },
@@ -41,7 +41,7 @@ export default {
     // 第一关：分请帖
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.rain(); await g.tell('请帖都写好了，要送到每个朋友手里。有三个字念起来一样，写出来不一样，看仔细了。'); } },
     { r: 0, p: 0, t: 'meet', new: '他' }, { r: 0, p: 0, t: 'meet', new: '她' }, { r: 0, p: 0, t: 'meet', new: '它' },
-    { r: 0, p: 1, t: 'sort', id: 'sort', set: '他她它', n: 9, say: '请帖上画着收信的朋友。把它拖进写着那个字的邮筒。', end: '三个邮筒都装得满满的。' },
+    { r: 0, p: 1, t: 'sort', id: 'sort', set: '他她它', n: 9, say: '请帖上画着收信的朋友。看看是谁，该用哪个字，就拖进哪个邮筒。', end: '三个邮筒都装得满满的。' },
     { r: 0, p: 2, t: 'note', id: 'own', text: '红花是她的，白花是他的。', say: '每位朋友还有一朵花。读读纸条，花是谁的？' },
     { r: 0, p: 3, t: 'aloud', words: ['他来了', '她来了'] },
 

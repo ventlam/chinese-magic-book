@@ -43,7 +43,7 @@ export default {
     { r: 0, p: 0, t: 'try', id: 'hear1', list: [{ say: '把门打开试试。', want: 'big-door', ch: '门' }, { say: '把灯打开试试。', want: 'big-lamp', ch: '灯' }], end: '推不开，也点不亮。这本书只听字的话，得先把字找回来。' },
     { r: 0, p: 1, t: 'torch', id: 'torch', new: '开门灯', say: '小精灵找来一支手电筒。照一照黑的地方，看见字就点它。', at: { 门: V3(-1.05, 1.5, -.4), 灯: V3(2.05, 2.25, .7), 开: V3(.35, 2.75, -1.4) }, spots: [V3(-1.05, 1.5, -.4), V3(2.05, 2.25, .7), V3(.35, 2.75, -1.4), V3(-2.85, 2.35, -1.8), V3(-2.6, .75, 2.1), V3(2.7, .7, 2.3), V3(.1, .75, 2.4)] },
     { r: 0, p: 2, t: 'open', id: 'free1', say: '字找齐了。写给这本书看，它就会照着做。先开哪一个？' },
-    { r: 0, p: 3, t: 'script', id: 'go', run: async (g) => { const P = g.play; P.moonAt(V3(P.S.gate.x, P.S.G + .98, P.S.gate.z - .45), .9); P.S.moon.face.set('oh'); await P.st.wait(.5); await g.tell('门里有个圆圆亮亮的东西，一下就跑了。', true); await P.moonZip(); await P.cheer(); } },
+    { r: 0, p: 3, t: 'script', id: 'go', run: async (g) => { const P = g.play; P.moonAt(V3(P.S.gate.x, P.S.G + .98, P.S.gate.z - .45), .9); P.S.moon.face.set('oh'); await P.st.wait(.5); await g.tell('门后面有个圆圆亮亮的东西，一下就跑了。', true); await P.moonZip(); await P.cheer(); } },
     { r: 0, p: 3, t: 'aloud', words: ['开门', '开灯'] },
 
     // 第二关：月亮怕亮
@@ -56,7 +56,7 @@ export default {
         { want: 'close-lamp', say: '太亮了，月亮用手捂着眼睛。' },
         { want: 'open-lamp', say: '哎呀，太黑了，月亮找不到路。' },
         { want: 'close-lamp', say: '又晃到它了。' },
-        { want: 'open-door', say: '月亮想从门里钻过来。' },
+        { want: 'open-door', say: '月亮想从门口钻过来。' },
         { want: 'close-door', say: '呼，一阵冷风吹进来，月亮直发抖。' },
         { want: 'open-lamp', say: '到跟前了。月亮想看清楚你的脸。' },
       ] },

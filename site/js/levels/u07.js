@@ -21,7 +21,7 @@ export default {
     树: { word: '大树', say: '它长得高高的，热的时候，底下可以乘凉。', show: async (P) => { P.home(); await P.showTree(); } },
     林: { word: '树林', say: '好多好多棵长在一起，走进去凉凉的。', show: async (P) => { P.home(); await P.showWoods(); } },
     草: { word: '小草', say: '矮矮的，细细的，风一吹就点头。', show: async (P) => { P.home(); await P.showGrass(); } },
-    地: { word: '草地', say: '小脚踩着它，种子睡在它里面。', show: async (P) => { P.home(); await P.showGround(); } },
+    地: { word: '草地', say: '小脚踩在上面，种子睡在底下。', show: async (P) => { P.home(); await P.showGround(); } },
     白: { word: '白云', say: '雪和牛奶，都是这个颜色。', show: async (P) => { P.home(); await P.showBloom('white'); } },
     红: { word: '红花', say: '苹果熟了，就是这个颜色。', show: async (P) => { P.home(); await P.showBloom('red'); } },
     黄: { word: '黄花', say: '香蕉和小鸭子，都是这个颜色。', show: async (P) => { P.home(); await P.showBloom('yellow'); } },
@@ -46,7 +46,7 @@ export default {
 
     // 第二关：割草地
     { r: 1, p: 0, t: 'meet', new: '白' }, { r: 1, p: 0, t: 'meet', new: '草' }, { r: 1, p: 1, t: 'meet', new: '地' },
-    { r: 1, p: 1, t: 'mow', id: 'mow', set: '木树林草地白', says: ['草地上有小狗', '树下有白花', '白云在天上', '小猫在树林里'], say: '听一句话。从亮着的那一格开始，按着话里的字，一格一格割过去。', end: '草割得整整齐齐，可以跑步了。' },
+    { r: 1, p: 1, t: 'mow', id: 'mow', set: '木树林草地白', says: ['小狗在草地上', '树下有白花', '白云在天上', '小猫在树林里'], say: '听一句话。从亮着的那一格开始，按着话里的字，一格一格割过去。', end: '草割得整整齐齐，可以跑步了。' },
     { r: 1, p: 2, t: 'note', id: 'who', text: '草地上有一只小狗。', say: '有人想先来打个滚。读读纸条，请它过去。' },
     { r: 1, p: 3, t: 'aloud', words: ['草地', '白云'] },
 
