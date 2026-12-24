@@ -35,7 +35,10 @@ const SAY = { count: '数一数，纸条上说要几只？', size: '看清楚，
 export class Game {
   constructor(app) { this.app = app; this.st = app.st; this.ui = app.ui; this.snd = app.snd; this.p = app.p; this.dead = false; this.hard = 0; this.newToday = ''; this.play = null; this.reviewed = 0; }
   // ---- 旁白 ----
-  async tell(t, quick) { if (this.dead) return; if (this.scold) this.scold = false; else this.back = null; this.last = t; // 答错后的提醒只留到答对为止，答对了换回这一关原来的话
+  async tell(t, quick) { if (this.dead) return; this.back = null; return this.speakUp(t, quick); }
+  // 答错后的提醒：只留到答对为止，答对了换回提醒以前的那句话
+  async remind(t, quick) { if (this.dead) return; this.back ||= { t: this.last, big: this.big }; return this.speakUp(t, quick); }
+  async speakUp(t, quick) { this.last = t;
     this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
   // 等旁白说完，把上面的字换成这一步要做什么
   then(t) { const p = this.telling, b = this.beat; p?.then(() => { if (!this.dead && this.beat === b && this.ui.say.textContent) { this.last = t; this.ui.caption(t); } }); }
@@ -64,7 +67,7 @@ export class Game {
     if (Q.hold) { this.held = true; return this.finish(false); }   // 到期满 20 项，先不加新字
     const pre = this.missing(L, beats); if (pre.length) await this.precheck(pre); if (this.dead) return;
     const pairs = this.confused(); if (pairs) await this.contrast(pairs); if (this.dead) return;
-    for (const b of beats) { if (this.dead) return; this.beat = b; this.now = null; if (b.new && this.hard >= 2) { this.slow = true; break; } this.ui.clear(); await this[b.t](b); this.offAll(); if (this.dead) return; if (unit > p.pos.unit || unit === p.pos.unit && b.i + 1 > p.pos.beat) { p.pos = { unit, beat: b.i + 1, v: 3 }; S.save(); } this.at++; this.dots(); }
+    for (const b of beats) { if (this.dead) return; this.beat = b; this.now = this.back = null; if (b.new && this.hard >= 2) { this.slow = true; break; } this.ui.clear(); await this[b.t](b); this.offAll(); if (this.dead) return; if (unit > p.pos.unit || unit === p.pos.unit && b.i + 1 > p.pos.beat) { p.pos = { unit, beat: b.i + 1, v: 3 }; S.save(); } this.at++; this.dots(); }
     if (this.dead) return; if (this.closing) for (const b of this.closing) { this.ui.clear(); await this[b.t](b); if (this.dead) return; }
     if (this.slow) { this.ui.clear(); await this.easy(); if (this.dead) return; }
     this.ui.clear(); await this.finish(this.at >= this.total && beats[beats.length - 1] === L.beats[L.beats.length - 1]);
@@ -128,7 +131,7 @@ export class Game {
     return new Promise((done) => { const say = async () => { await this.snd.say(c); if (word !== c) { await this.st.wait(.12); await this.snd.say(word); } }; this.cue = say; const row = this.ui.props(opts, skin, font, async (x, node, e) => { if (row.dataset.off) return; if (performance.now() - born < 350) return;
         if (x === c) { row.dataset.off = 1; node.classList.add('yes'); { const q = node.getBoundingClientRect(); this.score({ x: q.left + q.width / 2, y: q.top + q.height / 2 }); } this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'ok', attempt: att, hint, run }); if (this.app.fast) await this.st.wait(.1); else await new Promise((r) => setTimeout(r, 850)); this.cue = null; done(att === 1 && !hint); return; }
         const r = node.getBoundingClientRect(), edge = Math.min(e.clientX - r.left, r.right - e.clientX), nb = (e.clientX - r.left < r.width / 2) ? node.previousElementSibling : node.nextElementSibling; if (e.detail && edge < 9 && nb?.dataset.c === c) { this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'slip', attempt: att, hint, run }); this.snd.tick(); return; } // 点在两张牌中间，先当误触
-        this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'no', attempt: att, hint, run, conf: x }); node.classList.add('no'); this.miss(); att++; if (att === 2) { hint = 1; await this.tell('再听一遍。', true); say(); } else { hint = 3; [...row.children].forEach((q) => { if (q.dataset.c === c) q.classList.add('tip', 'yes'); }); say(); } }); const l = el('button', { class: 'listen', html: I.again + '<span>听</span>', 'aria-label': '再听一遍要找的字', on: { click: say } }); this.ui.fill(row, l); this.soon(say, .25); });
+        this.log({ itemId: c, taskId, contextId: ctx, evidence: 'recognition', result: 'no', attempt: att, hint, run, conf: x }); node.classList.add('no'); this.miss(); att++; if (att === 2) { hint = 1; await this.remind('再听一遍。', true); say(); } else { hint = 3; [...row.children].forEach((q) => { if (q.dataset.c === c) q.classList.add('tip', 'yes'); }); say(); } }); const l = el('button', { class: 'listen', html: I.again + '<span>听</span>', 'aria-label': '再听一遍要找的字', on: { click: say } }); this.ui.fill(row, l); this.soon(say, .25); });
   }
 
   // ---- 读纸条，照着办 ----

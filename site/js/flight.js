@@ -77,7 +77,7 @@ export const FLIGHT = {
         }
         // 钻错：扑进软软的云里，慢下来，头上顶着一朵；没钻进去：两个云圈都过去了，再来一对
         hot = 0; if (inside) { this.miss(); this.snd.bump(); dizzy = 1; v = .7; vt = 1.5; const cap = make((c) => cloud(c, 0, 0, 0, .62, { seed: 4 }), null, CAST); cap.position.set(.2, .16, .08); bd.body.add(cap); drop(9, bd.g.position.x + .2, y, ['#ffffff', '#eaf5f6'], .8); st.wait(1.1).then(() => { bd.body.remove(cap); cap.geometry.dispose(); drop(5, bd.g.position.x, bd.g.position.y + .3, ['#ffffff', '#eaf5f6'], .7); }); } else this.snd.whoosh();
-        G.forEach((o) => { o.pop = true; st.tw(.5, (e) => o.g.scale.setScalar(Math.max(.01, o === inside ? 1 + e * .5 : 1 - e))).then(() => gone(o)); }); att++; if (att === 2) await this.tell(inside ? '钻错云圈了。再听一遍。' : '从两个云圈中间飞过去了。带它钻进去。', true); await st.wait(.75);
+        G.forEach((o) => { o.pop = true; st.tw(.5, (e) => o.g.scale.setScalar(Math.max(.01, o === inside ? 1 + e * .5 : 1 - e))).then(() => gone(o)); }); att++; if (att === 2) await this.remind(inside ? '钻错云圈了。再听一遍。' : '从两个云圈中间飞过去了。带它钻进去。', true); await st.wait(.75);
       }
       this.cue = null;
     }
