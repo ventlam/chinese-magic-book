@@ -22,16 +22,17 @@ export const gap = (dx, dy, hw, hh, oval) => { dx = Math.abs(dx); dy = Math.abs(
 export const tapOn = ({ held, sole, at, zone, x }) => held ? (zone && held.to.includes(zone) ? zone : at) : sole && !x && zone && sole.to.includes(zone) ? zone : null;
 const mid = (n) => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
+// ui.put.one：一个圈只放一样，新放的换掉原来的；need：一共要放几样才能点“好了”
 // 返回 { ans, placed }；o.keep 是上一次摆好的样子，答错以后接着改，不用从头来
 export function putBoard(U, ui, P, o = {}) {
   const Q = ui.put, live = !!Q.live, st = U.st, items = o.order || shuffle(Q.items), places = [...new Set(items.flatMap((i) => i.to))], groups = [...new Set(items.map((i) => i.g || ''))], max = (g) => Q.max?.[g] || 1;
   return new Promise((done) => {
     let placed = [...(o.keep || [])], held = null, tapped = null, zones = [], over = false, idle = 0, stop = null, shown = o.teach ? 0 : 1, sole = items.length === 1;
-    const area = (id) => Q.tray ? null : P.area?.(id), at = (id) => area(id)?.at || P.pin?.(id) || P[id].g.position.clone().add(V3(0, .9 * P[id].g.scale.y, .2)), ready = () => groups.every((g) => placed.some((p) => (p.item.g || '') === g)), full = (it) => placed.filter((p) => (p.item.g || '') === (it.g || '')).length >= max(it.g || '');
+    const area = (id) => Q.tray ? null : P.area?.(id), at = (id) => area(id)?.at || P.pin?.(id) || P[id].g.position.clone().add(V3(0, .9 * P[id].g.scale.y, .2)), ready = () => Q.need ? placed.length >= Q.need : groups.every((g) => placed.some((p) => (p.item.g || '') === g)), full = (it) => !Q.one && placed.filter((p) => (p.item.g || '') === (it.g || '')).length >= max(it.g || '');
     const quiet = () => { idle = 0; stop?.(); stop = null; };
     const go = U.btn('好了', null, () => { if (!ready()) return; over = true; quiet(); clearInterval(tick); removeEventListener('pointerdown', quiet, true); U.unpin(); U.snd.tap(); U.tray.querySelectorAll('button').forEach((b) => { b.disabled = true; }); done({ ans: Q.read(placed, o.want || {}), placed }); }, 'play');
     // ---- 放上去、拿下来 ----
-    const drop = async (it, id) => { if (over) return; quiet(); if (!it.to.includes(id)) { U.snd.hmm(); P.refuse?.(it.id, id); arm(null); return; } const g = it.g || '', mine = placed.filter((p) => (p.item.g || '') === g); if (mine.length >= max(g)) { if (max(g) > 1) { U.snd.hmm(); shake(it); return; } take(mine[0], true); } const used = placed.filter((p) => p.at === id).map((p) => p.k); let k = 0; while (used.includes(k)) k++; const p = { item: it, at: id, k }; placed.push(p); U.snd.put(); if (live) { p.who = P.sit(it.id, id, k, it.act); U.snd.note(placed.length * 2 - 2); } arm(null); };
+    const drop = async (it, id) => { if (over) return; quiet(); if (!it.to.includes(id)) { U.snd.hmm(); P.refuse?.(it.id, id); arm(null); return; } const g = it.g || ''; if (Q.one) { placed.filter((p) => p.at === id || p.item === it).forEach((p) => take(p, true)); if (placed.length >= (Q.need || 1)) take(placed[0], true); } const mine = placed.filter((p) => (p.item.g || '') === g); if (!Q.one && mine.length >= max(g)) { if (max(g) > 1) { U.snd.hmm(); shake(it); return; } take(mine[0], true); } const used = placed.filter((p) => p.at === id).map((p) => p.k); let k = 0; while (used.includes(k)) k++; const p = { item: it, at: id, k }; placed.push(p); U.snd.put(); if (live) { p.who = P.sit(it.id, id, k, it.act); U.snd.note(placed.length * 2 - 2); } arm(null); };
     const take = (p, swap) => { quiet(); placed = placed.filter((q) => q !== p); if (live) P.leave(p.who); if (!swap) { U.snd.whoosh(); draw(); } };
     const shake = (it) => { const b = U.tray.querySelector(`[data-i="${it.id}"]`); b?.classList.remove('nudge'); void b?.offsetWidth; b?.classList.add('nudge'); };
     const arm = (it) => { held = it; draw(); };

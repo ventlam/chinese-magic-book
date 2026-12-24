@@ -69,10 +69,42 @@ export function hill(t) {
   if (cs.length === 2 && cs[0] === '风一来' && (m = cs[1].match(/^(火花|花|云|小鸟)飞(上|下)了(天|山)$/))) { if (m[2] === '下' && m[3] === '天') return null; return { expect: { what: { 火花: 'spark', 花: 'petal', 云: 'cloud', 小鸟: 'bird' }[m[1]], to: m[3] === '天' ? 'sky' : m[2] === '上' ? 'peak' : 'foot' }, kind: 'wind' }; }
   const e = Object.fromEntries(SKY.map((k) => [k, 'out'])), order = []; for (const [i, c] of cs.entries()) { if (!(m = c.match(/^(天上|也)有(日月(?:和(?:云|星星))?|(?:日|月|云|星星)(?:和(?:日|月|云|星星))?)$/)) || (m[1] === '天上') !== (i === 0)) return null; for (const x of m[2].replace('日月', '日和月').split('和')) { if (e[SK[x]] === 'in') return null; e[SK[x]] = 'in'; order.push(SK[x]); } } return order.length ? { expect: e, kind: 'sky', order } : null;
 }
-export const LANG = { door, rooms, lake, town, home, hill };
+// 第七组：树下和草地上开什么花、大花小花是什么颜色、谁在树林里
+const HUE = { 红: 'red', 白: 'white', 黄: 'yellow', 蓝: 'blue' }, GP = { 树下: 'shade', 树上: 'crown', 草地上: 'lawn', 树林里: 'woods' }, GW = { 小猫: 'cat', 小狗: 'dog', 小鸟: 'bird' };
+export function grove(t) {
+  const cs = split(t); let m;
+  if (cs.length === 2) {
+    let q = cs.map((c) => c.match(/^(树下|草地上)(?:有|开了)([红白黄蓝])花$/)); if (q.every(Boolean) && q[0][1] !== q[1][1]) { const e = {}; q.forEach((x) => { e[GP[x[1]]] = HUE[x[2]]; }); return { expect: { shade: e.shade, lawn: e.lawn }, kind: 'plant', order: q.map((x) => GP[x[1]]) }; }
+    q = cs.map((c) => c.match(/^(大|小)花是([红白黄蓝])的$/)); if (q.every(Boolean) && q[0][1] !== q[1][1]) { const e = {}; q.forEach((x) => { e[SZ[x[1]]] = HUE[x[2]]; }); return { expect: { big: e.big, small: e.small }, kind: 'size' }; }
+  }
+  if (cs.length === 2 && (m = cs.join('，').match(/^(天|草)是[蓝绿]的，(云|花)是([白红])的$/)) && (m[1] === '天') === (m[2] === '云')) return { expect: { sky: m[1] === '天', hue: HUE[m[3]] }, kind: 'hue', plain: true }; // 只给补字题用
+  if (cs.length === 1 && (m = cs[0].match(/^(树下|树上|草地上|树林里)有(?:一只(小猫|小狗|小鸟)|(木头))$/))) return { expect: { who: m[3] ? 'log' : GW[m[2]], place: GP[m[1]] }, kind: 'where' };
+  return null;
+}
+// 第八组：把什么给谁、什么是谁的、看见了谁、这个和那个叫什么
+export const TO = { 他: 'he', 她: 'she', 它: 'it', 我: 'me' }; const GIFT = { 红花: 'red', 白花: 'white', 黄花: 'yellow', 蓝花: 'blue', 小鱼: 'fish' }, NM = { 小白: 'bai', 小花: 'hua', 小黄: 'huang' }, SEE = { 小猫: 'cat', 小狗: 'dog', 小鸟: 'bird' };
+export function post(t) {
+  const cs = split(t); let m;
+  const q = cs.map((c) => { let x; if ((x = c.match(/^把(红花|白花|黄花|蓝花|小鱼)给([他她它我])$/))) return [x[2], x[1]]; if ((x = c.match(/^(红花|白花|黄花|蓝花|小鱼)是([他她它我])的$/))) return [x[2], x[1]]; return null; });
+  if (cs.length && cs.length < 3 && q.every(Boolean)) { const e = { he: 'none', she: 'none', it: 'none', me: 'none' }; for (const [w, g] of q) { if (e[TO[w]] !== 'none' || Object.values(e).includes(GIFT[g])) return null; e[TO[w]] = GIFT[g]; } return { expect: e, kind: 'gift', order: q.map(([w]) => TO[w]) }; }
+  if (cs.length === 1 && (m = cs[0].match(/^你看见(?:([他她它])(们)?|(小猫|小狗|小鸟))了吗$/))) return { expect: { who: m[3] ? SEE[m[3]] : TO[m[1]] + (m[2] ? 's' : '') }, kind: 'see', set: m[3] ? 'pet' : m[2] ? 'many' : 'one' };
+  if (cs.length === 2) { const n = cs.map((c) => c.match(/^(这|那)(?:个|只)叫(小白|小花|小黄)$/)); if (n.every(Boolean) && n[0][1] !== n[1][1] && n[0][2] !== n[1][2]) { const e = {}; n.forEach((x) => { e[FAR[x[1]]] = NM[x[2]]; }); return { expect: { near: e.near, far: e.far }, kind: 'name' }; } }
+  return null;
+}
+// 第九组：谁跑来了、谁跑进来谁走出去、坐着还是站着、跳到了哪里
+const MV = { 走: 'walk', 跑: 'run', 跳: 'jump' }, PS = { 坐: 'sit', 站: 'stand' }, FP = { 门前: 'front', 门后: 'back', 门口: 'step', 树下: 'under' }, FT = { 树上: 'tree', 地上: 'ground', 我手上: 'hand', 我头上: 'head' };
+export function field(t) {
+  const cs = split(t); let m;
+  if (cs.length === 1 && (m = cs[0].match(/^(小猫|小狗|小鸟)[跳飞]到了(树上|地上|我手上|我头上)$/))) return { expect: { who: SEE[m[1]], to: FT[m[2]] }, kind: 'to', fly: /飞/.test(cs[0]) };
+  if (cs.length !== 2) return null; const two = (re, f, kind) => { const q = cs.map((c) => c.match(re)); if (!q.every(Boolean) || q[0][1] === q[1][1]) return null; const e = {}; q.forEach((x) => { e[SEE[x[1]]] = f(x); }); return { expect: { dog: e.dog, cat: e.cat }, kind, order: q.map((x) => SEE[x[1]]) }; };
+  let r = two(/^(小狗|小猫)([走跑跳])来了$/, (x) => MV[x[2]], 'come') || two(/^(小狗|小猫)([走跑跳])(进来|出去|进门|出门)$/, (x) => MV[x[2]] + '-' + (x[3][0] === '进' ? 'in' : 'out'), 'move'); if (r) return r;
+  r = two(/^(小狗|小猫)([坐站])在(门前|门后|门口|树下)$/, (x) => PS[x[2]] + '-' + FP[x[3]], 'place'); if (r) { const p = new Set(Object.values(r.expect).map((x) => x.split('-')[1])), a = [...p].every((x) => x === 'front' || x === 'back'), b = [...p].every((x) => x === 'step' || x === 'under'); if (!a && !b) return null; r.where = a ? ['front', 'back'] : ['step', 'under']; }
+  return r;
+}
+export const LANG = { door, rooms, lake, town, home, hill, grove, post, field };
 
 // 只要换掉这个字，答案就会变，而且变出来的答案也在可选项里：这个字才算“决定了答案”
-const FAM = [['开', '关'], ['我', '你'], ['门', '灯'], ['大', '小'], ['来', '去'], ['上', '下'], ['里', '外', '口'], ['口', '上'], ['上', '里'], ['上', '外'], ['猫', '狗', '灯'], ['鸟', '鱼', '猫', '狗'], ['一', '二', '三'], ['不', ''], ['飞', '停'], ['这', '那'], ['头', '手'], ['眼', '耳'], ['爸', '妈'], ['人', '家'], ['日', '月', '云'], ['云', '雨', '花'], ['天', '山']], WORDS = [['大大', '小小', '大'], ['小小', '大大', '小'], ['水上', '门里', '水'], ['水上', '门外', '水'], ['灯下', '门里', '下'], ['灯下', '门外', '下'], ['火花', '花', '火'], ['小猫', '小狗', '猫'], ['小狗', '小猫', '狗'], ['爸爸', '妈妈', '爸'], ['妈妈', '爸爸', '妈'], ['我', '爸爸', '我'], ['我', '妈妈', '我'], ['爸爸', '我', '爸'], ['妈妈', '我', '妈'], ['星星', '云', '星'], ['星星', '月', '星'], ['云', '星星', '云'], ['飞上了天', '飞上了山', '天'], ['有人', '爸爸', '人'], ['有人', '妈妈', '人'], ['大人', '爸爸', '人'], ['大家', '大人', '家'], ['小狗', '爸爸', '狗'], ['小狗', '妈妈', '狗'], ...['妈妈', '爸爸', '你', '我', '月', '日', '云', '星星'].map((x) => ['和' + x, '', '和'])];
+const FAM = [['开', '关'], ['我', '你'], ['门', '灯'], ['大', '小'], ['来', '去'], ['上', '下'], ['里', '外', '口'], ['口', '上'], ['上', '里'], ['上', '外'], ['猫', '狗', '灯'], ['鸟', '鱼', '猫', '狗'], ['一', '二', '三'], ['不', ''], ['飞', '停'], ['这', '那'], ['头', '手'], ['眼', '耳'], ['爸', '妈'], ['人', '家'], ['日', '月', '云'], ['云', '雨', '花'], ['天', '山'], ['红', '白', '黄', '蓝'], ['他', '她', '它', '我'], ['走', '跑', '跳'], ['坐', '站'], ['进', '出'], ['前', '后'], ['口', '下'], ['林', '下']], WORDS = [['树林里', '树下', '林'], ['草地上', '树下', '草'], ['草地上', '树上', '地'], ['树下', '草地上', '树'], ['树上', '草地上', '树'], ['一只小猫', '木头', '猫'], ['木头', '一只小猫', '木'], ...['他', '她', '它'].flatMap((x) => [[x + '们', x, '们']]), ['小白', '小花', '白'], ['小花', '小白', '花'], ['小黄', '小白', '黄'], ['小白', '小黄', '白'], ['小花', '小黄', '花'], ['小黄', '小花', '黄'], ['小鱼', '红花', '鱼'], ['进来', '出去', '进'], ['出去', '进来', '出'], ['进门', '出门', '进'], ['出门', '进门', '出'], ['我手上', '树上', '手'], ['我头上', '树上', '头'], ['树上', '地上', '树'], ['树上', '我手上', '树'], ['地上', '树上', '地'], ['门口', '树下', '门'], ['树下', '门口', '树'], ['大大', '小小', '大'], ['小小', '大大', '小'], ['水上', '门里', '水'], ['水上', '门外', '水'], ['灯下', '门里', '下'], ['灯下', '门外', '下'], ['火花', '花', '火'], ['小猫', '小狗', '猫'], ['小狗', '小猫', '狗'], ['爸爸', '妈妈', '爸'], ['妈妈', '爸爸', '妈'], ['我', '爸爸', '我'], ['我', '妈妈', '我'], ['爸爸', '我', '爸'], ['妈妈', '我', '妈'], ['星星', '云', '星'], ['星星', '月', '星'], ['云', '星星', '云'], ['飞上了天', '飞上了山', '天'], ['有人', '爸爸', '人'], ['有人', '妈妈', '人'], ['大人', '爸爸', '人'], ['大家', '大人', '家'], ['小狗', '爸爸', '狗'], ['小狗', '妈妈', '狗'], ...['妈妈', '爸爸', '你', '我', '月', '日', '云', '星星'].map((x) => ['和' + x, '', '和'])];
 export const swaps = (c) => [...new Set(FAM.filter((f) => f.includes(c)).flat())].filter((x) => x !== c && x !== '');
 const same = (a, b) => { const k = Object.keys(a), q = Object.keys(b); return k.length === q.length && k.every((x) => a[x] === b[x]); };
 const inUI = (e, slots) => Object.keys(e).length === slots.length && slots.every((s) => s.key in e && s.opts.includes(e[s.key]));

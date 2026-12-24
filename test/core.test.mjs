@@ -72,13 +72,18 @@ test('关卡用到的字和词都有录音', async () => {
   );
 });
 
-test('六组关卡接着课程表往下排，每组四关，十个新字各教一次', () => {
-  assert.equal(LAST, 6);
+test('九组关卡接着课程表往下排，每组四关，十个新字各教一次', () => {
+  assert.equal(LAST, 9);
   for (const level of Object.values(LEVELS)) {
     assert.equal(level.acts.length, 4, level.title);
     const taught = level.beats.map((b) => b.new || '').join('');
     assert.deepEqual([...taught].sort(), [...UNITS[level.unit - 1].chars].sort());
   }
+});
+
+test('教到的每个字都有立体字的轮廓', async () => {
+  const { default: outline } = await import('../site/data/outline.js');
+  assert.deepEqual(UNITS.slice(0, LAST).flatMap((u) => [...u.chars]).filter((c) => !outline[c]), []);
 });
 
 test('同一种小游戏不在两组里重复出现', () => {
