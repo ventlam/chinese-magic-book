@@ -27,7 +27,7 @@ export function lake(t) {
   if ((m = s.match(/^([一二三])大([一二三])小$/))) return { expect: { big: NUM[m[1]], small: NUM[m[2]] }, kind: 'boats' };
   if ((m = s.match(/^([一二三])只(大|小)?鸟在(门里|门外|水上)([飞停])?$/))) { const e = { count: NUM[m[1]], place: LP[m[3]] }; if (m[4]) e.act = m[4] === '飞' ? 'fly' : 'rest'; if (m[2]) e.size = SZ[m[2]]; return { expect: e, kind: 'birds' }; }
   if ((m = s.match(/^(?:一、二、三，)?(大|小)(鱼|鸟|猫|狗)来了$/))) return { expect: { guest: CR[m[2]] + '-' + SZ[m[1]] }, kind: 'guest' };
-  if ((m = s.match(/^(小|大)鸟(不)?在(门外|门里|水上)了?$/)) && (!m[2] || /了$/.test(s))) return { expect: { now: (m[2] ? 'no-' : '') + LP[m[3]] }, kind: 'now' };
+  if ((m = s.match(/^(小|大)鸟(不)?在(门外|门里|水上)了?$/)) && (!m[2] || /了$/.test(s))) return { expect: { now: (m[2] ? 'no-' : '') + LP[m[3]] }, kind: 'now', big: m[1] === '大' };
   if ((m = s.match(/^(大|小)鱼在水里，(大|小)鸟在(水上|门里|门外)$/))) return { expect: { fish: SZ[m[1]], bird: SZ[m[2]], place: LP[m[3]] }, kind: 'where' }; if ((m = s.match(/^(大|小)鸟在(水上|门里|门外)，(大|小)鱼在水里$/))) return { expect: { fish: SZ[m[3]], bird: SZ[m[1]], place: LP[m[2]] }, kind: 'where' };
   if ((m = s.match(/^(大|小)鸟在(水上|门里|门外)，(大|小)鸟在(水上|门里|门外)$/)) && m[1] !== m[3]) return { expect: { ['bird-' + SZ[m[1]]]: LP[m[2]], ['bird-' + SZ[m[3]]]: LP[m[4]] }, kind: 'two' };
   if ((m = s.match(/^(大|小)鸟飞(来|去)了?$/))) return { expect: { dir: m[2] === '来' ? 'come' : 'go' }, kind: 'dir' };

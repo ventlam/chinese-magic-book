@@ -7,8 +7,8 @@ export default {
   ui(t) {
     const on = hill(t); if (!on) return null; const K = on.kind;
     if (K === 'hill') return { on, slots: ['peak', 'foot'].map((k) => ({ key: k, pic: k, opts: ['cloud', 'rain', 'flower'] })) };
-    if (K === 'sky') return { on, toggle: 'sky', slots: SKY.map((k) => ({ key: k, pic: k === 'star' ? 'stars' : k, opts: ['in', 'out'] })) };
-    return { on, steps: true, slots: [{ key: 'what', opts: ['spark', 'petal', 'cloud', 'bird'] }, { key: 'to', opts: ['sky', 'peak', 'foot'], pin: true, from: 'what' }] };
+    if (K === 'sky') return { on, how: 'sky', toggle: 'sky', slots: SKY.map((k) => ({ key: k, pic: k === 'star' ? 'stars' : k, opts: ['in', 'out'] })) };
+    const what = ['spark', 'petal', 'cloud', 'bird'], to = ['sky', 'peak', 'foot']; return { on, how: 'put', slots: [{ key: 'what', opts: what }, { key: 'to', opts: to }], put: { items: what.map((id) => ({ id, to })), read: ([p]) => ({ what: p.item.id, to: p.at }) } };
   },
   pic: (id) => id,
   gaps: { 天: [['□上有日。', ['不', '子', '了']]], 日: [['天上有□月。', ['口', '子']]], 月: [['天上有日□。', ['手', '口']]], 星: [['天上有星□。', ['手', '口']]], 云: [['山上有□，山下有雨。', ['不', '子']]], 雨: [['山上有云，山下有□。', ['不', '也']]], 山: [['□上有云，山下有花。', ['不', '了', '也']]], 风: [['□一来，云飞上了天。', ['也', '的', '不']]], 火: [['风一来，□花飞上了天。', ['也', '了', '不']]], 花: [['山下有□，山上有雨。', ['不', '也']]] },

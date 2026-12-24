@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { GAP, fresh, introduce, attempt, slipBack } from '../site/js/schedule.js';
-import { LANG, LEVELS, LAST, settle } from '../site/js/levels/index.js';
+import { LANG, LEVELS, LAST, settle, spread } from '../site/js/levels/index.js';
 import { CHARS, ORDER, UNITS } from '../site/js/course.js';
 import { ALLWORDS } from '../site/js/words.js';
 import * as store from '../site/js/store.js';
@@ -106,6 +106,23 @@ test('旁白里每一句关卡台词都有录音', async () => {
   }
 });
 
+test('敲鼓的题每次都排得出来，挨着的两个不一样', () => {
+  for (let i = 0; i < 5000; i++) {
+    const seq = spread(['一', '二', '三'], 8);
+    assert.equal(seq.length, 8);
+    assert.ok(seq.every((c, k) => c !== seq[k - 1]), seq.join(''));
+    assert.equal(new Set(seq).size, 3);
+  }
+});
+
+test('摆一摆的做法和提醒也都有录音', async () => {
+  const src = readFileSync(new URL('js/game.js', root), 'utf8');
+  const told = (await import('../site/data/narr0.js')).default;
+  const lines = [...src.matchAll(/const (?:HOW|SAY) = \{([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((q) => q[1]));
+  assert.ok(lines.length >= 12);
+  assert.deepEqual(lines.filter((t) => !told[t]), []);
+});
+
 // 错选项填进去也能读成话，孩子选了会被判错。查出来过的读法都记在这里，下面的测试不让它们再出现
 const READABLE = [
   /爸妈|妈爸|家妈妈|妈妈有|妈妈在了|我[有的]回/, // 家里人
@@ -149,6 +166,13 @@ test('备份导出后能读回，重复合并不会多出记录', () => {
   store.reset();
   assert.deepEqual(store.merge(store.readBackup(backup)), { add: 1, fresh: 1 });
   assert.ok(store.readBackup('{').err);
+});
+
+test('点不到的样式（示范的小手这一类）没有用在按钮上', () => {
+  const css = readFileSync(new URL('style.css', root), 'utf8'), off = new Set([...css.matchAll(/(?:^|[}\n])\.([\w-]+)\{[^}]*pointer-events:none/g)].map((m) => m[1]));
+  assert.ok(off.has('guide'));
+  const used = readdirSync(new URL('js/', root)).filter((f) => f.endsWith('.js') && f !== 'three.js').flatMap((f) => [...readFileSync(new URL('js/' + f, root), 'utf8').matchAll(/el\('button', \{ class: '([^']*)'/g)].flatMap((m) => m[1].trim().split(/\s+/).filter((c) => off.has(c)).map((c) => f + ' ' + c)));
+  assert.deepEqual(used, []);
 });
 
 test('index.html 引用的本地文件都存在', () => {
