@@ -28,7 +28,7 @@ export default {
     只: { word: '一只鸟', say: '数一数，来了几只。', show: async (P) => { P.clear(); await P.perform({ count: 3, place: 'out', act: 'rest' }); } },
     水: { word: '水里', say: '湖面起了一圈一圈的波纹。', show: async (P) => { P.clear(); P.snd.splash(); await P.ripple({ x: 2.75, y: .36, z: 1.2, clone() { return this; } }, 3); } },
     鱼: { word: '小鱼', say: '是谁跳出来了？', show: async (P) => { P.clear(); await P.leap(1.4); } },
-    不: { word: '不来', say: '小精灵摇摇头。', show: async (P) => { P.clear(); await P.st.tw(1.2, (e, k) => { P.sprite.head.rotation.y = Math.sin(k * 18) * .5 * (1 - k); }); } },
+    不: { word: '我不来', say: '小精灵摇摇头。', show: async (P) => { P.clear(); await P.st.tw(1.2, (e, k) => { P.sprite.head.rotation.y = Math.sin(k * 18) * .5 * (1 - k); }); } },
     了: { word: '飞了', say: '台阶上空空的，小鸟呢？', show: async (P) => { P.clear(); await P.perform({ now: 'no-step' }); } },
   },
   // 主线：鸟屋空着，叫船去接，请小鸟进屋，再把少的那只找回来，最后开音乐会

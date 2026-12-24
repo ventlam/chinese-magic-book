@@ -7,7 +7,7 @@ export default {
     if (POOL) return POOL; const o = [], P = ['门外', '门口'], has = ['猫', '狗', '小猫', '小狗', '大狗'], two = (a, b, f) => { f(a, b); f(b, a); };
     for (const p of P) { for (const x of ['猫', '狗', '大猫', '小猫', '大狗', '小狗']) o.push(`${x}在${p}。`); for (const x of has) o.push(`${p}有${x}。`, `你看，${p}有${x}。`); }
     two('门外', '门口', (p, q) => { for (const [a, b] of [['猫', '狗'], ['大猫', '小猫'], ['大狗', '小狗'], ['大猫', '小狗'], ['小猫', '大狗']]) two(a, b, (x, y) => { o.push(`${x}在${p}，${y}在${q}。`); if (has.includes(x) && has.includes(y)) o.push(`${p}有${x}，${q}有${y}。`); }); });
-    two('我', '你', (x, y) => o.push(`${x}在上，${y}在下。`, `${x}在下，${y}在上。`, `${x}上去，${y}下来。`, `${x}下来，${y}上去。`, `${x}在门口，${y}在门外。`, `${x}在门外，${y}在门口。`)); two('猫', '狗', (x, y) => o.push(`${x}在上，${y}在下。`, `${x}在下，${y}在上。`, `${x}在看${y}。`)); two('大灯', '小灯', (x, y) => o.push(`${x}在上，${y}在下。`));
+    const climb = (x, y) => o.push(`${x}上去，${y}下来。`, `${x}下来，${y}上去。`, `${x}上来，${y}下去。`, `${x}下去，${y}上来。`); /* 平常说上面、下面，不说“我在上，你在下”；上和下放在上来、下去、门上、灯下里读 */ two('我', '你', (x, y) => { climb(x, y); o.push(`${x}在门口，${y}在门外。`, `${x}在门外，${y}在门口。`); }); two('小猫', '小狗', climb); two('猫', '狗', (x, y) => o.push(`${x}在看${y}。`));
     for (const p of ['门上', '门外']) o.push(`灯在${p}。`, `大灯在${p}。`, `小灯在${p}。`); o.push('门外有灯。', '门上有灯。', '你看，门上有灯，灯下有猫。', '你看，门上有灯，灯下有狗。', '你看，门上有灯，灯下有小狗。', '门上有灯，门外有猫。', '门上有灯，门外有狗。'); return POOL = [...new Set(o)]; },
   ui(t, known) {
     const p = rooms(t); if (!p) return null; const e = p.expect; if (e.look) return { slots: [{ key: 'look', opts: ['cat>dog', 'dog>cat', 'cat|dog'] }] }; const vals = Object.values(e), hi = vals.some((v) => v === 'up' || v === 'down'), hang = vals.some((v) => v === 'above' || v === 'under');
@@ -44,8 +44,8 @@ export default {
     { r: 0, p: 0, t: 'meet', new: '上' }, { r: 0, p: 0, t: 'meet', new: '下' },
     { r: 0, p: 0, t: 'lift', id: 'lift', n: 8, say: '小精灵坐进篮子里，要接住飘过来的气球。气球在哪边，就按哪个字。', end: '气球够多了，飞起来吧。', after: '哎呀，钥匙飞到屋顶上，挂住了。' },
     { r: 0, p: 1, t: 'meet', new: '在' },
-    { r: 0, p: 1, t: 'seesaw', id: 'seesaw', n: 5, texts: ['我在上，你在下。', '你在上，我在下。', '我在下，你在上。', '你在下，我在上。', '你上去，我下来。', '我上去，你下来。'], say: '搭个跷跷板，把钥匙顶下来。读一读纸条，谁该坐到低的那一头，就点谁。', end: '钥匙掉下来了！' },
-    { r: 0, p: 2, t: 'lock', id: 'lock', set: '在上下我你', words: ['你在上', '我在下'], say: '门上是一把字锁。听暗号，把三个字转出来。', end: '门开了！' },
+    { r: 0, p: 1, t: 'seesaw', id: 'seesaw', n: 5, texts: ['我上去，你下来。', '你上去，我下来。', '我下来，你上去。', '你下来，我上去。', '我下去，你上来。', '你下去，我上来。'], say: '搭个跷跷板，把钥匙顶下来。读一读纸条，谁该坐到低的那一头，就点谁。', end: '钥匙掉下来了！' },
+    { r: 0, p: 2, t: 'lock', id: 'lock', set: '上下来去我你', words: ['你上来', '我下去'], say: '门上是一把字锁。听暗号，把三个字转出来。', end: '门开了！' },
     { r: 0, p: 2, t: 'aloud', words: ['上来', '下去'] },
 
     // 第二关：收拾小屋
@@ -55,7 +55,7 @@ export default {
     { r: 1, p: 1, t: 'meet', new: '有' },
     { r: 1, p: 1, t: 'gap', id: 'gap1', list: [['门上□灯。', '有', ['在', '去']], ['我□门外。', '在', ['有', '下']]] },
     { r: 1, p: 2, t: 'lamps', id: 'lamps', texts: ['小灯在门上。', '大灯在门外。', '小灯在门外。', '门外有灯。'], say: '屋里的灯点好了，外面也要亮起来。照着纸条，先挑一盏灯，再点它该放的地方。', end: '亮堂堂的，真好看。' },
-    { r: 1, p: 2, t: 'aloud', words: ['里外', '门外'] },
+    { r: 1, p: 2, t: 'aloud', words: ['门外', '门外有灯'] },
 
     // 第三关：是谁呀
     { r: 2, p: 0, t: 'script', id: 'reveal', run: async (g) => { const P = g.play; P.clear(); P.home(); await g.tell('沙沙声又来了。掀开墙，找一找。', true); await P.place('cat', 'in'); await P.place('dog', 'in', 1); await P.doorTo(0); await g.spots([{ id: 'in', at: P.pin('above'), label: '小屋的墙' }]); await P.lift(true); P.snd.mew(); await P.hop(P.ent('cat'), .25, 1); P.snd.woof(); await P.hop(P.ent('dog'), .25, 1); await P.st.wait(.4); await P.lift(false); P.clear(); } },

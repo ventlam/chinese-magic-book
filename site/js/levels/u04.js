@@ -27,8 +27,8 @@ export default {
     的: { word: '我的', say: '小演员抱住了自己的小猫。', show: async (P) => { P.clear(); P.home(); await P.place('near-cat', 1); await P.go(P.child, 'near'); await P.hug(P.child, P.ent('near-cat')); } },
     手: { word: '小手', say: '举得高高的，招一招。', show: async (P) => { P.clear(); await P.wave('child'); } },
     头: { word: '大头', say: '戴帽子的地方。', show: async (P) => { P.clear(); P.home(); await P.nod(P.child); } },
-    眼: { word: '一只眼', say: '睁得圆圆的。', show: async (P) => { P.clear(); await P.big('eye'); } },
-    耳: { word: '一只耳', say: '竖起来听一听。', show: async (P) => { P.clear(); await P.big('ear'); } },
+    眼: { word: '眼睛', say: '睁得圆圆的。', show: async (P) => { P.clear(); await P.big('eye'); } },
+    耳: { word: '耳朵', say: '竖起来听一听。', show: async (P) => { P.clear(); await P.big('ear'); } },
     子: { word: '口子', say: '门板上破了一个洞，有人往外看。', show: async (P) => { P.clear(); P.home(); P.wall(); await P.punch('big', 'big'); } },
   },
   // 主线：小鸟衔来一粒种子，要种到最高的山上。先到镇上认识朋友，帮木偶戏开演，换来一个花盆
@@ -64,7 +64,7 @@ export default {
     { r: 2, p: 2, t: 'puppet', id: 'puppet', texts: ['大大的头，小小的眼', '小小的耳，大大的手', '小小的头，大大的眼', '大大的耳，小小的手'], say: '布片都剪好了，有大有小。读一读纸条，要哪一片就点哪一片。', end: '小木偶站起来了，还冲你眨眼。' },
     { r: 2, p: 3, t: 'note', id: 'extra0', text: u.extra[0], say: '哎呀，有人轻轻拍了一下，转过身，人又不见了。拍的是哪里？' },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '看戏的客人走散了。照着纸条，送它们回到主人身边。' },
-    { r: 2, p: 3, t: 'meet', new: '子' }, { r: 2, p: 3, t: 'aloud', words: ['大头', '一只眼', '一只耳'] },
+    { r: 2, p: 3, t: 'meet', new: '子' }, { r: 2, p: 3, t: 'aloud', words: ['大头', '看一眼'] },
 
     // 第四关：木偶戏开演
     { r: 3, p: 0, t: 'inside' },

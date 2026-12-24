@@ -19,8 +19,8 @@ export default {
   gaps: { 天: [['□上有星星。', ['不', '子', '了']]], 日: [['三月一□。', ['口', '子']], ['一月二□。', ['口', '子']]], 月: [['二□三日。', ['手', '口']], ['三□一日。', ['手', '口']]], 星: [['天上有星□。', ['手', '口']]], 云: [['山上有□，山下有雨。', ['不', '子']]], 雨: [['山上有云，山下有□。', ['不', '也']]], 山: [['□上有云，山下有花。', ['不', '了', '也']]], 风: [['□一来，花飞上了天。', ['也', '的', '不']]], 火: [['风一来，□花飞上了天。', ['也', '了', '不']]], 花: [['山下有□，山上有雨。', ['不', '也']]] },
   meet: {
     天: { word: '天上', say: '抬起头，高高的，蓝蓝的。', show: async (P) => { P.home(); await P.lookUp(); } },
-    日: { word: '日月', say: '早上，山后面升起一个又圆又亮的东西。', only: '日', show: async (P) => { P.clear(); await P.perform({ sun: 'in', moon: 'out', star: 'out', cloud: 'out' }); } },
-    月: { word: '日月', say: '到了晚上，换它来照着大家。', only: '月', show: async (P) => { P.clear(); await P.perform({ sun: 'out', moon: 'in', star: 'out', cloud: 'out' }); } },
+    日: { word: '生日', say: '早上，山后面升起一个又圆又亮的东西。', show: async (P) => { P.clear(); await P.perform({ sun: 'in', moon: 'out', star: 'out', cloud: 'out' }); } },
+    月: { word: '月亮', say: '到了晚上，换它来照着大家。', show: async (P) => { P.clear(); await P.perform({ sun: 'out', moon: 'in', star: 'out', cloud: 'out' }); } },
     星: { word: '星星', say: '一闪一闪，数也数不清。', show: async (P) => { P.clear(); await P.perform({ sun: 'out', moon: 'out', star: 'in', cloud: 'out' }); } },
     云: { word: '云里', say: '软软的，白白的，慢慢飘过来。', show: async (P) => { P.clear(); await P.set('peak', 'cloud'); } },
     雨: { word: '下雨', say: '滴答，滴答，叶子都湿了。', show: async (P) => { P.clear(); await P.set('foot', 'rain'); await P.st.wait(.6); } },
@@ -43,7 +43,7 @@ export default {
     { r: 0, p: 0, t: 'meet', new: '日' }, { r: 0, p: 0, t: 'meet', new: '月' }, { r: 0, p: 1, t: 'meet', new: '天' },
     { r: 0, p: 1, t: 'roll', id: 'roll', set: '天日月大口手', n: 8, say: '叶子上有好几个洞。听清楚是哪个字，手指放在哪边，水珠就往哪边滚。', end: '咕嘟咕嘟，喝饱了。' },
     { r: 0, p: 2, t: 'pair', id: 'p1', texts: ['一月三日。', '三月一日。'], focus: '日月', say: '种子是什么时候种下的？读读纸条，照着选。', say2: '又来一张，有两个字换了位置。再读一读，照着选。' },
-    { r: 0, p: 3, t: 'aloud', words: ['日月', '天上'] },
+    { r: 0, p: 3, t: 'aloud', words: ['三月一日', '天上'] },
 
     // 第二关：照看小苗
     { r: 1, p: 0, t: 'meet', new: '云' }, { r: 1, p: 1, t: 'meet', new: '雨' }, { r: 1, p: 1, t: 'meet', new: '星' },

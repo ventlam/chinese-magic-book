@@ -20,7 +20,7 @@ export default {
   gaps: { 走: [['小狗□来了，小猫跑来了。', ['个', '给']]], 跑: [['小狗□进来，小猫走出去。', ['见', '个']]], 跳: [['小猫□到了我手上。', ['吗', '把']]], 坐: [['小狗□在门口，小猫站在树下。', ['个', '吗']]], 站: [['小狗坐在门前，小猫□在门后。', ['个', '吗']]], 出: [['小狗跑进来，小猫走□去。', ['手', '吗']]], 进: [['小狗跑□来，小猫走出去。', ['吗', '个']]], 前: [['小狗站在门□，小猫坐在门后。', ['个', '见']]], 后: [['小狗站在门前，小猫坐在门□。', ['个', '见']]], 到: [['小猫跳□了我手上。', ['们', '吗']]] },
   meet: {
     走: { word: '走上去', say: '一步，一步，不着急，慢慢来。', show: async (P) => { P.home(); await P.showGo('walk'); } },
-    跑: { word: '跑来', say: '快一点，再快一点，耳朵都飘起来了。', show: async (P) => { P.home(); await P.showGo('run'); } },
+    跑: { word: '跑来了', say: '快一点，再快一点，耳朵都飘起来了。', show: async (P) => { P.home(); await P.showGo('run'); } },
     跳: { word: '跳上去', say: '小脚一蹬，离开地面，越过去。', show: async (P) => { P.home(); await P.showGo('jump'); } },
     坐: { word: '坐下', say: '累了，找个软垫子歇一歇。', show: async (P) => { P.home(); await P.showPose('sit'); } },
     站: { word: '站好', say: '四条腿伸直，一动也不动。', show: async (P) => { P.home(); await P.showPose('stand'); } },
@@ -28,7 +28,7 @@ export default {
     进: { word: '进来', say: '门打开了，小狗到里面来。', show: async (P) => { P.home(); await P.showGate('in'); } },
     前: { word: '门前', say: '小猫在门的这一边，看得清清楚楚。', show: async (P) => { P.home(); await P.showSide('front'); } },
     后: { word: '门后', say: '小猫躲到门的那一边，只露出半个身子。', show: async (P) => { P.home(); await P.showSide('back'); } },
-    到: { word: '到家', say: '跑啊跑，终于摸着小旗子了。', show: async (P) => { P.home(); await P.showReach(); } },
+    到: { word: '到家了', say: '跑啊跑，终于摸着小旗子了。', show: async (P) => { P.home(); await P.showReach(); } },
   },
   // 主线：运动会开始了，一项一项比过去，最后站上领奖台
   acts: [
@@ -44,7 +44,7 @@ export default {
     { r: 0, p: 0, t: 'meet', new: '走' }, { r: 0, p: 0, t: 'meet', new: '跑' }, { r: 0, p: 1, t: 'meet', new: '跳' },
     { r: 0, p: 1, t: 'hurdle', id: 'hurdle', set: '走跑跳', n: 10, say: '小猫跟小狗比赛。看看牌子上的字，点对了，小猫就冲过去。', end: '小猫冲过终点了！' },
     { r: 0, p: 2, t: 'note', id: 'come', text: '小狗跑来了，小猫走来了。', say: '又来了两位选手。读读纸条，它们是怎么来的？' },
-    { r: 0, p: 3, t: 'aloud', words: ['跑来', '跳上去'] },
+    { r: 0, p: 3, t: 'aloud', words: ['跑来了', '跳上去'] },
 
     // 第二关：木头人
     { r: 1, p: 0, t: 'meet', new: '坐' }, { r: 1, p: 0, t: 'meet', new: '站' }, { r: 1, p: 1, t: 'meet', new: '出' },
@@ -57,7 +57,7 @@ export default {
     { r: 2, p: 1, t: 'queue', id: 'queue', n: 4, says: LINEUP, say: '小旗子那一边是前头。读读纸条，点着小动物，一个一个排进去。', end: '排好了，一二三，进场！' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['小狗跑□来，小猫走出去。', '进', ['吗', '个']], ['小狗站在门前，小猫坐在门□。', '后', ['个', '见']]] },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '大门开了。读读纸条，看看它们往哪边去，是怎么去的。' },
-    { r: 2, p: 3, t: 'aloud', words: ['门前', '门后', '到家'] },
+    { r: 2, p: 3, t: 'aloud', words: ['门前', '门后', '到家了'] },
 
     // 第四关：跳格子
     { r: 3, p: 0, t: 'inside' },
