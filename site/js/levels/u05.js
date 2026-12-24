@@ -3,7 +3,11 @@ import { home, FAMILY } from '../lang.js';
 let POOL; const P5 = ['爸爸', '妈妈', '我', '你', '小狗'];
 export default {
   lang: 'home', title: '谁先回家', badge: 'can', guide: '读读纸条，该进屋的请进屋，别的先在外面等。',
-  pool() { if (POOL) return POOL; const o = [], P3 = P5.slice(0, 3); for (const a of P5) { o.push(`${a}回家了。`, `${a}在家。`); for (const b of P5) if (a !== b) { o.push(`${a}回家了，${b}也回家了。`, `${a}在家，${b}不在家。`, `${a}爱${b}。`, `${a}和${b}回家了。`); if (a !== '小狗' && b !== '小狗') o.push(`${a}在家，${b}也在家。`); } } for (const a of ['我', '你', '小狗']) o.push(`${a}爱爸爸和妈妈。`); o.push('爸爸爱我和妈妈。', '妈妈爱我和爸爸。', '爸爸爱我和你。', '妈妈爱你和我。', '大人回家了。', '大人在家。', '大家回家了。', '大家在家。', '大人回家了，我也回家了。', '大人在家，小狗也在家。', '大人回家了，小狗也回家了。'); for (const w of ['有人', '爸爸', '妈妈', '小狗']) for (const p of ['口', '里', '外']) o.push(`${w}在门${p}说：“你好！”`); for (const a of P3) for (const b of P3) for (const c of P3) if (a !== b && b !== c && a !== c) o.push(`${a}回家了，${b}和${c}也回家了。`); return POOL = [...new Set(o)]; },
+  pool() { // “我和你回家了”“小狗和我回家了”“有人在门里说”都不像平常说的话，不出
+    if (POOL) return POOL; const o = [], P3 = P5.slice(0, 3), both = [['爸爸', '妈妈'], ['妈妈', '爸爸'], ['我', '爸爸'], ['我', '妈妈'], ['爸爸', '我'], ['妈妈', '我'], ['你', '爸爸'], ['你', '妈妈'], ['我', '小狗'], ['爸爸', '小狗'], ['妈妈', '小狗']];
+    for (const a of P5) { o.push(`${a}回家了。`, `${a}在家。`); for (const b of P5) if (a !== b) { o.push(`${a}回家了，${b}也回家了。`, `${a}在家，${b}不在家。`, `${a}爱${b}。`); if (a !== '小狗') o.push(`${a}在家，${b}也在家。`); } } for (const [a, b] of both) o.push(`${a}和${b}回家了。`);
+    for (const a of ['我', '你', '小狗']) o.push(`${a}爱爸爸和妈妈。`); o.push('爸爸爱我和妈妈。', '妈妈爱我和爸爸。', '爸爸爱你和我。', '妈妈爱你和我。', '大人回家了。', '大人在家。', '大家回家了。', '大人回家了，我也回家了。', '大人在家，小狗也在家。', '大人回家了，小狗也回家了。');
+    for (const w of ['有人', '爸爸', '妈妈', '小狗']) for (const p of ['口', '外']) o.push(`${w}在门${p}说：“你好！”`); for (const a of P3) for (const b of P3) for (const c of P3) if (a !== b && b !== c && a !== c) o.push(`${a}回家了，${b}和${c}也回家了。`); return POOL = [...new Set(o)]; },
   ui(t) {
     const on = home(t); if (!on) return null; const e = on.expect, K = on.kind;
     if (K === 'home') return { on, how: 'home', toggle: 'house', slots: FAMILY.map((k) => ({ key: k, pic: k, opts: ['in', 'out'] })) };
@@ -12,7 +16,7 @@ export default {
     return { on, slots: [{ key: 'from', pic: 'give', opts: four }, { key: 'to', pic: 'get', opts: to.length > 1 ? [e.to, to[0], to[1], pair(e.from, to[0])] : [...new Set([e.to, e.from, ...four])].slice(0, 4) }] };
   },
   pic: (id) => id,
-  gaps: { 爸: [['爸□回家了。', ['家', '人']]], 妈: [['妈□在家。', ['家', '人']]], 家: [['爸爸回□了。', ['爸', '人', '口']], ['妈妈在□。', ['爸', '去']]], 爱: [['我□妈妈。', ['在', '人']], ['妈妈□我。', ['好', '在', '口']]], 和: [['我□你回家了。', ['在', '了']]], 也: [['爸爸回家了，我□回家了。', ['口', '子']]], 回: [['妈妈□家了。', ['的', '是']]], 说: [['有人在门口□：“你好！”', ['家', '人']]], 人: [['有□在门口说：“你好！”', ['了', '在', '也']]], 好: [['有人在门口说：“你□！”', ['口', '子']]] },
+  gaps: { 爸: [['爸□回家了。', ['家', '人']]], 妈: [['妈□在家。', ['家', '人']]], 家: [['爸爸回□了。', ['爸', '人', '口']], ['妈妈在□。', ['爸', '去']]], 爱: [['我□妈妈。', ['在', '人']], ['妈妈□我。', ['好', '在', '口']]], 和: [['我□妈妈回家了。', ['在', '了']]], 也: [['爸爸回家了，我□回家了。', ['口', '子']]], 回: [['妈妈□家了。', ['的', '是']]], 说: [['有人在门口□：“你好！”', ['家', '人']]], 人: [['有□在门口说：“你好！”', ['了', '在', '也']]], 好: [['有人在门口说：“你□！”', ['口', '子']]] },
   meet: {
     爸: { word: '爸爸', say: '走在前面的这一位，个子最高，戴着眼镜。', show: async (P) => { P.home(); await P.hop(P.dad, .3, 2); } },
     妈: { word: '妈妈', say: '系着围裙的这一位，正朝你挥手。', show: async (P) => { P.home(); const b = await P.reach(P.mum, 1); await P.hop(P.mum, .25, 2); await b(); } },
@@ -20,7 +24,7 @@ export default {
     人: { word: '大人', say: '两条腿站得直直的。', show: async (P) => { P.home(); P.hop(P.dad, .2, 1); await P.hop(P.mum, .2, 1); } },
     好: { word: '你好', say: '见面的时候，笑一笑，打声招呼。', show: async (P) => { P.clear(); await P.perform({ who: 'mum', place: 'step' }); } },
     爱: { word: '我爱你', say: '心里暖暖的，想送给别人。', show: async (P) => { P.clear(); P.row(); await P.sendHeart(P.mum, P.child); } },
-    和: { word: '我和你', say: '两个手拉着手。', show: async (P) => { P.clear(); P.home(); await P.hand(P.child, P.sprite); } },
+    和: { word: '我和你', say: '两个人手拉着手。', show: async (P) => { P.clear(); P.home(); await P.hand(P.child, P.sprite); } },
     也: { word: '我也去', say: '小狗跳起来，它想跟着走。', show: async (P) => { P.home(); await P.hop(P.dog, .35, 3); P.snd.woof(); } },
     回: { word: '回来', say: '走出去，转个身，又走进来。', show: async (P) => { P.home(); await P.turnBack(P.child); } },
     说: { word: '你说', say: '小精灵张开嘴，嘴边冒出一个泡泡。', show: async (P) => { P.home(); await P.talk(P.sprite); } },
@@ -30,7 +34,7 @@ export default {
     { name: '搭灯塔', pic: 'tower', goal: '第五站是一条长街。天快黑了，一家人还在外面，路灯又矮又暗。搭一座高高的灯塔，给他们照路。', parts: ['dad', 'mum', 'tower', 'house'], done: '灯塔亮了', next: '下一关：门牌被风吹破了，找不到是哪一家。' },
     { name: '拼门牌', pic: 'plate', goal: '灯亮了，可是门牌都被风吹成了两半。把门牌拼好，再把心意送到对的人手里。', parts: ['plate', 'heart', 'zi'], done: '门牌都挂好了', next: '下一关：电话线那头，有人在等。' },
     { name: '纸杯电话', pic: 'cups', goal: '有几个人还没回来。用纸杯做一部电话，把话一个词一个词传过去，叫他们回来。', parts: ['cups', 'heart', 'house'], done: '大家都往回走了', next: '下一关：饭做好了，就等人齐。' },
-    { name: '一起吃饭', pic: 'table', goal: '换一座房子，请大家进屋吃饭。每道菜都要转到该吃的人面前。', parts: ['slip', 'gran', 'table', 'can'], done: '水壶拿到了', next: '下一站：带上花盆和水壶，去爬最高的山。' },
+    { name: '一起吃饭', pic: 'table', goal: '换一座房子，请大家进屋吃饭。是谁的菜，就转到谁面前。', parts: ['slip', 'gran', 'table', 'can'], done: '水壶拿到了', next: '下一站：带上花盆和水壶，去爬最高的山。' },
   ],
   free: { t: 'make', id: 'u5-free', say: '天黑了，你来安排谁先进屋。', slots: [['爸爸', '妈妈'], '回家了，', ['我', '你', '小狗'], '也回家了'], end: '。' },
   make: (u) => [
@@ -45,14 +49,14 @@ export default {
     { r: 1, p: 0, t: 'meet', new: '人' }, { r: 1, p: 0, t: 'meet', new: '好' },
     { r: 1, p: 0, t: 'mend', id: 'mend', set: '好妈爸家你猫', n: 7, say: '门牌裂成了两半。听一听是哪个字，把另一半找回来。', end: '门牌都挂回去了。' },
     { r: 1, p: 1, t: 'meet', new: '爱' },
-    { r: 1, p: 1, t: 'hearts', id: 'hearts', texts: ['妈妈爱我。', '我爱妈妈。', '爸爸爱小狗。', '小狗爱爸爸。', '我爱你。', '你爱我。'], say: '纸条上写着谁把心送给谁。从送的人那里按住，拖到收的人那里。', end: '每个人都收到了。' },
+    { r: 1, p: 1, t: 'hearts', id: 'hearts', texts: ['妈妈爱我。', '我爱妈妈。', '爸爸爱小狗。', '小狗爱爸爸。', '我爱你。', '你爱我。'], say: '纸条上写着谁送出爱心，送给了谁。按住送的人，拖到收的人那里。', end: '每个人都收到了。' },
     { r: 1, p: 2, t: 'gap', id: 'gap1', list: [['妈妈□我。', '爱', ['好', '在']], ['爸爸在□。', '家', ['人', '去']]] },
     { r: 1, p: 2, t: 'aloud', words: ['大人', '你好', '我爱你'] },
 
     // 第三关：纸杯电话
     { r: 2, p: 0, t: 'meet', new: '说' }, { r: 2, p: 0, t: 'meet', new: '回' }, { r: 2, p: 0, t: 'meet', new: '和' },
-    { r: 2, p: 0, t: 'phone', id: 'phone', lines: [['我', '说', '你好'], ['妈妈', '回', '家', '了'], ['我', '和', '你', '回', '家'], ['小狗', '和', '猫', '在', '家'], ['有', '人', '说', '我', '爱', '你']], say: '听清楚这句话，再按先后把词卡一张一张放进纸杯。', end: '那头听见了，正往回走。' },
-    { r: 2, p: 1, t: 'note', id: 'extra0', text: u.extra[0], say: '电话那头传来一句悄悄话。心要送给谁？' },
+    { r: 2, p: 0, t: 'phone', id: 'phone', lines: [['妈妈', '我', '爱', '你'], ['爸爸', '回', '家', '了'], ['小狗', '你', '回', '来'], ['我', '和', '小猫', '在', '家'], ['妈妈', '说', '我', '爱', '你']], says: ['妈妈，我爱你', '爸爸，回家了', '小狗，你回来', '我和小猫在家', '妈妈说：我爱你'], say: '听清楚这句话，再按先后把词卡一张一张放进纸杯。', end: '那头听见了，正往回走。' },
+    { r: 2, p: 1, t: 'note', id: 'extra0', text: u.extra[0], say: '电话那头传来一句悄悄话。读一读，爱心要送给谁？' },
     { r: 2, p: 2, t: 'meet', new: '也' },
     { r: 2, p: 2, t: 'note', id: 'practice', text: u.practice, main: true, say: '脚步声到门口了。照着纸条开门，没提到的先等一等。' },
     { r: 2, p: 2, t: 'aloud', words: ['我和你', '我也去', '回来'] },

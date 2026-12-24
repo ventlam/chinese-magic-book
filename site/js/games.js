@@ -38,7 +38,7 @@ export const GAMES = {
 
   // ---- 门推不开，灯点不亮：先听懂，再知道要去找字 ----
   async try(b) {
-    const P = this.play; P.home(); await P.veilTo(false); for (const q of shuffle(b.list)) { const run = S.runId(); let n = 1; this.now = { t: 'spot', want: q.want }; for (;;) { await this.tell(q.say, true); const T0 = P.targets(), t = await this.spots(shuffle(Object.keys(T0)).map((k) => ({ id: k, at: T0[k], label: '台上的一处' }))), ok = t === q.want; if (this.dead) return; this.log({ itemId: q.ch, taskId: b.id, contextId: q.say, evidence: 'oral', result: ok ? 'ok' : 'no', attempt: n, run }); await P.stuck(t); if (this.dead) return; if (ok || ++n > 3) break; await this.tell('那是另一样。再听一遍。'); } }
+    const P = this.play; P.home(); await P.veilTo(false); for (const q of shuffle(b.list)) { const run = S.runId(); let n = 1; this.now = { t: 'spot', want: q.want }; for (;;) { await this.tell(q.say, true); const T0 = P.targets(), t = await this.spots(shuffle(Object.keys(T0)).map((k) => ({ id: k, at: T0[k], label: '台上的一处' }))), ok = t === q.want; if (this.dead) return; this.log({ itemId: q.ch, taskId: b.id, contextId: q.say, evidence: 'oral', result: ok ? 'ok' : 'no', attempt: n, run }); await P.stuck(t); if (this.dead) return; if (ok || ++n > 3) break; await this.tell('不是这个。再听一遍。'); } }
     if (b.end) await this.tell(b.end);
   },
 
