@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { GAP, fresh, introduce, attempt, slipBack } from '../site/js/schedule.js';
 import { LANG, LEVELS, LAST, settle, spread } from '../site/js/levels/index.js';
+import { deciders } from '../site/js/lang.js';
 import { CHARS, ORDER, UNITS } from '../site/js/course.js';
 import { ALLWORDS } from '../site/js/words.js';
 import * as store from '../site/js/store.js';
@@ -112,6 +113,17 @@ test('敲鼓的题每次都排得出来，挨着的两个不一样', () => {
     assert.equal(seq.length, 8);
     assert.ok(seq.every((c, k) => c !== seq[k - 1]), seq.join(''));
     assert.equal(new Set(seq).size, 3);
+  }
+});
+
+test('纸条上写了“飞”，读懂“飞”才摆得对', () => {
+  const L = LEVELS[3], known = new Set(ORDER.slice(0, 30)), notes = L.pool().filter((t) => /飞。$/.test(t) && /只/.test(t));
+  assert.ok(notes.length >= 12);
+  for (const t of notes) {
+    const ui = L.ui(t, known), want = LANG.lake(t).expect, put = (act) => { const item = ui.put.items.find((i) => i.act === act && (!want.size || i.size === want.size)); return ui.put.read(Array.from({ length: want.count }, () => ({ item, at: want.place })), want); };
+    assert.ok(deciders('lake', t, ui.slots).includes('飞'), t);
+    assert.deepEqual(put('fly'), want, t);
+    assert.equal(put('rest').act, 'rest', t);
   }
 });
 
