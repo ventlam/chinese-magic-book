@@ -35,7 +35,7 @@ export default {
     { name: '跨栏赛跑', pic: 'hurdle', goal: '运动会开始了。第一项是跨栏赛跑，牌子上写什么，就怎么过去。', parts: ['dog-run', 'hurdle', 'cat-walk', 'zi'], done: '小猫第一个冲过终点', next: '下一关：来玩木头人。' },
     { name: '木头人', pic: 'whistle', goal: '第二项是木头人。牌子叫你走，你就往前，牌子叫你站好，就一动也不能动。', parts: ['cat-sit-front', 'whistle', 'dog-stand-step', 'zi'], done: '一次也没有被抓住', next: '下一关：排好队，准备上场。' },
     { name: '排好队', pic: 'queue', goal: '下一项要排队上场。谁在前头，谁在后头，纸条上都写着。', parts: ['dog-walk-in', 'queue', 'slip', 'dog-run-in'], done: '队伍排得整整齐齐', next: '下一关：最后一项，跳格子。' },
-    { name: '跳格子', pic: 'podium', goal: '最后一项是跳格子。一格一格跳过去，那边就是领奖台。', parts: ['slip', 'cat-jump', 'letter', 'medal'], done: '每个朋友都有奖牌', next: '森林运动会，明年再见。' },
+    { name: '跳格子', pic: 'podium', goal: '最后一项是跳格子。一格一格跳过去，那边就是领奖台。', parts: ['slip', 'cat-jump', 'letter', 'medal'], done: '每个朋友都有奖牌', next: '下一站：小河边来了三位新朋友。' },
   ],
   free: { t: 'make', id: 'u9-free', say: '它们怎么进场，你来定。', slots: ['小狗', ['走', '跑', '跳'], ['进来', '出去'], '，小猫', ['走', '跑', '跳'], ['进来', '出去']], differ: [1, 4], end: '。' },
   make: (u) => [

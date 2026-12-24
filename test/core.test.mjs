@@ -72,8 +72,8 @@ test('关卡用到的字和词都有录音', async () => {
   );
 });
 
-test('九组关卡接着课程表往下排，每组四关，十个新字各教一次', () => {
-  assert.equal(LAST, 9);
+test('十二组关卡接着课程表往下排，每组四关，十个新字各教一次', () => {
+  assert.equal(LAST, 12);
   for (const level of Object.values(LEVELS)) {
     assert.equal(level.acts.length, 4, level.title);
     const taught = level.beats.map((b) => b.new || '').join('');

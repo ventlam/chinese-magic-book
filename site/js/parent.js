@@ -6,7 +6,7 @@ import { CHARS, UNITS, POLICY, mainReading, readings, lessonOf, unknown } from '
 import { LEVELS, LAST, candidates, shuffle, roundsOf } from './levels/index.js';
 import { SUGGEST } from './start.js';
 import * as Pics from './pics.js';
-const NUM = ['', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
+const NUM = ['', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十', ...[...'一二三四五六七八九'].map((x) => '十' + x), '二十'];
 const md = (s) => { const [, m, d] = s.split('-'); return `${+m} 月 ${+d} 日`; };
 const when = (n) => { const d = n - S.today(); return d < 0 ? `过期 ${-d} 天` : d === 0 ? '今天' : d === 1 ? '明天' : md(S.dayStr(n)); };
 const pill = (t, c = '') => `<span class="pill ${c}">${t}</span>`, none = pill('未观察', 'no');

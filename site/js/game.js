@@ -9,6 +9,7 @@ import { ORDER, INDEX, CHARS, POLICY, unknown, mainReading, unitOf, keyOf } from
 import { PLAYS as PLAYS1 } from './theatre.js';
 import { PLAYS2 } from './theatre2.js';
 import { PLAYS3 } from './theatre3.js';
+import { PLAYS4 } from './theatre4.js';
 import { TPL, slotsOf, textOf, encode } from './share.js';
 import * as T from './three.js';
 import { V3 } from './kit.js';
@@ -25,21 +26,25 @@ import { GAMES6 } from './games6.js';
 import { GAMES7 } from './games7.js';
 import { GAMES8 } from './games8.js';
 import { GAMES9 } from './games9.js';
-const PLAYS = { ...PLAYS1, ...PLAYS2, ...PLAYS3 };
+import { GAMES10 } from './games10.js';
+import { GAMES11 } from './games11.js';
+import { GAMES12 } from './games12.js';
+import { countBoard } from './count.js';
+const PLAYS = { ...PLAYS1, ...PLAYS2, ...PLAYS3, ...PLAYS4 };
 
 const eq = (a, b) => Object.keys(b).every((k) => a[k] === b[k]);
-const SKINOF = { 1: 'lantern', 2: 'window', 3: 'fish', 4: 'lantern', 5: 'window', 6: 'kite', 7: 'lantern', 8: 'window', 9: 'kite' };
+const SKINOF = { 1: 'lantern', 2: 'window', 3: 'fish', 4: 'lantern', 5: 'window', 6: 'kite', 7: 'lantern', 8: 'window', 9: 'kite', 10: 'boat', 11: 'lantern', 12: 'lantern' };
 // 易混的字，找字时放在一起
-const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 上: '下', 下: '上', 里: '外', 外: '里', 有: '在', 猫: '狗', 狗: '猫', 看: '有', 口: '门', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '来', 水: '小', 鱼: '鸟', 了: '不', 不: '下', 是: '不', 这: '那', 那: '这', 谁: '的', 的: '谁', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '你', 爱: '家', 和: '回', 也: '了', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '是', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云', 木: '不', 树: '林', 林: '木', 草: '花', 地: '他', 白: '日', 红: '绿', 黄: '草', 绿: '红', 蓝: '草', 他: '地', 她: '好', 它: '家', 们: '门', 叫: '和', 个: '人', 见: '看', 吗: '妈', 把: '爸', 给: '红', 走: '跑', 跑: '跳', 跳: '跑', 坐: '站', 站: '坐', 出: '山', 进: '这', 前: '后', 后: '前', 到: '在' };
+const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 上: '下', 下: '上', 里: '外', 外: '里', 有: '在', 猫: '狗', 狗: '猫', 看: '有', 口: '门', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '来', 水: '小', 鱼: '鸟', 了: '不', 不: '下', 是: '不', 这: '那', 那: '这', 谁: '的', 的: '谁', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '你', 爱: '家', 和: '回', 也: '了', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '是', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云', 木: '不', 树: '林', 林: '木', 草: '花', 地: '他', 白: '日', 红: '绿', 黄: '草', 绿: '红', 蓝: '草', 他: '地', 她: '好', 它: '家', 们: '门', 叫: '和', 个: '人', 见: '看', 吗: '妈', 把: '爸', 给: '红', 走: '跑', 跑: '跳', 跳: '跑', 坐: '站', 站: '坐', 出: '山', 进: '这', 前: '后', 后: '前', 到: '在', 牛: '羊', 马: '鸟', 羊: '牛', 车: '到', 船: '跳', 河: '他', 过: '进', 桥: '树', 石: '口', 路: '跑', 吃: '叫', 喝: '吃', 奶: '她', 米: '木', 饭: '树', 瓜: '花', 果: '木', 桃: '树', 苹: '草', 蛋: '是', 多: '个', 少: '小', 几: '九', 四: '回', 五: '三', 六: '大', 七: '八', 八: '人', 九: '几', 十: '木' };
 
 // 每一种摆法怎么做，一句话说清楚
-const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的圈里，放好了点“好了”。', put: '照着纸条，把图片拖到亮着的圈里，放好了点“好了”。', own: '读一读它是谁的，把主人拖到它旁边，放好了点“好了”。', hand: '读一读在哪里，把小手拖过去，放好了点“好了”。', give: '纸条上说的是谁，就把图片拖给谁，放好了点“好了”。', sky: '纸条上说有什么，就点什么。点好了再点“开演”。', home: '纸条上说谁在家里，就点谁。点好了再点“开演”。', two: '照着纸条，每一格选一张图，选好了点“开演”。', one: '哪张图和纸条说的一样，就点哪张，再点“开演”。' };
+const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的圈里，放好了点“好了”。', put: '照着纸条，把图片拖到亮着的圈里，放好了点“好了”。', own: '读一读它是谁的，把主人拖到它旁边，放好了点“好了”。', hand: '读一读在哪里，把小手拖过去，放好了点“好了”。', give: '纸条上说的是谁，就把图片拖给谁，放好了点“好了”。', sky: '纸条上说有什么，就点什么。点好了再点“开演”。', home: '纸条上说谁在家里，就点谁。点好了再点“开演”。', two: '照着纸条，每一格选一张图，选好了点“开演”。', one: '哪张图和纸条说的一样，就点哪张，再点“开演”。', cross: '纸条上说谁怎么走，就把谁拖到亮着的圈里。放好了，点“好了”。', dish: '读一读谁要什么，把吃的喝的拖到它面前，放好了点“好了”。', like: '纸条上说爱吃什么，就点什么。点好了再点“开演”。', tally: '纸条上说几只，就请几只。点一下加号，来一只。点一下减号，走一只。数好了，点“好了”。' };
 // 隔着变量说出去的旁白放在这里，录音的脚本和测试才找得到
 const TELL = { mark: '瞧一瞧涂了颜色的字。', swap: '纸条上换了一个字。再读一遍，照着它选。' };
 // 头一回答错，说清楚是哪一样不对
-const SAY = { count: '数一数，纸条上说要几只？', size: '看清楚，是大的还是小的？', place: '地方不对。再读一读，该放在哪里？', who: '再读一读，纸条上说的是谁？' }, WHY = { count: SAY.count, size: SAY.size, fish: SAY.size, bird: SAY.size, place: SAY.place, to: SAY.place, at: SAY.place, who: SAY.who, owner: SAY.who, hand: SAY.who };
+const SAY = { count: '数一数，纸条上说要几只？', tally: '摇头的那一边，数目不对。读读纸条，它们要来几只？', ask: '数对了！纸条最后还问了一句话。读一读，选一选。', more: '一只对一只排好了。看一看哪边多出来，再选一选。', sum: '排成一排了。从头到尾，一只一只数一遍。', size: '看清楚，是大的还是小的？', place: '地方不对。再读一读，该放在哪里？', who: '再读一读，纸条上说的是谁？', way: '有一位走得不对，它在摇头。再读一读，它该怎么走？', dish: '有一位在摇头，端来的不是它要的。再读一读，它要什么？', like: '点得不全对。再读一读，爱吃的是哪两样？', scene: '有一样东西不对，它晃了一下。再读一读纸条。' }, WHY = { cow: SAY.way, horse: SAY.way, sheep: SAY.way, count: SAY.count, size: SAY.size, fish: SAY.size, bird: SAY.size, place: SAY.place, to: SAY.place, at: SAY.place, who: SAY.who, owner: SAY.who, hand: SAY.who };
 // 摆出来的和纸条哪一样不对，就提醒哪一样；停着还是飞着没有专门的提醒，回答空，只请孩子再读一读
-export const whyOff = (slots, ans, want, live) => { const w = slots.find((s) => ans[s.key] !== want[s.key])?.key; return WHY[w] || (live && w !== 'act' && SAY.place) || ''; };
+export const whyOff = (slots, ans, want, live) => { const s = slots.find((s) => ans[s.key] !== want[s.key]), w = s?.key; return SAY[s?.why] || WHY[w] || (live && w !== 'act' && SAY.place) || ''; };
 export class Game {
   constructor(app) { this.app = app; this.st = app.st; this.ui = app.ui; this.snd = app.snd; this.p = app.p; this.dead = false; this.hard = 0; this.newToday = ''; this.play = null; this.reviewed = 0; }
   // ---- 旁白 ----
@@ -47,7 +52,7 @@ export class Game {
   // 答错后的提醒：只留到答对为止，答对了换回提醒以前的那句话
   async remind(t, quick) { if (this.dead) return; this.back ||= { t: this.last, big: this.big }; return this.speakUp(t, quick); }
   async speakUp(t, quick) { this.last = t;
-    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
+    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap|road|fork|slab|skip|pour|stir|slice|lids|drift|bells|skewer|absent)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
   // 等旁白说完，把上面的字换成这一步要做什么
   then(t) { const p = this.telling, b = this.beat; p?.then(() => { if (!this.dead && this.beat === b && this.ui.say.textContent) { this.last = t; this.ui.caption(t); } }); }
   // 等旁白说完，再念字
@@ -147,14 +152,14 @@ export class Game {
   textFor(b) { const k = this.known(), fresh = (t) => !S.wasSeen(this.p, t); if (b.gen) { const c = candidates(this.L, k, { ...b.gen, unseen: fresh, only: (t) => (!b.gen.only || b.gen.only(t)) && this.can(t) }); return c.length ? pickOne(c).t : b.fall; } if (b.any) return pickOne(b.any.filter(fresh)) || pickOne(b.any); if (b.cold && !fresh(b.text)) { const s = b.spare.filter(fresh); if (s.length) return s[0]; const c = candidates(this.L, k, { unseen: fresh, only: (t) => t.length >= 8 && this.can(t) }); if (c.length) return pickOne(c).t; } return b.text; }
   async note(b) {
     if (b.warm && this.reviewed0()) return; const L = this.L, P = this.play, text = this.textFor(b), k = this.known(), ui = L.ui(text, k), pr = LANG[L.lang](text), dec = deciders(L.lang, text, ui.slots), run = S.runId(), taskId = b.id, cold = !!b.cold && !S.wasSeen(this.p, text), spoiled = !!this.p.flags['ans-' + S.plainText(text)]; let att = 1, hint = 0, heard = '';
-    await P.prepare(ui); if (this.dead) return; const live = !!ui.put?.live; // 先讲故事，再说清楚这一张要怎么做；同一种做法头两回念出来，往后只写在上面
+    await P.prepare(ui); if (this.dead) return; const live = !!ui.put?.live, tally = !!ui.count; // 先讲故事，再说清楚这一张要怎么做；同一种做法头两回念出来，往后只写在上面
     const close = !!P.S.box.put && !!ui.put?.items.every((i) => i.to.every((x) => P.area?.(x))); if (close) P.cam('put'); // 凑近看，门里门外才分得开
     const kind = ui.how || (ui.slots.length > 1 ? 'two' : 'one'), how = HOW[kind], seen = this.p.flags['how-' + kind] || 0; let keep = null; this.p.flags['how-' + kind] = seen + 1; if (b.say) { await this.tell(b.say, seen > 1); if (this.dead) return; } if (seen < 2 || !b.say) await this.tell(how, true); else this.then(how);
     let ear = false; this.now = { t: 'note', text, slots: ui.slots, ans: pr.expect, ui }; const extra = () => el('button', { class: 'ear', html: I.ear, 'aria-label': '点一个字，听它怎么念', 'aria-pressed': ear, on: { click: () => { ear = !ear; this.snd.tap(); show(true); if (ear) this.tell('点一个字，听它怎么念。', true); } } }); const show = (still) => { const s = this.ui.slip(text, { still, press: ear ? (i, c) => { heard += c; if (hint < 2) hint = 2; this.snd.say(c); this.ui.mark([c], 'say'); setTimeout(() => this.ui.mark([], 'say'), 700); } : null, extra: [extra()] }); if (ear) s.classList.add('pickable'); return s; }; show();
     const res = (ok) => spoiled ? 'practice' : ok ? 'ok' : 'no';
     for (;;) {
-      let ans; if (ui.put) { const r = await putBoard(this.ui, ui, P, { want: pr.expect, keep, teach: seen < 2 && att === 1, gone: () => this.dead }); ans = r.ans; keep = r.placed; } else ans = await this.ui.board(ui, P, { picOf: L.pic }); if (this.dead) return; const ok = eq(ans, pr.expect); ear = false; show(true); this.ui.tray.replaceChildren(); this.ui.pad();
-      const bad = ok ? [] : diagnose(L.lang, text, ui.slots, ans); if (live) keep.forEach((p) => { p.off = !ok && ui.put.off(p, pr.expect); }); await (live ? P.settle(ok, keep.filter((p) => p.off).map((p) => p.who)) : P.perform(ans, ok ? pr : { ...pr, list: null })); if (this.dead) return;
+      let ans; if (ui.put) { const r = await putBoard(this.ui, ui, P, { want: pr.expect, keep, teach: seen < 2 && att === 1, gone: () => this.dead }); ans = r.ans; keep = r.placed; } else if (tally) { const r = await countBoard(this.ui, ui, P, { want: pr.expect, keep, asked: () => this.tell(SAY.ask, true) }); ans = r.ans; keep = r.n; } else ans = await this.ui.board(ui, P, { picOf: L.pic }); if (this.dead) return; const ok = eq(ans, pr.expect); ear = false; show(true); this.ui.tray.replaceChildren(); this.ui.pad();
+      const bad = ok ? [] : diagnose(L.lang, text, ui.slots, ans); if (live) keep.forEach((p) => { p.off = !ok && ui.put.off(p, pr.expect); }); await (live ? P.settle(ok, keep.filter((p) => p.off).map((p) => p.who)) : tally ? P.judge(ans, pr) : P.perform(ans, ok ? pr : { ...pr, list: null })); if (this.dead) return;
       this.log({ taskId, contextId: text, evidence: 'sentence', result: res(ok), attempt: att, hint, run, cold: cold && att === 1 });
       if (ok) dec.forEach((c) => { const h = att > 1 ? (this.misread?.has(c) ? hint : 0) : (hint && (!heard || heard.includes(c)) ? hint : 0); if (att > 1 && !this.misread?.has(c)) return; this.log({ itemId: c, taskId, contextId: text, evidence: 'meaning', result: res(true), attempt: att, hint: h, run }); });
       else { this.misread ||= new Set(); bad.forEach((x) => { this.misread.add(x.ch); this.log({ itemId: x.ch, taskId, contextId: text, evidence: 'meaning', result: res(false), attempt: att, hint, run, conf: x.alt || undefined }); }); if (att === 1) dec.filter((c) => bad.length && !bad.some((x) => x.ch === c)).forEach(() => {}); }
@@ -164,7 +169,7 @@ export class Game {
       else if (att === 3) { hint = Math.max(hint, 1); this.ui.mark(key); await this.tell(this.L.pilot?.hint && key.some((c) => this.L.pilot.focus.includes(c)) ? this.L.pilot.hint : TELL.mark); } // 再提示关键字
       else if (att === 4) { hint = 2; this.ui.mark(key); await this.tell('听听这几个字。'); await this.speak(text); } // 最后给整词读音
       else { this.p.flags['ans-' + S.plainText(text)] = S.localDate(); hint = 3; await this.tell('一起照着纸条演一遍。'); await P.prepare(ui); await this.speak(text); await P.perform(pr.expect, pr); this.hard++; break; } // 看过答案，这一题以后都只当练习
-      if (this.dead) return; if (!live) await P.prepare(ui); if (this.dead) return; this.ui.caption(how); this.last = how; show(true); if (att >= 3) this.ui.mark(key);
+      if (this.dead) return; if (!live && !tally) await P.prepare(ui); if (this.dead) return; this.ui.caption(how); this.last = how; show(true); if (att >= 3) this.ui.mark(key);
     }
     if (close) P.cam('near'); this.misread = null; if (hint >= 2) this.hard++; else if (att === 1) this.hard = 0; S.markSeen(this.p, text); if (this.dead) return; if (hint < 3) { this.ui.stamp(); this.score(P.child.g.position.clone().add(V3(0, 1.6, 0))); await P.cheer(); } else this.combo = 0; if (this.dead) return; await this.speak(text); if (b.main || b.cold) await this.ui.wait('接着演'); else await this.st.wait(.4);
   }
@@ -205,5 +210,5 @@ export class Game {
 
   async finish(all) { if (this.dead) return; this.ui.clear(); this.ui.caption(''); const p = this.p; { const L = this.L, z = this.list?.[this.list.length - 1]; this.doneRound = !!(this.list && this.at >= this.total && !this.held && !this.slow && (L.beats[z.i + 1]?.r ?? -1) !== z.r); if (this.doneRound) p.flags[`r${this.unit}-${this.round}`] ||= S.localDate(); } if (all && p.pos.unit === this.unit && !p.flags['unit-' + this.unit]) { p.flags['unit-' + this.unit] ||= S.localDate(); if (this.unit < LAST) p.pos = { unit: this.unit + 1, beat: 0, v: 3 }; else p.pos = { unit: this.unit, beat: LEVELS[this.unit].beats.length, v: 3 }; S.save(); } p.flags.sessions = (p.flags.sessions || 0) + 1; S.save(); this.app.sessionEnd(this, all); }
 }
-Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9);
+Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9, GAMES10, GAMES11, GAMES12);
 const FINDSAY = { lantern: '听声音，点亮那一盏灯笼。', window: '听声音，找到那一扇窗。', boat: '听声音，点一点那条船。', fish: '听声音，抓住那条鱼。', kite: '听声音，拉住那只风筝。' };

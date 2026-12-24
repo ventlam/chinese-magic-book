@@ -11,12 +11,12 @@ const { Game } = await import('../site/js/game.js');
 const ALL = ORDER.slice(0, LAST * 10), known = () => new Set(ALL), clash = (l) => l.flatMap((a, i) => l.slice(i + 1).filter((b) => alike(a, b)).map((b) => a + b));
 
 test('哪些字念出来分不开', () => {
-  for (const p of ['他她', '他它', '她它', '门们', '妈吗']) assert.ok(alike(...p) && alike(p[1], p[0]), p);
+  for (const p of ['他她', '他它', '她它', '门们', '妈吗', '石十', '是十', '四十', '喝河', '过果']) assert.ok(alike(...p) && alike(p[1], p[0]), p);
   for (const p of ['水谁', '鱼雨', '爸把', '二耳', '他他']) assert.ok(!alike(...p), p);
 });
 
 test('每一关的听音小游戏，自带的字里没有念起来一样的', () => {
-  const look = new Set(['sort', 'scope', 'note', 'pair', 'gap', 'swap', 'make', 'send']); // 这些是看着做的
+  const look = new Set(['sort', 'scope', 'note', 'pair', 'gap', 'swap', 'make', 'send', 'road', 'pour', 'drift', 'bells', 'skewer', 'absent']); // 这些是看着做的
   for (const L of Object.values(LEVELS)) for (const b of L.beats) if (!look.has(b.t)) assert.deepEqual(clash([...new Set([].concat(b.set || []).join('') + (b.core || '') + (b.with || ''))]), [], L.title + ' ' + b.id);
 });
 

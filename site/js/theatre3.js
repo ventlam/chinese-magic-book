@@ -20,7 +20,7 @@ export const cushion = () => make((b) => { b.tube(.44, .44, .12, 22, '#c8503c', 
 export function pose(a, k) { if (a.legs4) { a.body.remove(a.legs4); a.legs4.geometry.dispose(); a.legs4 = null; } if (a.pad) { a.g.remove(a.pad); a.pad.geometry.dispose(); a.pad = null; } a.lift = 0; if (k === 'stand') { a.legs4 = legs4(a.kind); a.body.add(a.legs4); a.lift = .3; } if (k === 'sit') { a.pad = cushion(); a.g.add(a.pad); a.lift = .13; } a.body.position.y = a.lift; }
 
 // 三座舞台都有的本事
-class Open extends Play {
+export class Open extends Play {
   constructor(st, snd, av, mod) { super(st, snd, av, mod); this.av = av; this.extra = []; this.ents = {}; }
   home() { const p = this.S.spots; this.put(this.child, p.child, .92); this.put(this.sprite, p.sprite, .92); }
   async meetActors() { const p = this.S.spots; await this.popIn(this.child, p.child, .92); await this.popIn(this.sprite, p.sprite, .92); }

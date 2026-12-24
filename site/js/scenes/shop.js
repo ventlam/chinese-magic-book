@@ -1,0 +1,40 @@
+// 第十一组的舞台：小街边的点心铺。红白条的棚子，长长的柜台，左边一口大锅，右边一棵果树，门口三张小桌
+import * as T from '../three.js';
+import { V3, TAU, rng, Bag, make, glowing, poly, smooth, disc, rrect, star, ring, blob, crinkle } from '../kit.js';
+import { C, plateau, pine, tree, bush, fern, flower, rock, cloud, mountain, hang } from '../props.js';
+import { food, lantern } from '../foods.js';
+
+export function build() {
+  const g = new T.Group(), b = new Bag(), w = new Bag(), S = { g }, G = S.G = .4;
+  const base = [[-6.2, -.5], [-5.8, 1.7], [-4.0, 2.9], [-1.4, 3.3], [1.4, 3.2], [4.0, 3.0], [5.7, 1.8], [6.2, 0], [5.7, -2.3], [3.3, -3.4], [.1, -3.6], [-3.5, -3.5], [-5.8, -2.5]].map(([x, z]) => [x, -z]); plateau(b, base, .02, .32, { top: '#a9c17c', top2: '#bcd08e', seed: 121, n: 3 });
+  // 门前铺着石板的小空地
+  b.flat(crinkle(blob(4.95, 1.3, 122, 13, .07), .05, 4, 3), '#e2cfa2', .02, G, { x: -.1, z: 1.45, core: .5 }); b.flat(crinkle(blob(4.7, 1.12, 123, 13, .07), .05, 4, 4), '#f3e6c6', .02, G + .015, { x: -.1, z: 1.45, core: .5 }); const r = rng(124); for (let i = 0; i < 24; i++) b.flat(smooth(blob(r(.16, .26), r(.09, .14), i + 3, 9, .14), 3), ['#e6d5a8', '#ecdcb4', '#e0cc9c'][i % 3], .008, G + .036, { x: -4.0 + (i % 8) * 1.14 + r(-.2, .2), z: .75 + Math.floor(i / 8) * .68 + r(-.1, .1), core: .3 });
+  // 铺子：后墙、货架、两根柱子、柜台
+  const X = -.35, W = 5.3, Z = -1.5; b.box(W, 2.15, .12, '#f4dfb8', { x: X, y: G, z: Z - .95, g: .06 }); b.box(W + .1, .1, .2, C.wood[1], { x: X, y: G + 2.12, z: Z - .95 });
+  [1.02, 1.6].forEach((y) => b.box(W - .5, .06, .3, C.wood[1], { x: X, y: G + y, z: Z - .74, g: 0 })); [-1, 1].forEach((s) => { b.box(.14, 2.5, .14, C.wood[0], { x: X + s * (W / 2 - .05), y: G, z: Z + .62 }); b.box(.12, 2.15, 1.0, '#e9cf9f', { x: X + s * (W / 2 - .02), y: G, z: Z - .42, g: .05 }); });
+  b.box(W - .3, .86, .5, '#d8a464', { x: X, y: G, z: Z + .35, g: .12 }); for (let i = 0; i < 6; i++) b.sheet(rrect(-.36, -.3, .72, .6, .05), i % 2 ? '#e7bd82' : '#e2b374', .02, { x: X - 2.05 + i * .82, y: G + .44, z: Z + .605 }); b.box(W - .1, .08, .66, '#f0d8a8', { x: X, y: G + .87, z: Z + .37, g: 0 });
+  // 棚子：一条红一条白，条和条挨着，不叠在一起
+  const n = 12, sw = (W + .5) / n, L = 1.62; for (let i = 0; i < n; i++) b.at({ x: X - (W + .5) / 2 + sw * (i + .5), y: G + 2.92, z: Z - .92, rx: -1.02 }, () => { const c = i % 2 ? '#fdf3df' : '#cf4a38'; b.sheet(poly([[-sw / 2, 0], [sw / 2, 0], [sw / 2, -L], ...Array.from({ length: 7 }, (_, k) => { const a = -k / 6 * Math.PI; return [Math.cos(a) * sw / 2, -L + Math.sin(a) * sw * .42]; }).slice(1, 6), [-sw / 2, -L]]), c, .05, { g: .06, core: .5 }); }); b.box(W + .6, .1, .14, C.wood[0], { x: X, y: G + 2.9, z: Z - .95 });
+  // 招牌：一只冒着热气的大碗
+  b.at({ x: X, y: G + 3.35, z: Z - .86 }, () => { b.sheet(disc(.56, 1, 1, 0, 0, 36), C.wood[0], .08); b.sheet(disc(.49, 1, 1, 0, 0, 36), '#fff6df', .03, { z: .08 }); b.sheet(smooth([[-.31, -.02], [.31, -.02], [.24, -.2], [.12, -.29], [-.12, -.29], [-.24, -.2]], 4), '#3f7f9f', .03, { z: .11 }); b.sheet(crinkle([[-.26, 0], [-.2, .1], [0, .15], [.2, .1], [.26, 0]], .02, 20, 3), '#ffffff', .02, { z: .11, core: 0 }); [-.12, .02, .15].forEach((x, i) => b.sheet(smooth([[x - .02, .18], [x + .03, .25], [x - .02, .32], [x + .02, .4], [x + .045, .4], [x + .01, .32], [x + .06, .25], [x + .01, .18]], 4), '#d9a35c', .012, { z: .11, core: 0 })); });
+  // 左边的炉子和大锅
+  b.at({ x: -4.55, y: G, z: -.95 }, () => { b.tube(.66, .72, .72, 22, '#b86a4a', { g: .16 }); b.tube(.7, .7, .08, 22, '#d98a62', { y: .7 }); b.sheet(smooth([[-.2, 0], [-.22, .26], [0, .4], [.22, .26], [.2, 0]], 5), '#4a2f26', .02, { y: .1, z: .7, core: 0 }); b.tube(.62, .5, .38, 26, '#6d7a80', { y: .78, g: .1 }); b.tube(.68, .68, .06, 26, '#8d999e', { y: 1.14 }); [-1, 1].forEach((s) => b.box(.16, .07, .1, '#4f5a60', { x: s * .74, y: 1.06 })); b.tube(.58, .58, .03, 24, '#fffaf0', { y: 1.19 }); }); w.sheet(smooth([[-.12, 0], [-.13, .13], [0, .26], [.13, .13], [.12, 0]], 5), '#ffb24a', .02, { x: -4.55, y: G + .12, z: -.22, core: 0 });
+  // 右边的果树，树冠要宽，果子和小鸟都待得下
+  tree(b, 4.35, G, -1.15, 3.7, { seed: 9, pal: ['#6f9d63', '#88b271', '#a4c684', '#c0d99c'] });
+  mountain(b, -5.5, .3, -3.7, 2.8, 2.3, { seed: 125, pal: ['#b9c9b0', '#a9bca2', '#cbd8c0'] }); mountain(b, 5.7, .4, -3.9, 2.8, 2.5, { seed: 126, pal: ['#b9c9b0', '#a9bca2', '#cbd8c0'] }); mountain(b, 1.4, .3, -4.1, 3.6, 2.7, { seed: 127, pal: ['#c4d2b8', '#b4c5aa', '#d5dfca'] });
+  [[-5.85, -.6, 1.7], [-3.7, -2.9, 2.0], [3.1, -2.9, 1.9]].forEach(([x, z, h], i) => pine(b, x, G, z, h, i % 2 ? { c: '#7f9f68', c2: '#6f8f5a' } : {})); [[-5.6, .75, .42], [5.75, .4, .42], [2.75, -.95, .36]].forEach(([x, z, s]) => bush(b, x, G - .03, z, s)); [[-4.5, 2.6, .48, C.leaf[3]], [4.45, 2.55, .48, C.leaf[1]]].forEach(([x, z, s, c]) => fern(b, x, G, z, s, c)); [[-3.55, -.6, .24, '#d8493a'], [-3.35, -.4, .2, '#f2b92f'], [5.3, 1.5, .24, '#d98a72'], [-5.3, 1.7, .24, '#5a8fce'], [3.2, -.5, .2, '#f1e0b4']].forEach((a) => flower(b, a[0], G, a[1], a[2], a[3])); rock(b, 5.4, G, 1.0, .17);
+  [-2.35, 1.65].forEach((x) => lantern(b, w, X + x + .3, G + 1.72, Z + .75, .82)); g.add(b.mesh(), S.win = w.mesh(glowing(), { cast: false }));
+  // 货架上和柜台上摆着的点心
+  const shelf = [['apple', -2.1, 1.08], ['milk', -1.55, 1.08], ['peach', -.95, 1.08], ['egg', -.4, 1.08], ['melon', .25, 1.08], ['apple', .85, 1.08], ['rice', 1.5, 1.08], ['peach', 2.1, 1.08], ['rice', -1.85, 1.66], ['egg', -1.2, 1.66], ['melon', -.45, 1.66], ['milk', .35, 1.66], ['peach', 1.0, 1.66], ['apple', 1.65, 1.66]]; S.goods = new T.Group(); shelf.forEach(([k, x, y]) => { const m = food(k, .62); m.position.set(X + x, G + y, Z - .7); S.goods.add(m); }); g.add(S.goods);
+  // 三张小桌，和一条长桌（自己尝点心的时候才搬出来）
+  S.seat = [V3(-3.0, G, .85), V3(-.1, G, .95), V3(2.8, G, .85)]; const TY = .36; S.table = S.seat.map((p) => V3(p.x, G + TY + .07, p.z + 1.15)); S.desks = S.table.map((p, i) => { const m = make((q) => { q.tube(.09, .12, TY, 12, C.wood[0]); q.tube(.32, .36, .05, 18, C.wood[2]); q.tube(.58, .58, .06, 30, C.wood[1], { y: TY }); q.tube(.5, .5, .014, 30, ['#f4c9b4', '#cfe3cf', '#f6dfa4'][i], { y: TY + .06, g: 0 }); }); m.position.set(p.x, G, p.z); g.add(m); return m; });
+  S.long = make((q) => { [-1.95, 1.95].forEach((x) => [-.24, .24].forEach((z) => q.box(.1, TY, .1, C.wood[0], { x, z }))); q.box(4.4, .07, .74, C.wood[1], { y: TY }); q.box(4.1, .014, .56, '#f4c9b4', { y: TY + .07, g: 0 }); }); S.long.position.set(-.1, G, 2.15); S.long.visible = false; g.add(S.long);
+  // 树上结的桃子
+  S.fruit = new T.Group(); [[-.75, 2.35], [.05, 2.75], [.7, 2.2], [-.2, 1.85]].forEach(([x, y], i) => { const m = food('peach', .62); m.position.set(4.35 + x, G + y, -.52 + (i % 2) * .05); S.fruit.add(m); }); g.add(S.fruit);
+  const sky = S.sky = make((k) => { const half = (R, h, seed) => { const p = [[-R, 0], [R, 0]]; for (let i = 1; i < 14; i++) { const q = Math.PI * i / 14; p.push([Math.cos(q) * R, h + Math.sin(q) * R * .54]); } return crinkle(p, .06, 3.2, seed); }; k.sheet(half(6.6, 2.3, 128), '#f3dcb8', .05, { z: -.42 }); k.sheet(half(6.2, 2.15, 129), '#f9ead0', .05, { z: -.32 }); k.sheet(half(5.8, 2.0, 130), '#fdf5e4', .05, { z: -.22 }); cloud(k, -3.6, 4.5, .02, 1.7); cloud(k, 3.0, 5.0, .02, 1.6); cloud(k, 4.7, 3.9, .02, 1.2); k.sheet(disc(.42, 1, 1, -1.9, 5.0, 30), C.gold[0], .05, { z: .0 }); k.sheet(disc(.3, 1, 1, -1.9, 5.0, 26), '#ffe7a8', .012, { z: .05, core: 0 }); [[-2.9, 5.3, .5, .13], [1.6, 5.4, .5, .13]].forEach(([x, y, l, s]) => hang(k, x, y, .1, l, s)); }); sky.position.set(0, .02, -4.3); g.add(sky);
+  S.spots = { child: V3(4.75, G, 1.75), sprite: V3(-5.0, G, 1.35) }; S.bar = (x) => V3(Math.max(X - 2.2, Math.min(X + 2.2, x)), G + .96, Z + .5); S.crown = V3(4.3, G + 2.3, -.35); S.under = V3(4.35, G, .35);
+  S.room = S.seat.map((p) => ({ at: p.clone().add(V3(0, .86, .55)), w: 2.2, h: 2.0, form: 'room' }));
+  S.box = { full: [-4.9, 4.9, 0, 5.1, -1.8, 3.2], near: [-4.7, 4.7, .1, 4.0, -1.6, 2.8], tall: [-4.6, 4.6, 0, 4.5, -1.6, 3.0] };
+  S.mood = { key: '#fff1d8', ki: 2.45, sky: '#fffaf0', gnd: '#d6cba0', hi: 1.55, table: '#f5f2e6', page: '#fffaf0', gobo: .1, fill: 1.45, bg: '#ece2cb', win: .5 };
+  return S;
+}
