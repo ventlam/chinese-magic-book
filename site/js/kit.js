@@ -44,12 +44,13 @@ export function xf(o = {}) { E.set(o.rx || 0, o.ry || 0, o.rz || 0, o.order || '
 function normalMat(m) { const e = m.clone().invert().transpose().elements; return { apply(w) { const { x, y, z } = w; w.set(e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z).normalize(); } }; }
 // 把颜色整体提亮：中间和偏暗的颜色提得多，眼睛这种很深的点不动
 const HS = {}; export function bright(c) { c.getHSL(HS, T.SRGBColorSpace); const w = Math.min(1, Math.max(0, (HS.l - .14) / .2)); return c.setHSL(HS.h, Math.min(1, HS.s * 1.2), HS.l + (1 - HS.l) * .17 * w, T.SRGBColorSpace); }
+const LAYER = .0012; // 垫的这一层有多厚
 export class Bag {
   constructor(base) { this.p = []; this.n = []; this.c = []; this.u = []; this.base = base || new T.Matrix4(); }
   at(o, fn) { const old = this.base; this.base = old.clone().multiply(o.isMatrix4 ? o : xf(o)); fn(this); this.base = old; return this; }
   // geo：任意几何体；col：颜色或 (x,y,z,nx,ny,nz)=>颜色；o.edge：侧面颜色；o.g：从下到上的明暗
   add(geo, col, o = {}) {
-    if (geo.index) geo = geo.toNonIndexed(); const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv, m = this.base.clone().multiply(xf(o)), nm = normalMat(m), v = V3(), w = V3(), n = pos.count;
+    if (geo.index) geo = geo.toNonIndexed(); const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv, m = this.over(geo, this.base.clone().multiply(xf(o)), o.front), nm = normalMat(m), v = V3(), w = V3(), n = pos.count;
     let lo = 1e9, hi = -1e9; const g = o.g ?? .16; for (let i = 0; i < n; i++) { const y = o.gz ? pos.getZ(i) : pos.getY(i); if (y < lo) lo = y; if (y > hi) hi = y; }
     const sideFrom = geo.groups?.length > 1 ? geo.groups[1].start : (o.side ?? 1e9), fn = typeof col === 'function' ? col : null, base = fn ? null : bright(new T.Color(col)), edge = o.edge ? bright(new T.Color(o.edge)) : null;
     const flip = m.determinant() < 0;
@@ -63,7 +64,13 @@ export class Bag {
       v.applyMatrix4(m); nm.apply(w); this.p.push(v.x, v.y, v.z); this.n.push(w.x, w.y, w.z); this.c.push(_c.r, _c.g, _c.b); this.u.push(ux * (o.uv || 1), uy * (o.uv || 1));
     } return this;
   }
-  sheet(shape, col, depth = .05, o = {}) { return this.add(new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 5 }), col, o); }
+  sheet(shape, col, depth = .05, o = {}) { return this.add(new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 5 }), col, { ...o, front: depth }); }
+  // 两张纸的正面要是正好在同一个平面上，谁在前面算不准，镜头一动就一直闪。后贴的这一张往前垫薄薄一层，永远压在先贴的上面
+  over(geo, m, front) {
+    if (front === undefined) return m; geo.computeBoundingBox(); const n = V3().setFromMatrixColumn(m, 2).normalize(), at = V3(0, 0, front).applyMatrix4(m), box = geo.boundingBox.clone().applyMatrix4(m), k = [n.x, n.y, n.z].map((v) => Math.round(v * 50)).join(), l = (this.faces ||= {})[k] ||= []; let d = n.dot(at), up = 0;
+    for (let again = true, i = 0; again && i < 30; i++) { again = false; for (const f of l) if (Math.abs(f.d - d) < LAYER * .6 && n.dot(f.n) > .99995 && f.box.intersectsBox(box)) { const to = f.d + LAYER; up += to - d; d = to; again = true; break; } }
+    l.push({ n, d, box }); return up ? new T.Matrix4().makeTranslation(n.x * up, n.y * up, n.z * up).multiply(m) : m;
+  }
   flat(shape, col, depth, y, o = {}) { return this.sheet(shape, col, depth, { rx: -Math.PI / 2, y, g: 0, ...o }); }   // 平放在书页上，形状的 y 朝里
   box(w, h, d, col, o = {}) { const g = new T.BoxGeometry(w, h, d); g.translate(0, h / 2, 0); return this.add(g, col, o); }
   cone(r, h, seg, col, o = {}) { const g = new T.ConeGeometry(r, h, seg, 1, !!o.open).toNonIndexed(); g.translate(0, h / 2, 0); g.computeVertexNormals(); return this.add(g, col, o); }
@@ -72,7 +79,7 @@ export class Bag {
   get size() { return this.p.length / 3; }
   mesh(material, o = {}) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2));
-    const m = new T.Mesh(g, material || paper()); m.castShadow = o.cast !== false; m.receiveShadow = o.receive !== false; this.p = this.n = this.c = this.u = null; return m;
+    const m = new T.Mesh(g, material || paper()); m.castShadow = o.cast !== false; m.receiveShadow = o.receive !== false; this.p = this.n = this.c = this.u = this.faces = null; return m;
   }
 }
 export const make = (fn, material, o) => { const b = new Bag(); fn(b); return b.mesh(material, o); };
