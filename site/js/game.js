@@ -38,6 +38,8 @@ const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的�
 const TELL = { mark: '瞧一瞧涂了颜色的字。', swap: '纸条上换了一个字。再读一遍，照着它选。' };
 // 头一回答错，说清楚是哪一样不对
 const SAY = { count: '数一数，纸条上说要几只？', size: '看清楚，是大的还是小的？', place: '地方不对。再读一读，该放在哪里？', who: '再读一读，纸条上说的是谁？' }, WHY = { count: SAY.count, size: SAY.size, fish: SAY.size, bird: SAY.size, place: SAY.place, to: SAY.place, at: SAY.place, who: SAY.who, owner: SAY.who, hand: SAY.who };
+// 摆出来的和纸条哪一样不对，就提醒哪一样；停着还是飞着没有专门的提醒，回答空，只请孩子再读一读
+export const whyOff = (slots, ans, want, live) => { const w = slots.find((s) => ans[s.key] !== want[s.key])?.key; return WHY[w] || (live && w !== 'act' && SAY.place) || ''; };
 export class Game {
   constructor(app) { this.app = app; this.st = app.st; this.ui = app.ui; this.snd = app.snd; this.p = app.p; this.dead = false; this.hard = 0; this.newToday = ''; this.play = null; this.reviewed = 0; }
   // ---- 旁白 ----
@@ -158,7 +160,7 @@ export class Game {
       else { this.misread ||= new Set(); bad.forEach((x) => { this.misread.add(x.ch); this.log({ itemId: x.ch, taskId, contextId: text, evidence: 'meaning', result: res(false), attempt: att, hint, run, conf: x.alt || undefined }); }); if (att === 1) dec.filter((c) => bad.length && !bad.some((x) => x.ch === c)).forEach(() => {}); }
       if (ok) break; att++; await P.puzzle(); if (this.dead) return;
       const key = (bad.length ? bad.map((x) => x.ch) : dec).slice(0, 2); this.ui.mark([]);
-      if (att === 2) { const w = ui.slots.find((s) => ans[s.key] !== pr.expect[s.key])?.key, why = WHY[w] || (live && SAY.place); hint = Math.max(hint, why ? 1 : 0); await this.tell(why || '台上演的，和纸条说的一样吗？再读一读，换一换。'); } // 先看自己摆出来的样子，说清楚是哪一样不对
+      if (att === 2) { const why = whyOff(ui.slots, ans, pr.expect, live); hint = Math.max(hint, why ? 1 : 0); await this.tell(why || '台上演的，和纸条说的一样吗？再读一读，换一换。'); } // 先看自己摆出来的样子，说清楚是哪一样不对
       else if (att === 3) { hint = Math.max(hint, 1); this.ui.mark(key); await this.tell(this.L.pilot?.hint && key.some((c) => this.L.pilot.focus.includes(c)) ? this.L.pilot.hint : TELL.mark); } // 再提示关键字
       else if (att === 4) { hint = 2; this.ui.mark(key); await this.tell('听听这几个字。'); await this.speak(text); } // 最后给整词读音
       else { this.p.flags['ans-' + S.plainText(text)] = S.localDate(); hint = 3; await this.tell('一起照着纸条演一遍。'); await P.prepare(ui); await this.speak(text); await P.perform(pr.expect, pr); this.hard++; break; } // 看过答案，这一题以后都只当练习

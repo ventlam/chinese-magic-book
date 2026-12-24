@@ -11,6 +11,7 @@ const { outline, gap, tapOn } = await import('../site/js/put.js');
 const { LakePlay } = await import('../site/js/theatre.js');
 const { BIRD } = await import('../site/js/actors.js');
 const { lake } = await import('../site/js/lang.js');
+const { whyOff } = await import('../site/js/game.js');
 const U3 = (await import('../site/js/levels/u03.js')).default;
 const S = {}; for (const n of ['lake', 'rooms', 'street']) S[n] = (await import(`../site/js/scenes/${n}.js`)).build();
 
@@ -43,6 +44,15 @@ test('答错以后，只有放错的那几只会晃', () => {
   assert.deepEqual(wrong('大鸟在门里，小鸟在门外。', [['bird-big', 'out'], ['bird-small', 'out']]), ['bird-big@out']);
   assert.deepEqual(wrong('三只大鸟在水上飞。', [['bird-big-fly', 'water'], ['bird-small-fly', 'water'], ['bird-big-rest', 'water']]), ['bird-small-fly@water', 'bird-big-rest@water']);
   assert.deepEqual(wrong('门外有三只鸟。', [['bird', 'out'], ['bird', 'out']]), []); // 只是少了一只，已经摆好的都没错
+});
+
+test('答错以后，说的是真正放错的那一样', () => {
+  const known = new Set([...'一二三只鸟飞水鱼门里外上大小在有不了']), why = (text, l) => { const { slots, put } = U3.ui(text, known), e = lake(text).expect; return whyOff(slots, put.read(l.map(([id, at]) => ({ item: put.items.find((x) => x.id === id), at })), e), e, true); };
+  assert.equal(why('一只鸟在水上飞。', [['bird-rest', 'water']]), ''); // 地方放对了，只是没选飞着的，不能说地方不对
+  assert.match(why('一只鸟在水上飞。', [['bird-fly', 'out']]), /地方不对/);
+  assert.match(why('小鱼在水里，小鸟在门里。', [['fish-small', 'under'], ['bird-small', 'out']]), /地方不对/);
+  assert.match(why('小鱼在水里，小鸟在门里。', [['fish-small', 'under'], ['bird-big', 'in']]), /大的还是小的/);
+  assert.match(why('三只大鸟在水上飞。', [['bird-big-fly', 'water'], ['bird-big-fly', 'water']]), /数一数/);
 });
 
 test('每种屏幕上，里和外、水上和水里的圈都不叠在一起', () => {
