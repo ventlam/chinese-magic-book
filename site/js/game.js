@@ -30,6 +30,8 @@ const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: 
 
 // 每一种摆法怎么做，一句话说清楚
 const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的圈里，放好了点“好了”。', put: '照着纸条，把图片拖到亮着的圈里，放好了点“好了”。', own: '读一读它是谁的，把主人拖到它旁边，放好了点“好了”。', hand: '读一读在哪里，把小手拖过去，放好了点“好了”。', give: '纸条上说的是谁，就把图片拖给谁，放好了点“好了”。', sky: '纸条上说有什么，就点什么。点好了再点“开演”。', home: '纸条上说谁在家里，就点谁。点好了再点“开演”。', two: '照着纸条，每一格选一张图，选好了点“开演”。', one: '哪张图和纸条说的一样，就点哪张，再点“开演”。' };
+// 隔着变量说出去的旁白放在这里，录音的脚本和测试才找得到
+const TELL = { mark: '瞧一瞧涂了颜色的字。', swap: '纸条上换了一个字。再读一遍，照着它选。' };
 // 头一回答错，说清楚是哪一样不对
 const SAY = { count: '数一数，纸条上说要几只？', size: '看清楚，是大的还是小的？', place: '地方不对。再读一读，该放在哪里？', who: '再读一读，纸条上说的是谁？' }, WHY = { count: SAY.count, size: SAY.size, fish: SAY.size, bird: SAY.size, place: SAY.place, to: SAY.place, at: SAY.place, who: SAY.who, owner: SAY.who, hand: SAY.who };
 export class Game {
@@ -152,7 +154,7 @@ export class Game {
       if (ok) break; att++; await P.puzzle(); if (this.dead) return;
       const key = (bad.length ? bad.map((x) => x.ch) : dec).slice(0, 2); this.ui.mark([]);
       if (att === 2) { const w = ui.slots.find((s) => ans[s.key] !== pr.expect[s.key])?.key; hint = Math.max(hint, WHY[w] ? 1 : 0); await this.tell(WHY[w] || '台上演的，和纸条说的一样吗？再读一读，换一换。'); } // 先看自己摆出来的样子，说清楚是哪一样不对
-      else if (att === 3) { hint = Math.max(hint, 1); this.ui.mark(key); await this.tell(this.L.pilot?.hint && key.some((c) => this.L.pilot.focus.includes(c)) ? this.L.pilot.hint : '瞧一瞧涂了颜色的字。'); } // 再提示关键字
+      else if (att === 3) { hint = Math.max(hint, 1); this.ui.mark(key); await this.tell(this.L.pilot?.hint && key.some((c) => this.L.pilot.focus.includes(c)) ? this.L.pilot.hint : TELL.mark); } // 再提示关键字
       else if (att === 4) { hint = 2; this.ui.mark(key); await this.tell('听听这几个字。'); await this.speak(text); } // 最后给整词读音
       else { this.p.flags['ans-' + S.plainText(text)] = S.localDate(); hint = 3; await this.tell('一起照着纸条演一遍。'); await P.prepare(ui); await this.speak(text); await P.perform(pr.expect, pr); this.hard++; break; } // 看过答案，这一题以后都只当练习
       if (this.dead) return; if (!live) await P.prepare(ui); if (this.dead) return; this.ui.caption(how); this.last = how; show(true); if (att >= 3) this.ui.mark(key);
@@ -161,7 +163,7 @@ export class Game {
   }
   reviewed0() { return !!this.reviewDone; }
   speak(text) { return this.snd.say(text, (i) => this.ui.speakAt(i)); }
-  async pair(b) { const o = shuffle(b.texts); let i = 0; for (const t of o) { if (this.dead) return; this.ui.clear(); await this.note({ t: 'note', id: b.id + '-' + b.texts.indexOf(t), text: t, say: i++ ? b.say2 || '纸条上换了一个字。再读一遍，照着它选。' : b.say }); } }
+  async pair(b) { const o = shuffle(b.texts); let i = 0; for (const t of o) { if (this.dead) return; this.ui.clear(); await this.note({ t: 'note', id: b.id + '-' + b.texts.indexOf(t), text: t, say: i++ ? b.say2 || TELL.swap : b.say }); } }
 
   // ---- 改一个字，让故事变成图上那样 ----
   async swap(b) {

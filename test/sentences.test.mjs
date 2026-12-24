@@ -72,6 +72,10 @@ test('写在代码里的旁白和提醒，每一句都有录音', async () => {
   const lines = readdirSync(dir).filter((f) => /\.js$/.test(f) && f !== 'three.js').flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tell|remind|narrate)\(([^;]*?)\)/g)].flatMap((m) => [...m[1].matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)].map((q) => [f, q[1]]))).filter(([, t]) => t.length > 1);
   assert.ok(lines.some(([f]) => f === 'flight.js') && lines.length > 40);
   assert.deepEqual(lines.filter(([, t]) => !told[t]), []);
+  // 玩法代码里每一个完整的句子，不管怎么写进去的
+  const full = readdirSync(dir).filter((f) => /^(games?\d?|flight|start)\.js$/.test(f)).flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').replace(/(^|[;}\s])\/\/ .*$/gm, '$1').matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*[。？！”])'/g)].map((m) => [f, m[1]])).filter(([, t]) => !t.includes('□'));
+  assert.ok(full.length > 60);
+  assert.deepEqual(full.filter(([, t]) => !told[t]), []);
   for (const L of Object.values(LEVELS)) {
     const own = await load('narr', [0, L.unit]), src = readFileSync(new URL(`levels/u0${L.unit}.js`, dir), 'utf8');
     assert.deepEqual([...[...src.matchAll(/tell\('([^']+)'/g)].map((m) => m[1]), ...L.beats.map((b) => b.say2).filter(Boolean)].filter((t) => !own[t]), [], L.title);
