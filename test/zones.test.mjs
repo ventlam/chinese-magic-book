@@ -9,22 +9,46 @@ const T = await import('../site/js/three.js');
 const { Stage } = await import('../site/js/stage.js');
 const { outline, gap, tapOn } = await import('../site/js/put.js');
 const { LakePlay } = await import('../site/js/theatre.js');
+const { BIRD } = await import('../site/js/actors.js');
+const { lake } = await import('../site/js/lang.js');
+const U3 = (await import('../site/js/levels/u03.js')).default;
 const S = {}; for (const n of ['lake', 'rooms', 'street']) S[n] = (await import(`../site/js/scenes/${n}.js`)).build();
 
+const st = Object.create(Stage.prototype); st.cam = new T.PerspectiveCamera(24, 1, .1, 900); st.t = 0;
+const SCREENS = [[1280, 800], [1611, 839], [820, 1180], [390, 844], [360, 640], [844, 390], [667, 375]];
+const view = (w, h, box) => { globalThis.innerWidth = w; globalThis.innerHeight = h; st.pad = h < 500 ? { t: 90, b: 100, l: 0, r: 0 } : { t: 210, b: 150, l: 0, r: 0 }; st.cam.aspect = w / h; st.cur = null; st.look(w / h < .8 ? box.putTall : box.put, w / h < .8 ? .38 : undefined, true); st.move(0); st.cam.updateProjectionMatrix(); st.cam.updateMatrixWorld(); };
+const seat = (place, i, big, fly, n) => LakePlay.prototype.seat.call({ S: S.lake }, place, i, { g: { scale: { y: big ? BIRD.big : BIRD.small } } }, fly, n);
+
 test('门外的鸟都站在草地上，停着的、飞着的都不在门洞里', () => {
-  const { area, seat, hover, gate } = S.lake, inside = (p, r) => Math.hypot((p.x - r.at.x) / (r.w / 2), (p.z - r.at.z) / (r.d / 2)) <= 1.001;
-  for (const p of [...seat.out, ...hover.out]) assert.ok(inside(p, area.out), JSON.stringify(p));
-  for (const p of [...seat.water, ...hover.water]) assert.ok(inside(p, area.water), JSON.stringify(p));
+  const { area, gate } = S.lake, inside = (p, r) => Math.hypot((p.x - r.at.x) / (r.w / 2), (p.z - r.at.z) / (r.d / 2)) <= 1.001;
+  for (const place of ['out', 'water']) for (const fly of [false, true]) for (const big of [false, true]) for (const n of [1, 2, 3]) for (let i = 0; i < n; i++) { const p = seat(place, i, big, fly, n); assert.ok(inside(p, area[place]), `${place} ${n} ${i} ${JSON.stringify(p)}`); }
   assert.ok(area.out.at.z - area.out.d / 2 > gate.z + 2, '草地这一片没有碰到台阶');
-  for (const p of seat.in) assert.ok(Math.abs(p.x - area.in.at.x) < area.in.w / 2 && Math.abs(p.y - area.in.at.y) < area.in.h / 2);
+  for (let i = 0; i < 3; i++) { const p = seat('in', i, true, false, 3); assert.ok(Math.abs(p.x - area.in.at.x) < area.in.w / 2 && Math.abs(p.y - area.in.at.y) < area.in.h / 2); }
+});
+
+test('从屏幕上看，一只鸟在圈的正中间，几只鸟的身子也都在圈里', () => {
+  for (const [w, h] of SCREENS) {
+    view(w, h, S.lake.box); const out = outline(S.lake.area.out, (v) => st.screen(v)), water = outline(S.lake.area.water, (v) => st.screen(v));
+    for (const [place, o, fly] of [['out', out, false], ['out', out, true], ['water', water, true]]) for (const big of [false, true]) for (const n of [1, 2, 3]) for (let i = 0; i < n; i++) {
+      const q = st.screen(seat(place, i, big, fly, n)), x = (q.x - o.x) / (o.w / 2), y = (q.y - o.y) / (o.h / 2);
+      assert.ok(Math.hypot(x, y) < (n > 1 ? .8 : .3), `${w}x${h} ${place} ${fly ? '飞' : '停'} ${big ? '大' : '小'} ${n} 只里的第 ${i + 1} 只，偏了 ${x.toFixed(2)}, ${y.toFixed(2)}`);
+    }
+  }
+});
+
+test('答错以后，只有放错的那几只会晃', () => {
+  const known = new Set([...'一二三只鸟飞水鱼门里外上大小在有不了']), wrong = (text, l) => { const { put } = U3.ui(text, known), e = lake(text).expect; return l.filter(([id, at]) => { const item = put.items.find((x) => x.id === id); assert.ok(item, text + ' 没有 ' + id); return put.off({ item, at }, e); }).map(([id, at]) => id + '@' + at); };
+  assert.deepEqual(wrong('小鱼在水里，小鸟在门里。', [['fish-small', 'under'], ['bird-small', 'out']]), ['bird-small@out']);
+  assert.deepEqual(wrong('小鱼在水里，小鸟在门里。', [['fish-big', 'under'], ['bird-small', 'in']]), ['fish-big@under']);
+  assert.deepEqual(wrong('大鸟在门里，小鸟在门外。', [['bird-big', 'out'], ['bird-small', 'out']]), ['bird-big@out']);
+  assert.deepEqual(wrong('三只大鸟在水上飞。', [['bird-big-fly', 'water'], ['bird-small-fly', 'water'], ['bird-big-rest', 'water']]), ['bird-small-fly@water', 'bird-big-rest@water']);
+  assert.deepEqual(wrong('门外有三只鸟。', [['bird', 'out'], ['bird', 'out']]), []); // 只是少了一只，已经摆好的都没错
 });
 
 test('每种屏幕上，里和外、水上和水里的圈都不叠在一起', () => {
-  const st = Object.create(Stage.prototype); st.cam = new T.PerspectiveCamera(24, 1, .1, 900); st.pad = { t: 210, b: 150, l: 0, r: 0 }; st.t = 0;
-  for (const [w, h] of [[1280, 800], [1611, 839], [820, 1180], [390, 844], [360, 640], [844, 390], [667, 375]]) {
-    globalThis.innerWidth = w; globalThis.innerHeight = h; st.pad = h < 500 ? { t: 90, b: 100, l: 0, r: 0 } : { t: 210, b: 150, l: 0, r: 0 };
+  for (const [w, h] of SCREENS) {
     for (const n in S) {
-      const { area, box } = S[n]; st.cam.aspect = w / h; st.cur = null; st.look(w / h < .8 ? box.putTall : box.put, w / h < .8 ? .38 : undefined, true); st.move(0); st.cam.updateProjectionMatrix(); st.cam.updateMatrixWorld();
+      const { area, box } = S[n]; view(w, h, box);
       const o = Object.fromEntries(Object.entries(area).filter(([k]) => k !== 'under' || n === 'lake').map(([k, r]) => [k, outline(r, (v) => st.screen(v))])), ks = Object.keys(o);
       for (const a of ks) for (const b of ks) if (a < b) { const p = o[a], q = o[b], away = Math.max(Math.abs(p.x - q.x) - (p.w + q.w) / 2, Math.abs(p.y - q.y) - (p.h + q.h) / 2); assert.ok(away > -8, `${n} ${w}x${h} ${a} 和 ${b} 叠了 ${Math.round(-away)}`); }
     }

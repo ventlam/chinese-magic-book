@@ -152,13 +152,13 @@ export class Game {
     const res = (ok) => spoiled ? 'practice' : ok ? 'ok' : 'no';
     for (;;) {
       let ans; if (ui.put) { const r = await putBoard(this.ui, ui, P, { want: pr.expect, keep, teach: seen < 2 && att === 1, gone: () => this.dead }); ans = r.ans; keep = r.placed; } else ans = await this.ui.board(ui, P, { picOf: L.pic }); if (this.dead) return; const ok = eq(ans, pr.expect); ear = false; show(true); this.ui.tray.replaceChildren(); this.ui.pad();
-      const bad = ok ? [] : diagnose(L.lang, text, ui.slots, ans); await (live ? P.settle(ok) : P.perform(ans, ok ? pr : { ...pr, list: null })); if (this.dead) return;
+      const bad = ok ? [] : diagnose(L.lang, text, ui.slots, ans); if (live) keep.forEach((p) => { p.off = !ok && ui.put.off(p, pr.expect); }); await (live ? P.settle(ok, keep.filter((p) => p.off).map((p) => p.who)) : P.perform(ans, ok ? pr : { ...pr, list: null })); if (this.dead) return;
       this.log({ taskId, contextId: text, evidence: 'sentence', result: res(ok), attempt: att, hint, run, cold: cold && att === 1 });
       if (ok) dec.forEach((c) => { const h = att > 1 ? (this.misread?.has(c) ? hint : 0) : (hint && (!heard || heard.includes(c)) ? hint : 0); if (att > 1 && !this.misread?.has(c)) return; this.log({ itemId: c, taskId, contextId: text, evidence: 'meaning', result: res(true), attempt: att, hint: h, run }); });
       else { this.misread ||= new Set(); bad.forEach((x) => { this.misread.add(x.ch); this.log({ itemId: x.ch, taskId, contextId: text, evidence: 'meaning', result: res(false), attempt: att, hint, run, conf: x.alt || undefined }); }); if (att === 1) dec.filter((c) => bad.length && !bad.some((x) => x.ch === c)).forEach(() => {}); }
       if (ok) break; att++; await P.puzzle(); if (this.dead) return;
       const key = (bad.length ? bad.map((x) => x.ch) : dec).slice(0, 2); this.ui.mark([]);
-      if (att === 2) { const w = ui.slots.find((s) => ans[s.key] !== pr.expect[s.key])?.key; hint = Math.max(hint, WHY[w] ? 1 : 0); await this.tell(WHY[w] || '台上演的，和纸条说的一样吗？再读一读，换一换。'); } // 先看自己摆出来的样子，说清楚是哪一样不对
+      if (att === 2) { const w = ui.slots.find((s) => ans[s.key] !== pr.expect[s.key])?.key, why = WHY[w] || (live && SAY.place); hint = Math.max(hint, why ? 1 : 0); await this.tell(why || '台上演的，和纸条说的一样吗？再读一读，换一换。'); } // 先看自己摆出来的样子，说清楚是哪一样不对
       else if (att === 3) { hint = Math.max(hint, 1); this.ui.mark(key); await this.tell(this.L.pilot?.hint && key.some((c) => this.L.pilot.focus.includes(c)) ? this.L.pilot.hint : TELL.mark); } // 再提示关键字
       else if (att === 4) { hint = 2; this.ui.mark(key); await this.tell('听听这几个字。'); await this.speak(text); } // 最后给整词读音
       else { this.p.flags['ans-' + S.plainText(text)] = S.localDate(); hint = 3; await this.tell('一起照着纸条演一遍。'); await P.prepare(ui); await this.speak(text); await P.perform(pr.expect, pr); this.hard++; break; } // 看过答案，这一题以后都只当练习
