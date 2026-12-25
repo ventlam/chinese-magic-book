@@ -4,7 +4,7 @@
 
 在线玩：<https://ventlam.github.io/chinese-magic-book/>
 
-![首页，左边是一站一站的目录，右边是翻开的立体书](docs/home.jpg)
+![首页，左边是一章一章翻的目录，右边是翻开的立体书](docs/home.jpg)
 
 | 读纸条，安排两个人做什么 | 读纸条，把猫和狗放到对的地方 |
 |---|---|
