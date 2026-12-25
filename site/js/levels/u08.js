@@ -41,19 +41,19 @@ export default {
     // 第一关：分请帖
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.rain(); await g.tell('请帖都写好了，要送到每个朋友手里。有三个字念起来一样，写出来不一样，看仔细了。'); } },
     { r: 0, p: 0, t: 'meet', new: '他' }, { r: 0, p: 0, t: 'meet', new: '她' }, { r: 0, p: 0, t: 'meet', new: '它' },
-    { r: 0, p: 1, t: 'sort', id: 'sort', set: '他她它', n: 9, say: '请帖上画着收信的朋友。看看是谁，该用哪个字，就拖进哪个邮筒。', end: '三个邮筒都装得满满的。' },
+    { r: 0, p: 1, t: 'sort', id: 'sort', fun: 1, set: '他她它', n: 10, say: '请帖从滑梯上滑下来了。看看画上是谁，该用哪个字，就点哪个邮筒，请帖会往那边滑。', end: '三个邮筒都装得满满的。' },
     { r: 0, p: 2, t: 'note', id: 'own', text: '红花是她的，白花是他的。', say: '每位朋友还有一朵花。读读纸条，花是谁的？' },
     { r: 0, p: 3, t: 'aloud', words: ['他来了', '她来了'] },
 
     // 第二关：盖邮戳
     { r: 1, p: 0, t: 'meet', new: '们' }, { r: 1, p: 0, t: 'meet', new: '叫' }, { r: 1, p: 1, t: 'meet', new: '个' },
-    { r: 1, p: 1, t: 'stampit', id: 'stamp', core: '们叫个', set: '们叫个开回人树花你', n: 7, say: '请帖一张一张走过来。听到哪个字，等它走到印章下面，就盖下去。', end: '最后一张也盖好了。' },
+    { r: 1, p: 1, t: 'stampit', id: 'stamp', fun: 1, core: '们叫个', set: '们叫个开回人树花你', n: 7, say: '请帖一张一张走过来。听到哪个字，等它走到印章下面，就盖下去。', end: '最后一张也盖好了。' },
     { r: 1, p: 2, t: 'note', id: 'name', text: '这个叫小白，那个叫小花。', say: '两只小猫来领请帖。读读纸条，近处是谁，远处是谁？' },
     { r: 1, p: 3, t: 'aloud', words: ['我们', '一个人'] },
 
     // 第三关：骑车送信
     { r: 2, p: 0, t: 'meet', new: '见' }, { r: 2, p: 0, t: 'meet', new: '吗' }, { r: 2, p: 0, t: 'meet', new: '把' }, { r: 2, p: 1, t: 'meet', new: '给' },
-    { r: 2, p: 1, t: 'bike', id: 'bike', core: '见吗把给们叫个', set: '见吗把给们叫个红看爸家', n: 9, say: '前面有三条路，路牌上都写着字。听到哪个字，就骑到哪一条路上。', end: '叮铃铃，请帖都送到了。' },
+    { r: 2, p: 1, t: 'bike', id: 'bike', fun: 1, core: '见吗把给们叫个', set: '见吗把给们叫个红看爸家', n: 9, say: '前面有三条路，路牌上都写着字。听到哪个字，就骑到哪一条路上。', end: '叮铃铃，请帖都送到了。' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['□红花给她。', '把', ['见', '们']], ['你看见她了□？', '吗', ['把', '个']]] },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '邮筒旁边站着四位朋友。读读纸条，把花送对。' },
     { r: 2, p: 3, t: 'aloud', words: ['看见', '给你'] },
@@ -61,7 +61,7 @@ export default {
     // 第四关：望远镜
     { r: 3, p: 0, t: 'inside' },
     { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['把黄花给他，把红花给我。', '把小鱼给它，把蓝花给她。', '把红花给我，把白花给她。'], say: '新纸条来了。有人收得到，有人收不到。自己读，再送过去。' },
-    { r: 3, p: 1, t: 'scope', id: 'scope', set: '他她它们见', n: 5, says: ['你看见他们了吗', '你看见她们了吗', '你看见它们了吗', '你看见小鸟了吗', '你看见他了吗', '你看见她了吗'], say: '拖着望远镜看一看。纸条上问的是谁，找到了就点一下。', end: '都找到了，一个也没有落下。' },
+    { r: 3, p: 1, t: 'scope', id: 'scope', fun: 1, set: '他她它们见', n: 5, says: ['你看见他们了吗', '你看见她们了吗', '你看见它们了吗', '你看见小鸟了吗', '你看见他了吗', '你看见她了吗'], say: '拖着望远镜看一看。纸条上问的是谁，找到了就点一下。', end: '都找到了，一个也没有落下。' },
     { r: 3, p: 2, t: 'note', id: 'extra0', text: u.extra[0], say: '小精灵跑来问你。问的是谁呢？' },
     { r: 3, p: 3, t: 'send', id: 'send', tpl: ['X', 'Y'] },
     { r: 3, p: 3, t: 'script', id: 'gift', run: async (g) => { const P = g.play; P.clear(); P.home(); P.line(); await P.rain(); await P.showMany(); await P.cheer(); await g.tell('朋友们都收到请帖了。明天一早，运动会就开始。'); g.badge('post'); } },

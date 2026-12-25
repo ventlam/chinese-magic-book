@@ -55,7 +55,7 @@ test('注释后面没有跟着代码：跟在后面的会一起变成注释', ()
 });
 
 test('听字的小游戏，每一轮都先记下要念什么，再去念', () => {
-  let n = 0; for (const [f, ls] of files()) { const s = ls.map((l) => l[0]).join('\n'); for (const m of s.matchAll(/this\.soon\(say\b/g)) { n++; const from = Math.max(s.lastIndexOf('say = ', m.index), s.lastIndexOf('\n  async ', m.index)); assert.match(s.slice(from, m.index), /this\.cue = (?:[^;]*: )?say\b/, `${f}：${s.slice(m.index - 80, m.index + 20)}`); } } assert.ok(n > 20, String(n));
+  let n = 0; for (const [f, ls] of files()) { const s = ls.map((l) => l[0]).join('\n'); for (const m of s.matchAll(/this\.soon\(([^,)]*)/g)) { n++; const at = `${f}：${s.slice(m.index - 80, m.index + 40)}`; assert.match(m[1], /^\w+$/, '要念的得先起个名字，跟 cue 是同一个：' + at); const from = Math.max(s.lastIndexOf(m[1] + ' = ', m.index), s.lastIndexOf('\n  async ', m.index)); assert.match(s.slice(from, m.index), new RegExp(`this\\.cue = (?:[^;]*: )?${m[1]}\\b`), at); } } assert.ok(n > 20, String(n));
 });
 
 test('照萤火虫：每一只飞起来，都念出要找的字；再来一局也一样', async () => {
@@ -65,4 +65,16 @@ test('照萤火虫：每一只飞起来，都念出要找的字；再来一局�
     const run = g.torch({ id: 'torch', new: '开门灯', at, spots, hard, say: '找字' }).then(() => { done = true; });
     for (let i = 0; i < 80 && !done; i++) { await tick(); if (!tap) continue; asked++; assert.equal(heard.length, asked, `第 ${asked} 只没有念`); const f = tap; tap = null; f(heard.at(-1)); } await run; assert.equal(asked, hard ? 7 : 6, '每一只都要念');
   }
+});
+
+test('捡门牌：街上不会有两块长得一样的半边；听电话：线上不会有正确的词拆出来的字', async () => {
+  const { strays, lineMates } = await import('../site/js/games5.js'), twin = { 好: '女', 妈: '女', 猫: '犭', 狗: '犭', 是: '日', 星: '日' }, all = { has: () => true };
+  for (const c of '好妈你猫狗那的和爸家爱是星花') for (const keep of [0, 1]) for (let i = 0; i < 60; i++) { const l = [c, ...strays(c, keep, '好妈爸家和爱', all)]; assert.equal(l.length, 3, c); assert.equal(new Set(l.map((x) => keep && twin[x] || x)).size, 3, l.join('')); }
+  const B = LEVELS[5].beats.find((b) => b.t === 'phone'), vocab = [...new Set(B.lines.flat())];
+  for (const l of [...B.lines, ...B.more.map(([, ...q]) => q)]) for (const x of l) for (let i = 0; i < 40; i++) { const m = lineMates(x, l, vocab); assert.ok(m.length >= 2, x); assert.ok(m.every((v) => !v.includes(x) && !x.includes(v)), x + ' ' + m); }
+});
+
+test('念的是“饭，米饭”，旁边就不放“米”：陪着的字不会出现在念的那个词里', async () => {
+  const { wordFor } = await import('../site/js/words.js');
+  for (const L of Object.values(LEVELS)) for (const b of L.beats) if (L.unit > 3 && b.fun && b.set && b.core && /^[\u4e00-\u9fff]+$/.test(b.set)) for (const c of b.core) for (let i = 0; i < 12; i++) { const l = fake().others(c, b.set, 2), w = wordFor(c, known()); assert.equal(l.length, 2); assert.ok(l.every((x) => !w.includes(x)), `${L.unit} ${b.t} ${w} ${l}`); }
 });

@@ -30,8 +30,8 @@ export default {
   },
   // 主线：运动会散了，大家都饿了。牛、马、羊带着东西过河，去开一间点心铺
   acts: [
-    { name: '画条路', pic: 'path', goal: '运动会散了，大家都饿了。牛、马和羊要到河对岸去开一间点心铺。先画条路，把它们带到河边。', parts: ['cow', 'path', 'sheep', 'zi'], done: '三位都到了河边', next: '下一关：装货的小车也下山来了。' },
-    { name: '扳岔道', pic: 'fork', goal: '小车装着米和果子，要从山坡上滑下来。扳一扳岔道，让它们滑到对的地方。', parts: ['wagon', 'fork', 'skiff', 'zi'], done: '一车一车的货都到齐了', next: '下一关：石桥坏了，去修一修。' },
+    { name: '画条路', pic: 'path', goal: '运动会散了，大家都饿了。牛、马和羊要到河对岸去开一间点心铺。先画条路，把它们带到河边。', parts: ['cow', 'path', 'sheep', 'zi'], done: '三位都到了河边', next: '下一关：小车颠了一下，果子全滚出来了。' },
+    { name: '斜书页', pic: 'fork', goal: '小车下山的时候颠了一下，果子骨碌碌全滚出来了。把书斜一斜，让果子滚进对的竹筐里。', parts: ['wagon', 'fork', 'skiff', 'zi'], done: '果子一个不少，都装好了', next: '下一关：石桥坏了，去修一修。' },
     { name: '修石桥', pic: 'bridge', goal: '夜里涨了水，桥上的石板全歪了。一块一块摆正，大家才走得过去。', parts: ['v-stone', 'bridge', 'slip', 'horse'], done: '石桥修好了', next: '下一关：河中间还停着几条船。' },
     { name: '打水漂', pic: 'skip', goal: '几条小船停在河中间，划船的都睡着了。打个水漂，把他们叫醒。', parts: ['slip', 'skip', 'v-horsecart', 'letter'], done: '人和货都过了河', next: '下一站：点心铺要开张了。' },
   ],
@@ -40,19 +40,19 @@ export default {
     // 第一关：画条路
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.herdIn(); await g.tell('运动会散了，大家的肚子咕咕叫。瞧，河边来了三位新朋友，说要开一间点心铺。'); P.clear(); P.home(); } },
     { r: 0, p: 0, t: 'meet', new: '牛' }, { r: 0, p: 0, t: 'meet', new: '马' }, { r: 0, p: 0, t: 'meet', new: '羊' },
-    { r: 0, p: 1, t: 'road', id: 'road', core: '牛马羊', more: '猫狗鸟', n: 7, say: '棚子上写着谁的名字，就是谁的。按住小动物，画一条路，把它带到自己的棚子去。', end: '都到河边了，先歇一歇。' },
+    { r: 0, p: 1, t: 'road', id: 'road', fun: 1, core: '牛马羊', more: '猫狗鸟', n: 7, say: '棚子上写着谁的名字，就是谁的。按住小动物，画一条路，把它带到自己的棚子去。', end: '都到河边了，先歇一歇。' },
     { r: 0, p: 2, t: 'note', id: 'bank', text: '这是小羊，那是小牛。', say: '一位站在你身边，一位还在对岸。读读纸条，它们是谁？' },
     { r: 0, p: 3, t: 'aloud', words: ['小牛', '小马', '小羊'] },
 
-    // 第二关：扳岔道
+    // 第二关：斜书页
     { r: 1, p: 0, t: 'meet', new: '车' }, { r: 1, p: 0, t: 'meet', new: '船' }, { r: 1, p: 1, t: 'meet', new: '河' },
-    { r: 1, p: 1, t: 'fork', id: 'fork', core: '车船河', set: '车船河牛马羊到他跳', n: 7, say: '听到哪个字，就让小车滑到哪块牌子前面。点一点岔口，黄线就换一边。看好了，再点“放车”。', end: '一车米，一车果子，都运到了。' },
-    { r: 1, p: 2, t: 'note', id: 'ride', text: '小牛上车，小羊上船。', say: '货到齐了，有两位要先动身。读读纸条，它们坐什么走？' },
+    { r: 1, p: 1, t: 'fork', id: 'fork', core: '车船河', set: '车船河牛马羊到他跳', n: 7, fun: 1, say: '听到哪个字，就让果子滚进哪个竹筐。手指按住书的一边，书就往那边斜，果子就往那边滚。', end: '果子都装进竹筐，可以搬上船了。' },
+    { r: 1, p: 2, t: 'note', id: 'ride', text: '小牛上车，小羊上船。', say: '果子装好了，有两位要先动身。读读纸条，它们坐什么走？' },
     { r: 1, p: 3, t: 'aloud', words: ['马车', '小船', '小河'] },
 
     // 第三关：修石桥
     { r: 2, p: 0, t: 'meet', new: '过' }, { r: 2, p: 0, t: 'meet', new: '桥' }, { r: 2, p: 0, t: 'meet', new: '石' }, { r: 2, p: 1, t: 'meet', new: '路' },
-    { r: 2, p: 1, t: 'slab', id: 'slab', core: '过桥石路', n: 6, say: '一个字刻在四块石板上，石板转歪了。点一下，石板就转一转，把字拼完整。', then: '石板都摆正了。听到哪个字，就点哪一块，带小羊踩着过河。', end: '小羊稳稳当当地过来了。' },
+    { r: 2, p: 1, t: 'slab', id: 'slab', fun: 1, core: '过桥石路', n: 6, say: '一个字刻在四块石板上，石板转歪了。点一下，石板就转一转，把字拼完整。', then: '石板都摆正了。听到哪个字，就点哪一块，带小羊踩着过河。', end: '小羊稳稳当当地过来了。' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['小马□桥，小羊上船。', '过', ['吗', '们']], ['小河上有石桥，□上有马车。', '路', ['把', '吗']]] },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '该动身了。读读纸条，它们要怎么走？' },
     { r: 2, p: 3, t: 'aloud', words: ['石头', '过桥', '马路'] },
@@ -60,7 +60,7 @@ export default {
     // 第四关：打水漂
     { r: 3, p: 0, t: 'inside' },
     { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['小牛过桥，小羊上船。', '小羊上船，小马过桥。', '小羊上车，小牛过桥。'], say: '新纸条来了。有一位先留在这边，不用动。自己读，再照着安排。' },
-    { r: 3, p: 1, t: 'skip', id: 'skip', core: '牛马羊车船河过桥石路', set: '牛马羊车船河过桥石路', n: 9, say: '听到哪个字，就叫醒哪条船。按住石头拖一拖，虚线指到船上，松手就漂过去了。', end: '船上的人都醒了，一条一条靠了岸。' },
+    { r: 3, p: 1, t: 'skip', id: 'skip', fun: 1, core: '牛马羊车船河过桥石路', set: '牛马羊车船河过桥石路', n: 9, say: '听到哪个字，就叫醒哪条船。按住石头拖一拖，虚线指到船上，松手就漂过去了。', end: '船上的人都醒了，一条一条靠了岸。' },
     { r: 3, p: 2, t: 'note', id: 'view', text: u.extra[0], say: '小精灵想把这里画下来。读读纸条，画上该有什么？' },
     { r: 3, p: 3, t: 'send', id: 'send', tpl: ['4', '5'] },
     { r: 3, p: 3, t: 'script', id: 'gift', run: async (g) => { const P = g.play; P.clear(); P.home(); await P.arrive(); await P.cheer(); await g.tell('人和货都过了河，空铺子就在前面。明天一早，点心铺开张！'); g.badge('river'); } },

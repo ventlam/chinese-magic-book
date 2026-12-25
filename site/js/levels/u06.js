@@ -41,20 +41,20 @@ export default {
     // 第一关：滚水珠
     { r: 0, p: 0, t: 'script', id: 'plant', run: async (g) => { const P = g.play; await P.meetActors(); await P.plant(0); await g.tell('种子埋进土里了。它想喝水。'); } },
     { r: 0, p: 0, t: 'meet', new: '日' }, { r: 0, p: 0, t: 'meet', new: '月' }, { r: 0, p: 1, t: 'meet', new: '天' },
-    { r: 0, p: 1, t: 'roll', id: 'roll', set: '天日月大口手', n: 8, say: '叶子上有好几个洞。听清楚是哪个字，手指放在哪边，水珠就往哪边滚。', end: '咕嘟咕嘟，喝饱了。' },
+    { r: 0, p: 1, t: 'roll', id: 'roll', fun: 1, set: '天日月大口手', n: 8, say: '叶子上有好几个洞。听清楚是哪个字，手指放在哪边，水珠就往哪边滚。', end: '咕嘟咕嘟，喝饱了。' },
     { r: 0, p: 2, t: 'pair', id: 'p1', texts: ['一月三日。', '三月一日。'], focus: '日月', say: '种子是什么时候种下的？读读纸条，照着选。', say2: '又来一张，有两个字换了位置。再读一读，照着选。' },
     { r: 0, p: 3, t: 'aloud', words: ['三月一日', '天上'] },
 
     // 第二关：照看小苗
     { r: 1, p: 0, t: 'meet', new: '云' }, { r: 1, p: 1, t: 'meet', new: '雨' }, { r: 1, p: 1, t: 'meet', new: '星' },
-    { r: 1, p: 2, t: 'garden', id: 'garden', set: '日月云雨星', n: 12, say: '小苗举起了牌子。牌子上写着什么，就给它什么。', end: '三棵小苗都开花了。' },
+    { r: 1, p: 2, t: 'garden', id: 'garden', fun: 1, set: '日月云雨星', n: 12, say: '小苗举起了牌子。牌子上写着什么，就给它什么。', end: '三棵小苗都开花了。' },
     { r: 1, p: 3, t: 'lines', id: 'lines', figs: ['fish', 'bird', 'cat'], set: '开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨', say: '天黑了，星星上有字。听到哪个就连哪个，看看会连出什么来。', end: '天上有鱼，有鸟，还有一只猫。' },
     { r: 1, p: 3, t: 'note', id: 'extra0', text: '天上有星星，也有云。', say: '到了晚上，抬头能看到什么？照着纸条贴出来。' },
     { r: 1, p: 3, t: 'aloud', words: ['下雨', '星星'] },
 
     // 第三关：起风了
     { r: 2, p: 0, t: 'meet', new: '风' }, { r: 2, p: 0, t: 'meet', new: '花' }, { r: 2, p: 0, t: 'meet', new: '火' }, { r: 2, p: 1, t: 'meet', new: '山' },
-    { r: 2, p: 1, t: 'blow', id: 'blow', set: '风花火山天雨云', n: 6, say: '种子从天上飘下来。在它左边吹，它就往右走。把它吹进听到的那个花盆。', end: '每一粒都落进了花盆。' },
+    { r: 2, p: 1, t: 'blow', id: 'blow', fun: 1, set: '风花火山天雨云', n: 6, say: '种子从天上飘下来。在它左边吹，它就往右走。把它吹进听到的那个花盆。', end: '每一粒都落进了花盆。' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['□一来，花飞上了天。', '风', ['也', '的']], ['山下有□，山上有雨。', '花', ['不', '也']]] },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '小苗要搬到山顶去。读一读，山顶和山脚是什么天气？' },
     { r: 2, p: 3, t: 'aloud', words: ['大风', '山上', '火花'] },
@@ -64,7 +64,7 @@ export default {
     { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['山下有花，山上有云。', '山上有花，山下有雨。', '山下有雨，山上有云。'], say: '新纸条来了。自己读，再安排。' },
     { r: 3, p: 1, t: 'note', id: 'extra1', text: u.extra[1], say: '呼的一声，有什么东西被吹跑了。它去了哪里？' },
     { r: 3, p: 1, t: 'send', id: 'send', tpl: ['S', 'T'] },
-    { r: 3, p: 2, t: 'fireworks', id: 'fireworks', words: ['下雨', '小鱼', '开门', '火花', '大鸟', '开花'], pics: ['rain', 'fish-small', 'open-door', 'spark', 'bird-big', 'bloom'], say: '点亮烟花，把图上的词写到天上。先点第一个字，再点第二个字。', end: '满天都是你写的字。' },
+    { r: 3, p: 2, t: 'fireworks', id: 'fireworks', fun: 1, words: ['下雨', '小鱼', '开门', '火花', '大鸟', '开花'], more: ['大风', '山上', '天上', '小手', '大头', '大人', '你好', '回来', '火花', '下雨'], pics: ['rain', 'fish-small', 'open-door', 'spark', 'bird-big', 'bloom'], say: '点亮烟花，把图上的词写到天上。先点第一个字，再点第二个字。', end: '满天都是你写的字。' },
     { r: 3, p: 3, t: 'script', id: 'gift', run: async (g) => { const P = g.play; P.clear(); P.home(); await P.plant(2); await g.tell('嘘，看着它。'); await P.bloom(); await P.friends(['cat', 'dog', 'mum', 'dad']); await P.cheer(); await g.tell('花开了。一粒小种子，走了三站路，开在最高的山上。'); g.badge('bloom'); } },
   ],
 };

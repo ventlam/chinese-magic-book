@@ -27,9 +27,9 @@ export default {
   },
   // 主线：天黑以后大家去河边看灯，玩够了回家，一点人数，少了一位
   acts: [
-    { name: '放河灯', pic: 'drift', goal: '天黑了，大家到河边看灯。河灯上坐着一群萤火虫。读一读牌子，把对的那一盏推下水。', parts: ['cat', 'drift', 'dog', 'zi'], done: '河灯漂成了一条长龙', next: '下一关：河边还挂着一排铃铛。' },
-    { name: '敲铃铛', pic: 'bells', goal: '河边挂着六只铃铛。照着曲谱敲，就能敲出一首大家都会唱的歌。', parts: ['b-white', 'bells', 'b-yellow', 'zi'], done: '一首歌敲完了', next: '下一关：来串糖葫芦。' },
-    { name: '串糖葫芦', pic: 'skewer', goal: '看灯的人都想吃糖葫芦。小旗子上写着几，就串几颗。', parts: ['slip', 'skewer', 'f-candy', 'dog'], done: '糖葫芦人手一串', next: '下一关：要回家了，点点人数。' },
+    { name: '放河灯', pic: 'drift', goal: '天黑了，大家到河边放河灯。请萤火虫飞进河灯，河灯就亮了。读一读牌子，把对的那一群圈起来。', parts: ['cat', 'drift', 'dog', 'zi'], done: '河灯漂成了一条长龙', next: '下一关：河边还挂着一排铃铛。' },
+    { name: '敲铃铛', pic: 'bells', goal: '河边挂着六只铃铛。照着曲谱敲，就能敲出一首大家都会唱的歌。', parts: ['b-white', 'bells', 'b-yellow', 'zi'], done: '一首歌敲完了', next: '下一关：去插糖葫芦。' },
+    { name: '插糖葫芦', pic: 'skewer', goal: '看灯的人都想吃糖葫芦。小旗子上写着几，就往草把子上插几串。', parts: ['slip', 'skewer', 'f-candy', 'dog'], done: '糖葫芦人手一串', next: '下一关：要回家了，点点人数。' },
     { name: '少了谁', pic: 'missing', goal: '要回家了，先点点人数。幕布一拉一开，就有一位不见了。看一看，少了谁？', parts: ['slip', 'missing', 'sheep', 'letter'], done: '一个也没有少', next: '今晚的月亮，又圆又亮。' },
   ],
   free: { t: 'make', id: 'u12-free', say: '来几只，你来定。', slots: ['门前有', ['四', '五', '六', '七', '八', '九', '十'], '只猫，门后有', ['四', '五', '六', '七', '八', '九', '十'], '只狗'], end: '。' },
@@ -37,19 +37,19 @@ export default {
     // 第一关：放河灯
     { r: 0, p: 0, t: 'script', id: 'start', run: async (g) => { const P = g.play; await P.meetActors(); await P.guestsIn(); await g.tell('灯笼都点上了，河面上亮晶晶的。大家都来看灯啦！'); P.clear(); P.home(); } },
     { r: 0, p: 0, t: 'meet', new: '多' }, { r: 0, p: 0, t: 'meet', new: '少' }, { r: 0, p: 0, t: 'meet', new: '几' },
-    { r: 0, p: 1, t: 'drift', id: 'drift', n: 8, say: '牌子上写着“多”，就推萤火虫多的那盏。写着“少”，就推少的那盏。写着“几”，就数一数。', end: '一盏接一盏，漂到远远的地方去了。' },
+    { r: 0, p: 1, t: 'drift', id: 'drift', n: 8, fun: 1, say: '牌子上写着“多”，就用手指画个圈，把多的那一群萤火虫圈起来。写着“少”，就圈少的那一群。写着“几”，圈起来数一数。', end: '一盏接一盏，漂到远远的地方去了。' },
     { r: 0, p: 2, t: 'note', id: 'pets', text: '三只猫，一只狗。谁多？', say: '看灯的朋友越来越热闹了。照着纸条，把它们请到河边来。' },
     { r: 0, p: 3, t: 'aloud', words: ['好多', '多少', '几只'] },
 
     // 第二关：敲铃铛
     { r: 1, p: 0, t: 'meet', new: '四' }, { r: 1, p: 0, t: 'meet', new: '五' }, { r: 1, p: 1, t: 'meet', new: '六' },
-    { r: 1, p: 1, t: 'bells', id: 'bells', score: '一一五五六六五四四三三二二一', say: '曲谱上写着一个一个的数。写着几，就敲身上有几个圆点的那只铃铛。', end: '真好听，原来是《小星星》！' },
+    { r: 1, p: 1, t: 'bells', id: 'bells', fun: 1, say: '曲谱上写着一个一个的数。写着几，就敲身上有几个圆点的那只铃铛。', end: '真好听，原来是《两只老虎》！' },
     { r: 1, p: 2, t: 'note', id: 'song', text: '六只羊，四只鸟。谁少？', say: '听见铃铛响，又有朋友跑来了。读读纸条，来的都是谁？' },
     { r: 1, p: 3, t: 'aloud', words: ['四只', '五个', '六个'] },
 
-    // 第三关：串糖葫芦
+    // 第三关：插糖葫芦
     { r: 2, p: 0, t: 'meet', new: '七' }, { r: 2, p: 0, t: 'meet', new: '八' }, { r: 2, p: 0, t: 'meet', new: '九' }, { r: 2, p: 1, t: 'meet', new: '十' },
-    { r: 2, p: 1, t: 'skewer', id: 'skewer', core: '七八九十', more: '四五六', n: 6, say: '小旗子上写着几，就串几颗。点一下篮子，串上一颗。多了，就点“拿掉一颗”。', end: '一串一串红通通的，真好看。' },
+    { r: 2, p: 1, t: 'skewer', id: 'skewer', core: '七八九十', more: '四五六', n: 6, fun: 1, say: '小旗子上写着几，就插几串。草把子一直在转，看准空着的地方，点一下就插上一串。插好了，点“好了”。', end: '一串一串红通通的，真好看。' },
     { r: 2, p: 2, t: 'gap', id: 'gap1', list: [['三只猫，五只狗。谁□？', '多', ['们', '把']], ['□只小鸟，三只小猫，小猫少。', '七', ['们', '把']]] },
     { r: 2, p: 3, t: 'note', id: 'practice', text: u.practice, main: true, say: '来领糖葫芦的排成了两队。读读纸条，再答一答。' },
     { r: 2, p: 3, t: 'aloud', words: ['七只', '八个', '九个', '十个'] },
@@ -57,7 +57,7 @@ export default {
     // 第四关：少了谁
     { r: 3, p: 0, t: 'inside' },
     { r: 3, p: 0, t: 'note', id: 'transfer', text: u.transfer, cold: true, spare: ['六只猫，八只狗。谁少？', '九只猫，七只狗。谁少？', '五只猫，四只狗。谁多？'], say: '新纸条来了。自己读，再照着请它们来。' },
-    { r: 3, p: 1, t: 'absent', id: 'absent', core: '牛马羊猫狗鸟', nums: '四五六七八九十', n: 7, say: '先记住台上有谁。幕布一拉一开，就有一位不见了。读读下面的字，少了谁，就点谁。', end: '小羊呢？原来它在船上睡着了。' },
+    { r: 3, p: 1, t: 'absent', id: 'absent', fun: 1, core: '牛马羊猫狗鸟', nums: '四五六七八九十', n: 7, say: '先记住台上有谁。幕布一拉一开，就有一位不见了。读读下面的字，少了谁，就点谁。', end: '小羊呢？原来它在船上睡着了。' },
     { r: 3, p: 2, t: 'note', id: 'gate', text: u.extra[1], say: '大家在圆圆的大门旁边集合。读读纸条，两边各站了几位？' },
     { r: 3, p: 3, t: 'send', id: 'send', tpl: ['8', 'YB'] },
     { r: 3, p: 3, t: 'script', id: 'gift', run: async (g) => { const P = g.play; P.clear(); P.home(); await P.allHome(); await P.cheer(); await g.tell('小羊找到了，一个也没有少。大家数着天上的星星，慢慢走回家。'); g.badge('count'); } },
