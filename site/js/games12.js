@@ -1,4 +1,4 @@
-// 第十二站的小游戏：放河灯、敲铃铛、串糖葫芦、少了谁
+// 第十二站的小游戏：放河灯、敲铃铛、插糖葫芦、少了谁
 import { V3, TAU, make, group, disc, star, poly, smooth, rrect, crinkle, blob, ring } from './kit.js';
 import { C, cloud } from './props.js';
 import { E } from './stage.js';

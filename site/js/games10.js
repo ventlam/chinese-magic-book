@@ -1,4 +1,4 @@
-// 第十站的小游戏：画条路、扳岔道、修石桥、打水漂
+// 第十站的小游戏：画条路、斜书页、修石桥、打水漂
 import { V3, TAU, make, group, disc, star, poly, smooth, rrect, crinkle, blob, ring } from './kit.js';
 import { C, cloud } from './props.js';
 import { E } from './stage.js';
