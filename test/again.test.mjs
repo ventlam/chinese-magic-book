@@ -1,4 +1,4 @@
-// 第十三组以后的小游戏能“再玩一局”：每一张单子都装得满，要念的话在那一组都装好了，泡泡打得有对有错
+// 能“再玩一局”的小游戏：每一张单子都装得满，要念的话在那一组都装好了，泡泡打得有对有错
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -77,4 +77,17 @@ test('拖到一半被系统打断，跟松手不是一回事：球不打出去�
 test('台上能点的东西，手指从它身上按下去也能一直拖，浏览器不会半路抢走', () => {
   const css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8'); assert.match(css.match(/\.tag\{[^}]*\}/)[0], /touch-action:none/);
   for (const c of ['beastc', 'bubc', 'fallc', 'fruitc', 'clawc', 'ballc', 'heapc']) for (const m of css.matchAll(new RegExp(`\\.tag\\.${c}[^{},]*\\{([^}]*)\\}`, 'g'))) assert.doesNotMatch(m[1], /touch-action/, c);
+});
+
+test('能再玩一局的小游戏，再来的时候真的会变：前三组每一关都有一个，玩法里认得“第几局”', async () => {
+  const { Game } = await import('../site/js/game.js');
+  for (const u of [1, 2, 3, 13, 14, 15]) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
+});
+
+test('月亮跑过来：四种挡路的东西，头一次遇到都有一句话说明，图也都有', async () => {
+  const b = LEVELS[1].beats.find((x) => x.t === 'shy'), KEYS = ['close-lamp', 'open-door', 'open-lamp', 'close-door']; assert.deepEqual(b.turns.map((q) => q.want).sort(), [...KEYS].sort()); b.turns.forEach((q) => assert.ok(q.say));
+});
+
+test('跳跳云：再来一局换着考的四个词，正确的都在选项里，选项不重样', () => {
+  const b = LEVELS[1].beats.find((x) => x.t === 'climb'); for (const q of [...b.phrases, ...b.more]) { assert.ok(q.opts.includes(q.t)); assert.equal(new Set(q.opts).size, 3); } assert.equal(b.more.length, 4);
 });

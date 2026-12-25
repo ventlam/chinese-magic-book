@@ -5,7 +5,7 @@ import { C, cloud, tree, pine } from './props.js';
 import { E } from './stage.js';
 import { ghost } from './put.js';
 import * as S from './store.js';
-import { pickOne } from './levels/index.js';
+import { pickOne, shuffle } from './levels/index.js';
 
 const L = 18, CAST = { cast: false, receive: false }; // 一段山坡的长度，头尾接得上，可以一直滚
 const puff = (a, b, s) => smooth(blob(a, b, s, 8, .1), 4);
@@ -19,7 +19,7 @@ const slope = (base, amp, seed, col, deco) => make((q) => {
 
 export const FLIGHT = {
   async flight(b) {
-    const P = this.play, st = this.st, w = P.w, Z = 5.75, tall = innerWidth / innerHeight < .8, X0 = tall ? -1.2 : -1.75, HI = tall ? 4.35 : 3.88, LO = tall ? 1.5 : 1.92, YT = tall ? 4.95 : 4.45, YB = tall ? .95 : 1.4, calm = document.documentElement.classList.contains('calm');
+    const hard = b.hard || 0, P = this.play, st = this.st, w = P.w, Z = 5.75, tall = innerWidth / innerHeight < .8, X0 = tall ? -1.2 : -1.75, HI = tall ? 4.35 : 3.88, LO = tall ? 1.5 : 1.92, YT = tall ? 4.95 : 4.45, YB = tall ? .95 : 1.4, calm = document.documentElement.classList.contains('calm');
     P.clear(); P.home(); this.ui.clear(); this.ui.tray.classList.add('nook');
     const sky = await this.curtain((q) => { q.sheet(rrect(-22, 0, 44, 14, .1), '#aedbe6', .05, { core: 0 }); q.sheet(rrect(-22, 0, 44, 4.6, .1), '#c9e8ea', .02, { z: .05, core: 0 }); q.sheet(rrect(-22, 0, 44, 3.0, .1), '#e2f3ec', .02, { z: .07, core: 0 }); q.at({ x: 2.7, y: 5.35, z: .1 }, () => { for (let i = 0; i < 16; i++) q.sheet(smooth([[-.06, .62], [.06, .62], [0, .98 + (i % 2) * .16]], 3), i % 2 ? C.gold[0] : C.gold[2], .02, { rz: i / 16 * TAU }); q.sheet(disc(.55, 1, 1, 0, 0, 34), C.gold[0], .04, { z: .02 }); q.sheet(disc(.43, 1, 1, 0, 0, 30), '#f3dda2', .02, { z: .06 }); }); });
     sky.receiveShadow = false;
@@ -57,14 +57,14 @@ export const FLIGHT = {
     // 云圈侧着立在空中：远的半边在小鸟后面，近的半边在小鸟前面，看得出是钻过去
     const TH = .78, hoop = (y, seed) => { const g = make((q) => { for (let k = 0; k < 13; k++) { const a = k / 13 * TAU, c = Math.cos(a), s = Math.sin(a); q.sheet(puff(.23 + (k % 3) * .025, .19 + (k % 2) * .03, k + seed), ['#ffffff', '#eaf5f6', '#fff7e6'][k % 3], .05, { x: c * .78 * Math.cos(TH), y: s * .72, z: -c * .78 * Math.sin(TH), core: .15 }); } for (let k = 0; k < 26; k++) { const a = k / 26 * TAU, c = Math.cos(a), s = Math.sin(a); q.sheet(disc(.028, 1, 1, 0, 0, 8), C.gold[k % 2 ? 0 : 1], .02, { x: c * .58 * Math.cos(TH), y: s * .55, z: -c * .58 * Math.sin(TH) + .04, core: 0 }); } }, null, CAST); g.position.set(20, y, Z); w.add(g); return g; };
 
-    const said = this.tell(b.say); const hx = () => st.screen(V3(X + 1.25, 2.4, Z)).x, hand = ghost(() => this.dead ? null : { from: { x: hx(), y: st.screen(V3(X, 1.9, Z)).y }, to: { x: hx(), y: st.screen(V3(X, 4.0, Z)).y } }, { sway: true, ms: 2600, rest: 0 }); trailOf(1.4, 6, 2.6, 3.2); await said; if (this.dead) return hand();
-    const ks = this.weak(b.set, 99), seq = []; let ci = 0, hot = 0; for (let i = 0; i < b.n; i++) { const q = b.asks?.find((z) => z.i === i); seq.push(q || { c: ks[ci++ % ks.length] }); }
+    const said = hard ? this.ui.caption('') : this.tell(b.say); const hx = () => st.screen(V3(X + 1.25, 2.4, Z)).x, hand = ghost(() => this.dead ? null : { from: { x: hx(), y: st.screen(V3(X, 1.9, Z)).y }, to: { x: hx(), y: st.screen(V3(X, 4.0, Z)).y } }, { sway: true, ms: 2600, rest: 0 }); trailOf(1.4, 6, 2.6, 3.2); await said; if (this.dead) return hand();
+    const ks = hard ? shuffle(this.weak(b.set, 99)) : this.weak(b.set, 99), seq = []; let ci = 0, hot = hard ? 2 : 0; for (let i = 0; i < b.n; i++) { const q = b.asks?.find((z) => z.i === i); seq.push(q || { c: ks[ci++ % ks.length] }); }
     for (const [i, q] of seq.entries()) {
       const ans = q.c || q.w, run = S.runId(), wrong = q.w ? null : this.others(ans, b.set, 3), say = () => this.snd.say(ans); let att = 1; this.cue = say; this.ui.fill(this.earBtn(say));
       for (;;) {
         if (this.dead) return; const other = q.w ? pickOne(q.opts.filter((x) => x !== ans)) : wrong[(att - 1) % wrong.length], top = Math.random() < .5, x0 = edge();
-        const G = [ans, other].map((x, j) => { const y = ((j === 0) === top ? HI : LO) + (Math.random() - .5) * .16, o = { x0, ch: x, y, x: x0, ph: Math.random() * 6, k: 1, sway: i > 4 ? .16 : .06, at: V3(x0, y, Z), g: hoop(y, i * 3 + j * 7) }; rings.push(o); o.t = this.ui.tag({ c: x, cls: 'hoop' + (x.length > 1 ? ' two' : ''), html: `<b>${x}</b>`, label: '云圈里的字', at: o.at, on: () => { ty = o.y; moved = true; this.snd.flap(); } }); return o; });
-        say(); this.now = { t: 'tag', want: [ans] }; if (att > 3) G[0].t.b.classList.add('tip'); const T0 = att > 1 ? 3.7 : Math.max(2.45, 3.25 - hot * .1) + (q.w ? .35 : 0); vt = (x0 - X) / T0 / (this.app.fast ? 5 : 1);
+        const G = [ans, other].map((x, j) => { const y = ((j === 0) === top ? HI : LO) + (Math.random() - .5) * .16, o = { x0, ch: x, y, x: x0, ph: Math.random() * 6, k: 1, sway: hard ? .2 + hard * .06 : i > 4 ? .16 : .06, at: V3(x0, y, Z), g: hoop(y, i * 3 + j * 7) }; rings.push(o); o.t = this.ui.tag({ c: x, cls: 'hoop' + (x.length > 1 ? ' two' : ''), html: `<b>${x}</b>`, label: '云圈里的字', at: o.at, on: () => { ty = o.y; moved = true; this.snd.flap(); } }); return o; });
+        say(); this.now = { t: 'tag', want: [ans] }; if (att > 3) G[0].t.b.classList.add('tip'); const T0 = att > 1 ? 3.7 : Math.max(2.45 - hard * .2, 3.25 - hard * .3 - hot * .1) + (q.w ? .35 : 0); vt = (x0 - X) / T0 / (this.app.fast ? 5 : 1);
         await new Promise((r) => { const f = this.tickOn(() => { if (G[0].x <= bd.g.position.x + .1) { f(); r(); } }); }); if (this.dead) return;
         const y = bd.g.position.y, near = G.reduce((a, o) => Math.abs(o.at.y - y) < Math.abs(a.at.y - y) ? o : a), inside = Math.abs(near.at.y - y) < .86 ? near : null, ok = inside?.ch === ans || att > 5;
         if (inside || att > 5) { const o = { id: b.id, ctx: 'hoop:' + ans, kind: 'recognition', att, hint: att > 3 ? 3 : att > 1 ? 1 : 0, run }; if (ok || !q.w) this[ok && q.w ? 'noteW' : 'note1'](ans, ok, ok ? o : { ...o, conf: inside.ch }); else [...ans].forEach((c, j) => { if ([...inside.ch][j] !== c) this.note1(c, false, { ...o, conf: [...inside.ch][j] }); }); }

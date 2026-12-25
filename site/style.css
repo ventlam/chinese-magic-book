@@ -256,3 +256,13 @@ dialog{color:var(--ink);background:var(--bg);width:min(480px,93vw);border:0;bord
 .tag.heapc{border-radius:50%}.tag.heapc:hover{background:radial-gradient(#fff6 20%,#fff0 68%)}.tag.heapc.tip{background:radial-gradient(#ffe39acc 30%,#ffe39a00 70%)}
 @media(max-width:560px){.zi.card15{font-size:23px;padding:7px 8px 9px}.zi.step15{font-size:17px;padding:3px 6px 5px}.way15{min-height:50px;gap:4px;padding:3px 5px}.pane.route15{padding:8px 6px}.route15 .row{gap:6px}.zi.pad.wd{--zt:76px;min-width:84px;font-size:36px;padding:0 10px}}
 @media(max-height:560px) and (orientation:landscape){.zi.card15{font-size:18px;padding:4px 7px 6px}.zi.step15{font-size:14px;padding:2px 5px 4px}.way15{min-height:50px;gap:3px;padding:2px 4px}.pane.route15{padding:6px;max-width:236px}.route15 .row{gap:5px}}
+/* 前三组重做过的小游戏 */
+.row.four{display:grid;grid-template-columns:repeat(4,auto);gap:10px}
+@media(max-width:560px){.row.four{grid-template-columns:repeat(2,auto);gap:8px}.row.four .zi.pad.wd{--zt:66px;min-width:120px}}
+@media(max-height:560px) and (orientation:landscape){.row.four{grid-template-columns:repeat(2,auto);gap:7px}.row.four .zi.pad.wd{min-width:92px}}
+.tag.hid.bug::before,.tag.hid.bug::after{content:'';position:absolute;z-index:-1;top:-14px;width:62px;height:36px;border-radius:50% 50% 45% 45%;background:#fff6d8e6;animation:bugw .14s linear infinite alternate}.tag.hid.bug::before{left:-14px;rotate:28deg}.tag.hid.bug::after{right:-14px;rotate:-28deg}@keyframes bugw{from{scale:1 1}to{scale:1 .55}}
+.tag.boxc{cursor:grab}.tag.boxc b{font-size:44px;line-height:1;color:var(--ink);background:#fffdf7;border:2px solid #d8c296;border-radius:8px;padding:3px 9px 6px;white-space:nowrap}.tag.boxc.two b{font-size:30px;padding:5px 7px 7px}.tag.boxc.sel b{background:#ffe9ae;border-color:var(--tea);box-shadow:0 0 0 4px #f0b93a88}.tag.zonec{border-radius:18px}.tag.zonec.open{box-shadow:inset 0 0 0 4px #fff6d8,0 0 0 3px #f0b93a88}.tag.zonec.tip{animation:lift 1.2s ease-in-out infinite;box-shadow:inset 0 0 0 5px #f0b93a}
+@media(max-width:560px){.tag.boxc b{font-size:34px;padding:2px 6px 4px}.tag.boxc.two b{font-size:21px;padding:4px 5px 5px}}
+.tag.lab.buoy b{border-color:#d8583c;font-size:52px;padding:4px 16px 7px;opacity:.75;scale:.72;transition:scale .25s,opacity .25s}.tag.lab.buoy.now b{opacity:1;scale:1}
+@media(max-width:560px){.tag.lab.buoy b{font-size:40px;padding:3px 12px 5px}}
+.dotbox.many .dots{gap:7px}.dotbox.many .dots i{width:19px;height:19px}@media(max-height:560px) and (orientation:landscape){.dotbox.many{min-height:20px}.dotbox.many .dots{gap:4px}.dotbox.many .dots i{width:14px;height:14px;border-width:2px}}
