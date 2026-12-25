@@ -10,7 +10,7 @@ import * as river from './scenes/river.js'; import * as shop from './scenes/shop
 
 export const isHerd = (k) => k === 'cow' || k === 'horse' || k === 'sheep';
 const SIZE = { cow: 1.12, horse: 1.08, sheep: 1.12, cat: 1.12, dog: 1.12, bird: 1.25 };
-class Out extends Open {
+export class Out extends Open {
   ent(k) { const n = k.replace(/\d+$/, ''); return this.ents[k] ||= this.reg(isHerd(n) ? beast(n) : n === 'dad' || n === 'mum' ? grown(n) : n === 'bird' ? bird(1, true) : pet(n, true)); }
   size(k) { return SIZE[k.replace(/\d+$/, '')] || 1; }
   call(a) { ({ cow: this.snd.moo, horse: this.snd.neigh, sheep: this.snd.baa }[a.kind] || (() => super.call(a)))(); }

@@ -10,6 +10,7 @@ import { PLAYS as PLAYS1 } from './theatre.js';
 import { PLAYS2 } from './theatre2.js';
 import { PLAYS3 } from './theatre3.js';
 import { PLAYS4 } from './theatre4.js';
+import { PLAYS5 } from './theatre5.js';
 import { TPL, slotsOf, textOf, encode, fits, picks, near } from './share.js';
 import * as T from './three.js';
 import { V3 } from './kit.js';
@@ -29,20 +30,23 @@ import { GAMES9 } from './games9.js';
 import { GAMES10 } from './games10.js';
 import { GAMES11 } from './games11.js';
 import { GAMES12 } from './games12.js';
+import { GAMES13 } from './games13.js';
+import { GAMES14 } from './games14.js';
+import { GAMES15 } from './games15.js';
 import { countBoard } from './count.js';
-const PLAYS = { ...PLAYS1, ...PLAYS2, ...PLAYS3, ...PLAYS4 };
+const PLAYS = { ...PLAYS1, ...PLAYS2, ...PLAYS3, ...PLAYS4, ...PLAYS5 };
 
 const eq = (a, b) => Object.keys(b).every((k) => a[k] === b[k]);
-const SKINOF = { 1: 'lantern', 2: 'window', 3: 'fish', 4: 'lantern', 5: 'window', 6: 'kite', 7: 'lantern', 8: 'window', 9: 'kite', 10: 'boat', 11: 'lantern', 12: 'lantern' };
+const SKINOF = { 1: 'lantern', 2: 'window', 3: 'fish', 4: 'lantern', 5: 'window', 6: 'kite', 7: 'lantern', 8: 'window', 9: 'kite', 10: 'boat', 11: 'lantern', 12: 'lantern', 13: 'window', 14: 'boat', 15: 'kite' };
 // 易混的字，找字时放在一起
-const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 上: '下', 下: '上', 里: '外', 外: '里', 有: '在', 猫: '狗', 狗: '猫', 看: '有', 口: '门', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '来', 水: '小', 鱼: '鸟', 了: '不', 不: '下', 是: '不', 这: '那', 那: '这', 谁: '的', 的: '谁', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '你', 爱: '家', 和: '回', 也: '了', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '是', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云', 木: '不', 树: '林', 林: '木', 草: '花', 地: '他', 白: '日', 红: '绿', 黄: '草', 绿: '红', 蓝: '草', 他: '地', 她: '好', 它: '家', 们: '门', 叫: '和', 个: '人', 见: '看', 吗: '妈', 把: '爸', 给: '红', 走: '跑', 跑: '跳', 跳: '跑', 坐: '站', 站: '坐', 出: '山', 进: '这', 前: '后', 后: '前', 到: '在', 牛: '羊', 马: '鸟', 羊: '牛', 车: '到', 船: '跳', 河: '他', 过: '进', 桥: '树', 石: '口', 路: '跑', 吃: '叫', 喝: '吃', 奶: '她', 米: '木', 饭: '树', 瓜: '花', 果: '木', 桃: '树', 苹: '草', 蛋: '是', 多: '个', 少: '小', 几: '九', 四: '回', 五: '三', 六: '大', 七: '八', 八: '人', 九: '几', 十: '木' };
+const NEAR = { 开: '关', 关: '开', 门: '口', 灯: '大', 我: '你', 你: '我', 来: '去', 去: '来', 大: '小', 小: '大', 在: '有', 上: '下', 下: '上', 里: '外', 外: '里', 有: '在', 猫: '狗', 狗: '猫', 看: '有', 口: '门', 一: '二', 二: '三', 三: '二', 只: '口', 鸟: '鱼', 飞: '来', 水: '小', 鱼: '鸟', 了: '不', 不: '下', 是: '不', 这: '那', 那: '这', 谁: '的', 的: '谁', 手: '头', 子: '了', 头: '手', 眼: '耳', 耳: '眼', 爸: '妈', 妈: '爸', 家: '爱', 人: '大', 好: '你', 爱: '家', 和: '回', 也: '了', 回: '口', 说: '谁', 天: '大', 日: '月', 月: '日', 星: '是', 云: '雨', 雨: '云', 风: '回', 山: '火', 火: '山', 花: '云', 木: '不', 树: '林', 林: '木', 草: '花', 地: '他', 白: '日', 红: '绿', 黄: '草', 绿: '红', 蓝: '草', 他: '地', 她: '好', 它: '家', 们: '门', 叫: '和', 个: '人', 见: '看', 吗: '妈', 把: '爸', 给: '红', 走: '跑', 跑: '跳', 跳: '跑', 坐: '站', 站: '坐', 出: '山', 进: '这', 前: '后', 后: '前', 到: '在', 牛: '羊', 马: '鸟', 羊: '牛', 车: '到', 船: '跳', 河: '他', 过: '进', 桥: '树', 石: '口', 路: '跑', 吃: '叫', 喝: '吃', 奶: '她', 米: '木', 饭: '树', 瓜: '花', 果: '木', 桃: '树', 苹: '草', 蛋: '是', 多: '个', 少: '小', 几: '九', 四: '回', 五: '三', 六: '大', 七: '八', 八: '人', 九: '几', 十: '木', 两: '四', 双: '树', 条: '来', 棵: '果', 朵: '多', 片: '月', 块: '好', 本: '木', 张: '长', 支: '过', 鸡: '鸟', 鸭: '鸡', 兔: '头', 虫: '中', 青: '草', 蛙: '虫', 龙: '尾', 尾: '龙', 巴: '口', 长: '张', 左: '在', 右: '石', 边: '进', 面: '回', 中: '口', 间: '门', 旁: '方', 方: '旁', 位: '他', 往: '他' };
 
 // 每一种摆法怎么做，一句话说清楚
-const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的圈里，放好了点“好了”。', put: '照着纸条，把图片拖到亮着的圈里，放好了点“好了”。', own: '读一读它是谁的，把主人拖到它旁边，放好了点“好了”。', hand: '读一读在哪里，把小手拖过去，放好了点“好了”。', give: '纸条上说的是谁，就把图片拖给谁，放好了点“好了”。', sky: '纸条上说有什么，就点什么。点好了再点“开演”。', home: '纸条上说谁在家里，就点谁。点好了再点“开演”。', two: '照着纸条，每一格选一张图，选好了点“开演”。', one: '哪张图和纸条说的一样，就点哪张，再点“开演”。', cross: '纸条上说谁怎么走，就把谁拖到亮着的圈里。放好了，点“好了”。', dish: '读一读谁要什么，把吃的喝的拖到它面前，放好了点“好了”。', like: '纸条上说爱吃什么，就点什么。点好了再点“开演”。', tally: '纸条上说几只，就请几只。点一下加号，来一只。点一下减号，走一只。数好了，点“好了”。' };
+const HOW = { birds: '纸条上说几只，就请几只。把鸟拖到亮着的圈里，放好了点“好了”。', put: '照着纸条，把图片拖到亮着的圈里，放好了点“好了”。', own: '读一读它是谁的，把主人拖到它旁边，放好了点“好了”。', hand: '读一读在哪里，把小手拖过去，放好了点“好了”。', give: '纸条上说的是谁，就把图片拖给谁，放好了点“好了”。', sky: '纸条上说有什么，就点什么。点好了再点“开演”。', home: '纸条上说谁在家里，就点谁。点好了再点“开演”。', two: '照着纸条，每一格选一张图，选好了点“开演”。', one: '哪张图和纸条说的一样，就点哪张，再点“开演”。', cross: '纸条上说谁怎么走，就把谁拖到亮着的圈里。放好了，点“好了”。', dish: '读一读谁要什么，把吃的喝的拖到它面前，放好了点“好了”。', like: '纸条上说爱吃什么，就点什么。点好了再点“开演”。', tally: '纸条上说几只，就请几只。点一下加号，来一只。点一下减号，走一只。数好了，点“好了”。', grow: '单子上写几个，就种几个。点加号，多一个。点减号，少一个。没写到的，就空着。', crowd: '两边各有几位？点一下加号，来一位。点一下减号，走一位。数好了，点“好了”。', pick: '单子上要哪两样，就点哪两样。点好了再点“开演”。', tail: '纸条上说谁的尾巴长，就给它长尾巴。每一条都选好了，点“开演”。', way: '先选往哪边走，再选站在哪里。选好了点“开演”。' };
 // 隔着变量说出去的旁白放在这里，录音的脚本和测试才找得到
 const TELL = { mark: '瞧一瞧涂了颜色的字。', swap: '纸条上换了一个字。再读一遍，照着它选。' };
 // 头一回答错，说清楚是哪一样不对
-const SAY = { count: '数一数，纸条上说要几只？', tally: '摇头的那一边，数目不对。读读纸条，它们要来几只？', ask: '数对了！纸条最后还问了一句话。读一读，选一选。', more: '一只对一只排好了。看一看哪边多出来，再选一选。', sum: '排成一排了。从头到尾，一只一只数一遍。', size: '看清楚，是大的还是小的？', place: '地方不对。再读一读，该放在哪里？', who: '再读一读，纸条上说的是谁？', way: '有一位走得不对，它在摇头。再读一读，它该怎么走？', dish: '有一位在摇头，端来的不是它要的。再读一读，它要什么？', like: '点得不全对。再读一读，爱吃的是哪两样？', scene: '有一样东西不对，它晃了一下。再读一读纸条。' }, WHY = { cow: SAY.way, horse: SAY.way, sheep: SAY.way, count: SAY.count, size: SAY.size, fish: SAY.size, bird: SAY.size, place: SAY.place, to: SAY.place, at: SAY.place, who: SAY.who, owner: SAY.who, hand: SAY.who };
+const SAY = { count: '数一数，纸条上说要几只？', tally: '摇头的那一边，数目不对。读读纸条，它们要来几只？', ask: '数对了！纸条最后还问了一句话。读一读，选一选。', more: '一只对一只排好了。看一看哪边多出来，再选一选。', sum: '排成一排了。从头到尾，一只一只数一遍。', size: '看清楚，是大的还是小的？', place: '地方不对。再读一读，该放在哪里？', who: '再读一读，纸条上说的是谁？', way: '有一位走得不对，它在摇头。再读一读，它该怎么走？', dish: '有一位在摇头，端来的不是它要的。再读一读，它要什么？', like: '点得不全对。再读一读，爱吃的是哪两样？', scene: '有一样东西不对，它晃了一下。再读一读纸条。', order: '晃来晃去的那一样，数目不对。再读读单子，要几个？', crowd: '摇头的那一边，人数不对。再读一读，要来几位？', pick: '拿错的又放回去了。再读一读，要的是哪两样？', tail: '有一条龙在摇头。再读一读，它的尾巴长不长？', turn: '走错边了。再读一读，是往左，还是往右？', stand: '方向对了，可是站错了地方。再读一读，要站在哪里？', path: '走错路了。再读一读，是哪一条？' }, WHY = { cow: SAY.way, horse: SAY.way, sheep: SAY.way, count: SAY.count, size: SAY.size, fish: SAY.size, bird: SAY.size, place: SAY.place, to: SAY.place, at: SAY.place, who: SAY.who, owner: SAY.who, hand: SAY.who };
 // 摆出来的和纸条哪一样不对，就提醒哪一样；停着还是飞着没有专门的提醒，回答空，只请孩子再读一读
 export const whyOff = (slots, ans, want, live) => { const s = slots.find((s) => ans[s.key] !== want[s.key]), w = s?.key; return SAY[s?.why] || WHY[w] || (live && w !== 'act' && SAY.place) || ''; };
 export class Game {
@@ -52,7 +56,7 @@ export class Game {
   // 答错后的提醒：只留到答对为止，答对了换回提醒以前的那句话
   async remind(t, quick) { if (this.dead) return; this.back ||= { t: this.last, big: this.big }; return this.speakUp(t, quick); }
   async speakUp(t, quick) { this.last = t;
-    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap|road|fork|slab|skip|pour|stir|slice|lids|drift|bells|skewer|absent)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
+    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap|road|fork|slab|skip|pour|stir|slice|lids|drift|bells|skewer|absent|claw|merge|pack|catch|herd|tongue|slither|bubble|race|jars|route|dig)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
   // 等旁白说完，把上面的字换成这一步要做什么
   then(t) { const p = this.telling, b = this.beat; p?.then(() => { if (!this.dead && this.beat === b && this.ui.say.textContent) { this.last = t; this.ui.caption(t); } }); }
   // 等旁白说完，再念字
@@ -69,22 +73,24 @@ export class Game {
   badge(k) { this.p.flags['badge-' + k] = S.localDate(); S.save(); }
 
   // ==================== 开演 ====================
-  async stage(unit, alt, quick) { if (this.play?.unit === unit && !!this.play.alt === !!alt) { this.st.mood(this.play.S.mood, .9); this.play.cam('near'); return; } const old = this.play; if (old) { if (!quick) await this.app.turnPage(old); old.dispose(); } Pics.setAvatar(this.p.avatar); const K = PLAYS[unit]; this.play = new K(this.st, this.snd, this.p.avatar, alt); this.play.unit = unit; this.play.alt = alt; this.play.cam('near'); if (unit === 1 && (this.p.flags['badge-moon'])) this.play.moonHome(); if (quick) { this.play.ready(); } else await this.play.enter(); }
+  async stage(unit, alt, quick) { if (this.play?.unit === unit && !!this.play.alt === !!alt) { this.st.mood(this.play.S.mood, .9); this.play.cam('near'); return; } const old = this.play; if (old) { if (!quick) await this.app.turnPage(old); old.dispose(); } Pics.setAvatar(this.p.avatar); const K = PLAYS[unit]; this.play = new K(this.st, this.snd, this.p.avatar, alt); this.play.unit = unit; this.play.alt = alt; const at = this.p.pos; if (at) this.sofar(this.play, LEVELS[unit], at.unit > unit ? 99 : at.unit === unit ? at.beat : 0); this.play.cam('near'); if (unit === 1 && (this.p.flags['badge-moon'])) this.play.moonHome(); if (quick) { this.play.ready(); } else await this.play.enter(); }
   async swapStage(alt) { await this.stage(this.play.unit, alt); this.play.home(); }
   async lesson(unit, again) { // 接着上次的地方往下演；again 是重玩某一关
     const L = LEVELS[unit], p = this.p; this.unit = unit; this.L = L; const pos = again != null ? L.beats.findIndex((b) => b.r === again) : p.pos.unit === unit ? p.pos.beat : 0; let i = Math.min(pos, L.beats.length); const start = L.beats[i]; if (!start) return this.finish(true);
     const day = S.today(), list = S.itemsOf(p).map((x) => ({ ...x })), want = han(L.u.practice + L.u.extra.join('') + L.u.transfer).join(''), Q = due(list, day, want, POLICY); this.insideQ = Q.inside; this.hold = Q.hold;
-    await this.stage(unit, (unit === 2 || unit === 5) && L.beats.slice(0, i).some((b) => b.id.endsWith('newhouse')) ? true : undefined); if (this.dead) return; const P = this.play; if (i > 0) P.home(); if (unit === 1) { P.moonOff(); if (start.r >= 2 && i > L.beats.findIndex((b) => b.id.endsWith('grow'))) await P.grow(); } this.round = start.r; this.act = L.acts?.[start.r];
+    await this.stage(unit, (unit === 2 || unit === 5) && L.beats.slice(0, i).some((b) => b.id.endsWith('newhouse')) ? true : undefined); if (this.dead) return; const P = this.play; this.sofar(P, L, i); if (i > 0) P.home(); if (unit === 1) { P.moonOff(); if (start.r >= 2 && i > L.beats.findIndex((b) => b.id.endsWith('grow'))) await P.grow(); } this.round = start.r; this.act = L.acts?.[start.r];
     const beats = this.list = this.take(L, i); this.total = beats.length + (Q.open.length ? 1 : 0); this.at = 0; this.dots(); if (this.act && (i === 0 || L.beats[i - 1].r !== start.r)) { await this.intro(this.act, start.r); if (this.dead) return; }
     if (Q.open.length) { await this.review(Q.open, 'open'); this.reviewDone = true; if (this.dead) return; this.at++; this.shift = 1; this.dots(); }
     if (Q.hold) { this.held = true; return this.finish(false); }   // 到期满 20 项，先不加新字
     const pre = this.missing(L, beats); if (pre.length) await this.precheck(pre); if (this.dead) return;
     const pairs = this.confused(); if (pairs) await this.contrast(pairs); if (this.dead) return;
-    for (const b of beats) { if (this.dead) return; this.beat = b; this.now = this.back = null; if (b.new && this.hard >= 2) { this.slow = true; break; } this.ui.clear(); await this[b.t](b); this.offAll(); if (this.dead) return; if (unit > p.pos.unit || unit === p.pos.unit && b.i + 1 > p.pos.beat) { p.pos = { unit, beat: b.i + 1, v: 3 }; S.save(); } this.at++; this.dots(); }
+    for (const b of beats) { if (this.dead) return; this.beat = b; this.now = this.back = null; if (b.new && this.hard >= 2) { this.slow = true; break; } this.ui.clear(); await this[b.t](b); this.offAll(); if (this.dead) return; if (unit > p.pos.unit || unit === p.pos.unit && b.i + 1 > p.pos.beat) { p.pos = { unit, beat: b.i + 1, v: 3 }; S.save(); } if (b.fun) { await this.encore(b); this.offAll(); if (this.dead) return; } this.at++; this.dots(); }
     if (this.dead) return; if (this.closing) for (const b of this.closing) { this.ui.clear(); await this[b.t](b); if (this.dead) return; }
     if (this.slow) { this.ui.clear(); await this.easy(); if (this.dead) return; }
     this.ui.clear(); await this.finish(this.at >= this.total && beats[beats.length - 1] === L.beats[L.beats.length - 1]);
   }
+  // 第十三组以后，台上记得故事走到了哪一步：蛋壳裂了几条缝、小龙孵出来没有、大门找回了几块
+  sofar(P, L, i) { if (!('prog' in P)) return; const did = (k) => L.beats.slice(0, i).some((b) => b.id.endsWith('-' + k)); P.prog = L.beats[i]?.r ?? 4; P.born = did('hatch'); P.got = did('dig') ? 5 : 0; }
   take(L, i) { // 这一回合演到哪里：标准是一整个回合；慢一点时每次两个新字
     const r = L.beats[i].r, out = []; if (this.p.settings.pace !== 'small') { for (let k = i; k < L.beats.length && L.beats[k].r === r; k++) out.push(L.beats[k]); return out; }
     let n = 0; for (let k = i; k < L.beats.length; k++) { const b = L.beats[k]; if (b.new && n + b.new.length > 3 - (n > 0)) break; if (b.r > r && n > 0 && b.new) break; if (b.r > r && out.length > 5) break; if (b.new) n += b.new.length; out.push(b); } const nw = out.filter((b) => b.new).map((b) => b.new).join(''); if (nw && out[out.length - 1].new) this.closing = [{ t: 'find', id: 'close', set: nw, skin: SKINOF[L.unit], with: NEAR[nw[0]] }]; return out;
@@ -121,11 +127,12 @@ export class Game {
   // 台上哪儿空着，大字就立在哪儿，不挡住小精灵和小动物
   cast() { const P = this.play; return [P.child, P.sprite, ...Object.values(P.pets || {}), ...Object.values(P.ents || {}), P.dad, P.mum, P.dog, P.he, P.she, ...(P.birds || []), ...(P.fishes || []), ...(P.company || [])].filter((a) => a?.g?.parent && a.g.visible); }
   room() { const P = this.play, st = this.st, G = P.S.G, z = P.S.glyph?.z ?? 2.45, box = (l) => l.reduce((r, v) => { const q = st.screen(v); return [Math.min(r[0], q.x), Math.max(r[1], q.x), Math.min(r[2], q.y), Math.max(r[3], q.y)]; }, [1e9, -1e9, 1e9, -1e9]), of = (o) => { const b = new T.Box3().setFromObject(o), c = []; if (b.isEmpty()) return null; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const k of [b.min.z, b.max.z]) c.push(V3(x, y, k)); return box(c); };
-    const l = [...this.cast().map((a) => a.g), ...(P.extra || []).filter((m) => m.parent)].map(of).filter(Boolean), hid = (x) => { const r = box([V3(x - .85, G, z), V3(x + .85, G + 2, z)]); return l.reduce((n, q) => n + Math.max(0, Math.min(r[1], q[1]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[2], q[2])) / Math.max(1, (q[1] - q[0]) * (q[3] - q[2])), 0); };
+    const l = [...this.cast().map((a) => a.g), ...(P.extra || []).filter((m) => m.parent)].map(of).filter(Boolean), w = P.unit > 12 ? 1.1 : .85, hid = (x) => { const r = box([V3(x - w, G, z), V3(x + w, G + 2, z)]); return l.reduce((n, q) => n + Math.max(0, Math.min(r[1], q[1]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[2], q[2])) / Math.max(1, (q[1] - q[0]) * (q[3] - q[2])), 0); };
     let best = 0, low = 9; [P.S.glyph?.x ?? 0, 0, .7, -.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8, 3.3, 3.8, -3.6].forEach((x, i) => { const h = hid(x) + i * .012; if (h < low) { low = h; best = x; } }); return V3(best, G, z); }
   async meet(b) { // 声音、动作和字碰头
     const c = b.new, M = this.L.meet[c], P = this.play; if (P.unit === 1) { P.home(); await P.veilTo(false); } this.newToday += c; this.log({ itemId: c, taskId: b.id, evidence: 'exposed', result: 'seen' }); await this.tell(M.say, true); await M.show(P); if (this.dead) return;
-    const at = M.at === 'child' ? P.child.g.position.clone().add(V3(1.5, 0, .2)) : M.at === 'sprite' ? P.sprite.g.position.clone().add(V3(-1.6, 0, .2)) : V3(0, P.S.G, 2.45); const g = await P.rise(c, M.at === 'child' || M.at === 'sprite' ? at : this.room(), 2.0); this.snd.say(c); await P.mime(c, g); if (this.dead) return; await this.card(c, M.word, async () => { await P.mime(c, g); }, M.only); await P.sink(g); P.clear?.(); if (P.unit !== 1) P.home(); else { P.home(); }
+    const at = M.at === 'child' ? P.child.g.position.clone().add(V3(1.5, 0, .2)) : M.at === 'sprite' ? P.sprite.g.position.clone().add(V3(-1.6, 0, .2)) : V3(M.x || 0, P.S.G, 2.45); const g = await P.rise(c, M.at === 'child' || M.at === 'sprite' || M.x ? at : this.room(), 2.0); // x：左右这样的字，自己也要站对边
+    this.snd.say(c); await P.mime(c, g); if (this.dead) return; await this.card(c, M.word, async () => { await P.mime(c, g); }, M.only); await P.sink(g); P.clear?.(); if (P.unit !== 1) P.home(); else { P.home(); }
   }
   card(c, word, again, only) { // 大字卡：点字听读音，点词听整词
     return new Promise((r) => { const k = this.known(), show = [...word].every((x) => k.has(x) || x === c), z = el('button', { class: 'zi', textContent: c, 'aria-label': '听“' + c + '”', on: { click: async () => { this.snd.say(c); again?.(); } } }), w = el('button', { class: 'w', html: show ? [...word].map((x) => x === c ? `<em>${x}</em>` : x).join('') : I.again, 'aria-label': '听“' + word + '”', style: 'border:0;background:none', on: { click: () => this.snd.say(word) } }); const go = this.ui.btn('收下', 'next', () => { go.disabled = true; this.snd.put(); r(); }, 'play go'); this.ui.fill(el('div', { class: 'pane newzi' }, z, w), go); this.st.wait(.5).then(() => this.snd.say(only || word)); this.cue = () => this.snd.say(c); }).then(() => { this.cue = null; });
@@ -210,5 +217,5 @@ export class Game {
 
   async finish(all) { if (this.dead) return; this.ui.clear(); this.ui.caption(''); const p = this.p; { const L = this.L, z = this.list?.[this.list.length - 1]; this.doneRound = !!(this.list && this.at >= this.total && !this.held && !this.slow && (L.beats[z.i + 1]?.r ?? -1) !== z.r); if (this.doneRound) p.flags[`r${this.unit}-${this.round}`] ||= S.localDate(); } if (all && p.pos.unit === this.unit && !p.flags['unit-' + this.unit]) { p.flags['unit-' + this.unit] ||= S.localDate(); if (this.unit < LAST) p.pos = { unit: this.unit + 1, beat: 0, v: 3 }; else p.pos = { unit: this.unit, beat: LEVELS[this.unit].beats.length, v: 3 }; S.save(); } p.flags.sessions = (p.flags.sessions || 0) + 1; S.save(); this.app.sessionEnd(this, all); }
 }
-Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9, GAMES10, GAMES11, GAMES12);
+Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9, GAMES10, GAMES11, GAMES12, GAMES13, GAMES14, GAMES15);
 const FINDSAY = { lantern: '听声音，点亮那一盏灯笼。', window: '听声音，找到那一扇窗。', boat: '听声音，点一点那条船。', fish: '听声音，抓住那条鱼。', kite: '听声音，拉住那只风筝。' };

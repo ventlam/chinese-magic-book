@@ -2,10 +2,12 @@
 import json,os,subprocess,numpy as np,parselmouth,base64,sys
 from parselmouth.praat import call
 SR=24000;D='/home/user/zw/dl/syl/'
-R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花木树林草地白红黄绿蓝他她它们叫个见吗把跑跳坐站出进前后到牛马羊车船河过桥石路吃喝奶米饭瓜果桃苹蛋多少几四五六七八九十','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1 mu4 shu4 lin2 cao3 di4 bai2 hong2 huang2 lv4 lan2 ta1 ta1 ta1 men5 jiao4 ge4 jian4 ma5 ba3 pao3 tiao4 zuo4 zhan4 chu1 jin4 qian2 hou4 dao4 niu2 ma3 yang2 che1 chuan2 he2 guo4 qiao2 shi2 lu4 chi1 he1 nai3 mi3 fan4 gua1 guo3 tao2 ping2 dan4 duo1 shao3 ji3 si4 wu3 liu4 qi1 ba1 jiu3 shi2'.split()))
+R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花木树林草地白红黄绿蓝他她它们叫个见吗把跑跳坐站出进前后到牛马羊车船河过桥石路吃喝奶米饭瓜果桃苹蛋多少几四五六七八九十双条棵朵片块本张支鸡鸭兔虫青蛙龙尾巴长左右边面中间旁方位往','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1 mu4 shu4 lin2 cao3 di4 bai2 hong2 huang2 lv4 lan2 ta1 ta1 ta1 men5 jiao4 ge4 jian4 ma5 ba3 pao3 tiao4 zuo4 zhan4 chu1 jin4 qian2 hou4 dao4 niu2 ma3 yang2 che1 chuan2 he2 guo4 qiao2 shi2 lu4 chi1 he1 nai3 mi3 fan4 gua1 guo3 tao2 ping2 dan4 duo1 shao3 ji3 si4 wu3 liu4 qi1 ba1 jiu3 shi2 shuang1 tiao2 ke1 duo3 pian4 kuai4 ben3 zhang1 zhi1 ji1 ya1 tu4 chong2 qing1 wa1 long2 wei3 ba1 chang2 zuo3 you4 bian1 mian4 zhong1 jian1 pang2 fang1 wei4 wang3'.split()))
 SPEC={'看门':'kan1 men2','只有':'zhi3 you3'}
+# 第十三组：玩的时候念出来的东西，有些字还没教，读音写在这里
+SPEC.update({'一条围巾':'yi4 tiao2 wei2 jin1','一条绳子':'yi4 tiao2 sheng2 zi5','一双袜子':'yi4 shuang1 wa4 zi5','一双鞋':'yi4 shuang1 xie2','一双手套':'yi4 shuang1 shou3 tao4','一双筷子':'yi4 shuang1 kuai4 zi5','一棵白菜':'yi4 ke1 bai2 cai4','一片叶子':'yi2 pian4 ye4 zi5','一片面包':'yi2 pian4 mian4 bao1','一块蛋糕':'yi2 kuai4 dan4 gao1','一块积木':'yi2 kuai4 ji1 mu4','一本书':'yi4 ben3 shu1','一张纸':'yi4 zhang1 zhi3','一张画':'yi4 zhang1 hua4','一支笔':'yi4 zhi1 bi3','一支蜡烛':'yi4 zhi1 la4 zhu2','一个球':'yi2 ge4 qiu2'})
 # 轻声：第二个字念得又短又轻
-LIGHT={'石头':'shi2 tou5','木头':'mu4 tou5','前头':'qian2 tou5','后头':'hou4 tou5','看见':'kan4 jian5','爸爸':'ba4 ba5','妈妈':'ma1 ma5','星星':'xing1 xing5'}
+LIGHT={'石头':'shi2 tou5','木头':'mu4 tou5','前头':'qian2 tou5','后头':'hou4 tou5','看见':'kan4 jian5','爸爸':'ba4 ba5','妈妈':'ma1 ma5','星星':'xing1 xing5','尾巴':'wei3 ba5'}
 def surface(t):
     s=SPEC[t].split() if t in SPEC else [R[c] for c in t];n=len(s);lex=s[:]
     if t in SPEC and len(s)>1 and lex[0][-1]=='3' and lex[1][-1]=='3':s[0]=s[0][:-1]+'2'
