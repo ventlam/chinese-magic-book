@@ -81,7 +81,7 @@ test('台上能点的东西，手指从它身上按下去也能一直拖，浏�
 
 test('能再玩一局的小游戏，再来的时候真的会变：前三组每一关都有一个，玩法里认得“第几局”', async () => {
   const { Game } = await import('../site/js/game.js');
-  for (const u of [1, 2, 3, 4, 5, 6, 13, 14, 15]) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
+  for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15]) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
 });
 
 test('月亮跑过来：四种挡路的东西，头一次遇到都有一句话说明，图也都有', async () => {

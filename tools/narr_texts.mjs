@@ -5,5 +5,5 @@ for (const [u, L] of Object.entries(LEVELS)) { const src = fs.readFileSync(R + `
 const TABLE = /const (?:HOW|SAY|TELL|FINDSAY) = \{([^}]*)\}/g; // 收在表里的旁白：怎么摆、哪儿不对、换了一个字
 for (const f of fs.readdirSync(R).filter((x) => /\.js$/.test(x) && x !== 'three.js')) { // 每个文件都看，新加的不会漏
   const s = fs.readFileSync(R + f, 'utf8'), own = +(f.match(/^games(1\d)\.js$/)?.[1] || 0); // 第十组以后，玩法里的句子放进那一组自己的包
-  for (const m of s.matchAll(/(?:tell|remind|narrate)\(([^;]*?)\)/g)) for (const q of m[1].matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)) add(q[1], own); for (const m of s.matchAll(/(?:again|nope): '([^']+)'/g)) add(m[1], own); for (const m of s.matchAll(TABLE)) for (const q of m[1].matchAll(/'([^']+)'/g)) add(q[1], own); }
+  for (const m of s.matchAll(/(?:tell|remind|narrate|brief)\(([^;]*?)\)/g)) for (const q of m[1].matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)) add(q[1], own); for (const m of s.matchAll(/(?:again|nope): '([^']+)'/g)) add(m[1], own); for (const m of s.matchAll(TABLE)) for (const q of m[1].matchAll(/'([^']+)'/g)) add(q[1], own); }
 fs.writeFileSync('/home/user/zw/dl/narr.json', JSON.stringify(out)); const n = Object.keys(out); console.log(n.length, n.join('').length); console.log(n.join('\n'));
