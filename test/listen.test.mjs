@@ -1,7 +1,7 @@
 // 听音题：念出来一样的字不能一起当选项；“他、她、它”只看图来认
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const page = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : page(), apply: page, construct: page, set: () => true });
 Object.assign(globalThis, { location: { search: '', protocol: 'http:', hash: '' }, document: page(), matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, removeEventListener() {}, innerWidth: 1000, innerHeight: 700, devicePixelRatio: 1, requestAnimationFrame() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
@@ -44,4 +44,25 @@ test('复习里的纸飞机：不放念起来一样的字；只剩他、她、�
 
 test('小游戏临时挑的干扰字，也没有念起来一样的', () => {
   for (const c of ALL) assert.deepEqual(fake().others(c, '他她它们门妈吗', 90).filter((x) => alike(x, c)), [], c);
+});
+
+// 去掉行里的注释：引号里的不算，网址里的 // 也不算
+const bare = (s) => s.split('\n').map((l) => { let q = ''; for (let i = 0; i < l.length; i++) { const c = l[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '/' && l[i + 1] === '/' && l[i - 1] !== ':') return [l.slice(0, i), l.slice(i + 2)]; } return [l, '']; });
+const files = () => readdirSync(new URL('../site/js/', import.meta.url)).filter((f) => /^(games?\d*|flight)\.js$/.test(f)).map((f) => [f, bare(readFileSync(new URL('../site/js/' + f, import.meta.url), 'utf8'))]);
+
+test('注释后面没有跟着代码：跟在后面的会一起变成注释', () => {
+  for (const [f, ls] of files()) ls.forEach(([, note], i) => assert.ok(!/(;|\})\s*$/.test(note) && !/\bthis\.\w+ = |\b(const|let|await) \w+/.test(note), `${f}:${i + 1} ${note.slice(0, 60)}`));
+});
+
+test('听字的小游戏，每一轮都先记下要念什么，再去念', () => {
+  let n = 0; for (const [f, ls] of files()) { const s = ls.map((l) => l[0]).join('\n'); for (const m of s.matchAll(/this\.soon\(say\b/g)) { n++; const from = Math.max(s.lastIndexOf('say = ', m.index), s.lastIndexOf('\n  async ', m.index)); assert.match(s.slice(from, m.index), /this\.cue = (?:[^;]*: )?say\b/, `${f}：${s.slice(m.index - 80, m.index + 20)}`); } } assert.ok(n > 20, String(n));
+});
+
+test('照萤火虫：每一只飞起来，都念出要找的字；再来一局也一样', async () => {
+  for (const hard of [0, 1, 3]) {
+    const heard = [], spots = Array.from({ length: 9 }, (_, i) => ({ x: i, y: 1, clone() { return { ...this }; } })), at = Object.fromEntries([...'开门灯'].map((c, i) => [c, spots[i]])); let tap = null, asked = 0, done = false;
+    const g = fake({ night: async () => {}, found: async () => {}, score() {}, note1() {}, hideEnd() {}, tickOn: () => () => {}, miss() {}, play: page(), snd: { say: async (c) => { heard.push(c); }, tap() {} }, ui: { fill() {}, clear() {}, caption() {} }, st: { wait: async () => {} }, soon(say) { if (this.cue === say) return say(); }, hideOut(cs, p, on) { const tags = cs.map(() => ({ b: page(), at: p[0] })); if (this.cue) tap = (c) => on(c, tags[cs.indexOf(c)]); else setImmediate(() => on(cs[0], tags[0])); return tags; } });
+    const run = g.torch({ id: 'torch', new: '开门灯', at, spots, hard, say: '找字' }).then(() => { done = true; });
+    for (let i = 0; i < 80 && !done; i++) { await tick(); if (!tap) continue; asked++; assert.equal(heard.length, asked, `第 ${asked} 只没有念`); const f = tap; tap = null; f(heard.at(-1)); } await run; assert.equal(asked, hard ? 7 : 6, '每一只都要念');
+  }
 });
