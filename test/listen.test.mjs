@@ -73,3 +73,8 @@ test('捡门牌：街上不会有两块长得一样的半边；听电话：线�
   const B = LEVELS[5].beats.find((b) => b.t === 'phone'), vocab = [...new Set(B.lines.flat())];
   for (const l of [...B.lines, ...B.more.map(([, ...q]) => q)]) for (const x of l) for (let i = 0; i < 40; i++) { const m = lineMates(x, l, vocab); assert.ok(m.length >= 2, x); assert.ok(m.every((v) => !v.includes(x) && !x.includes(v)), x + ' ' + m); }
 });
+
+test('念的是“饭，米饭”，旁边就不放“米”：陪着的字不会出现在念的那个词里', async () => {
+  const { wordFor } = await import('../site/js/words.js');
+  for (const L of Object.values(LEVELS)) for (const b of L.beats) if (L.unit > 3 && b.fun && b.set && b.core && /^[\u4e00-\u9fff]+$/.test(b.set)) for (const c of b.core) for (let i = 0; i < 12; i++) { const l = fake().others(c, b.set, 2), w = wordFor(c, known()); assert.equal(l.length, 2); assert.ok(l.every((x) => !w.includes(x)), `${L.unit} ${b.t} ${w} ${l}`); }
+});

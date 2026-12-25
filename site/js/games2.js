@@ -4,7 +4,7 @@ import { C, cloud } from './props.js';
 import { E } from './stage.js';
 import { el, I, hold, busy } from './ui.js';
 import * as Pics from './pics.js';
-import { alike } from './words.js';
+import { alike, wordFor } from './words.js';
 import * as S from './store.js';
 import { LANG, han } from './lang.js';
 import { shuffle, pickOne } from './levels/index.js';
@@ -44,7 +44,7 @@ export const GAMES2 = {
   keyAt(v) { const P = this.play; if (!P.key) { P.key = keyMesh(); P.w.add(P.key); } P.key.visible = true; P.key.position.set(v[0], P.S.G + v[1], v[2]); return P.key; },
   dropKey() { const P = this.play; if (P.key) { P.w.remove(P.key); P.key.geometry.dispose(); P.key = null; } },
   // 干扰字：先放长得像、用起来反着的，再放学过的
-  others(c, set, n) { const k = this.known(); return [...new Set([LOOK[c], ...shuffle([...set]), ...shuffle([...k])])].filter((x) => x && x !== c && !alike(x, c) && (k.has(x) || set.includes(x))).slice(0, n); },
+  others(c, set, n) { const k = this.known(), w = wordFor(c, k), l = [...new Set([LOOK[c], ...shuffle([...set]), ...shuffle([...k])])].filter((x) => x && x !== c && !alike(x, c) && (k.has(x) || set.includes(x))); return [...l.filter((x) => !w.includes(x)), ...l.filter((x) => w.includes(x))].slice(0, n); }, // 念的是“饭，米饭”，旁边就先不放“米”，实在没别的字了才放
 
   // ---- 坐吊篮接气球：气球和雨云一直飘过来，按“上”“下”带着篮子躲开雨云、接住气球 ----
   async lift(b) {
