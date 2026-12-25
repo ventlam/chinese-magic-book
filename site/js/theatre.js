@@ -47,6 +47,7 @@ export class DoorPlay extends Play {
   home() { this.put(this.child, this.homeC); this.put(this.sprite, this.homeS); }
   async meetActors() { await this.popIn(this.child, this.homeC); await this.popIn(this.sprite, this.homeS); }
   wide() { this.S.box.near = [-4.2, 4.75, 0, 4.0, -1, 2.9]; this.cam('near'); }
+  clear() {} // 这一组台上没有要收的，后面几组的小游戏开场都会叫一声
   async grow() { if (this.tiny) return; this.tiny = true; this.wide(); this.S.cot.visible = this.S.lamp.small.post.visible = true; this.snd.pop(); await this.st.tw(.9, (e) => { this.S.cot.scale.setScalar(Math.max(.01, e)); this.S.lamp.small.post.scale.setScalar(Math.max(.01, e)); }, E.spring); }
   set(k, v) { this.state[k] = v; const [z, o] = k.split('-'); if (o === 'door') this.S.door[z].set(v); else this.S.lamp[z].lit(!!v); }
   all(v = 0) { Object.keys(this.state).forEach((k) => this.set(k, v)); }
