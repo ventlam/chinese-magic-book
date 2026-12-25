@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 
 const page = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : page(), apply: page, construct: page, set: () => true });
 Object.assign(globalThis, { location: { search: '', protocol: 'http:', hash: '' }, document: page(), matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, removeEventListener() {}, innerWidth: 1000, innerHeight: 700, devicePixelRatio: 1, requestAnimationFrame() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
-const { NUM, needOf, SHAPE, UNIT, PACK, CLAW, CATCH, ORDERED, THING, phrase, STEPS, HIDES, GOALS, CLUES, FALL } = await import('../site/js/measure.js');
+const { NUM, needOf, SHAPE, UNIT, PACK, CLAW, CATCH, ORDERED, THING, phrase, STEPS, HIDES, GOALS, CLUES, FALL, digAt } = await import('../site/js/measure.js');
 const { LEVELS } = await import('../site/js/levels/index.js');
 const { GAMES13 } = await import('../site/js/games13.js');
 const { BUB } = await import('../site/js/games14.js');
+const { hold } = await import('../site/js/ui.js');
+import { readFileSync, readdirSync } from 'node:fs';
 const clauses = (t) => t.split(/[^\u4e00-\u9fff]+/).filter(Boolean);
 
 test('装箱子：每张单子写的数目，跟箱子里该有的件数一样；照着摆正好一格不空', () => {
@@ -54,4 +56,25 @@ test('泡泡龙：点错了就是错，挨着对的也不算；看不出认没�
   assert.deepEqual(J('巴', o('巴'), o('长'), false, true), [false, null]); // 点对了，半路被挡住
   assert.deepEqual(J('巴', undefined, o('巴'), true, true), [true, true]); assert.deepEqual(J('巴', undefined, o('长'), true, true), [true, null]); assert.deepEqual(J('巴', undefined, o('长'), false, true), [false, false]); // 自己瞄的
   assert.deepEqual(J('巴', o('巴'), o('巴'), true, false), [true, null]); // 只打得着这一种字
+});
+
+test('挖宝：说得通的土堆都算对；隔着别的东西的不算认反，真的在另一边才算', () => {
+  const X = [-2.2, 0, 2.2], all = ['stone', 'flower', 'boat'], perms = all.flatMap((a) => all.filter((b) => b !== a).map((b) => [a, b, all.find((c) => c !== a && c !== b)]));
+  for (const low of perms) { const things = low.map((k, i) => ({ k, x: X[i], y: .82 })), piles = things.flatMap(({ k, x }) => [{ id: k + '-left', x: x - .69, y: .6 }, { id: k + '-right', x: x + .69, y: .6 }]), got = (key) => piles.map((h) => digAt(key, h, things));
+    for (const key of Object.keys(CLUES)) if (key !== 'tree-mid') assert.equal(digAt(key, piles.find((h) => h.id === key), things), 'yes', key);
+    assert.deepEqual(got(low[1] + '-left'), ['far', 'yes', 'yes', 'no', 'no', 'no']); assert.deepEqual(got(low[1] + '-right'), ['no', 'no', 'no', 'yes', 'yes', 'far']); assert.deepEqual(got(low[0] + '-left'), ['yes', 'no', 'no', 'no', 'no', 'no']);
+    assert.equal(digAt(low[1] + '-left', { id: 'tree-far', x: -1.45, y: 2.72 }, things), 'far'); // 后面那一排的
+    assert.equal(digAt('tree-mid', { id: 'tree-mid', x: 0, y: 2.72 }, things), 'yes'); assert.equal(digAt('tree-mid', piles[0], things), 'no'); }
+});
+
+test('拖到一半被系统打断，跟松手不是一回事：球不打出去，爪子不落下', () => {
+  const on = {}, a = globalThis.addEventListener, r = globalThis.removeEventListener; globalThis.addEventListener = (t, f) => { on[t] = f; }; globalThis.removeEventListener = (t) => { delete on[t]; };
+  try { for (const [type, off] of [['pointerup', false], ['pointercancel', true]]) { let got = null; hold({ pointerId: 3 }, () => {}, (x) => { got = x; }); on[type]({ type, pointerId: 9 }); assert.equal(got, null); on[type]({ type, pointerId: 3 }); assert.equal(got, off, type); assert.deepEqual(Object.keys(on), []); } } finally { globalThis.addEventListener = a; globalThis.removeEventListener = r; }
+  // 松手会算数的地方，都得看一眼是不是被打断的
+  const dir = new URL('../site/js/', import.meta.url), bad = []; for (const f of readdirSync(dir).filter((x) => /^games\d+\.js$|^put\.js$|^ui\.js$/.test(x))) for (const [, args, body] of readFileSync(new URL(f, dir), 'utf8').matchAll(/hold\(e, \(ev\) => \{.*?\}, \((\w*)\) => (.{0,400})/g)) if (!args && /drop\(|shoot|toss\(|pick\?|f\?\.\(/.test(body.split('listenOn')[0])) bad.push(f + ' ' + body.slice(0, 60)); assert.deepEqual(bad, []);
+});
+
+test('台上能点的东西，手指从它身上按下去也能一直拖，浏览器不会半路抢走', () => {
+  const css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8'); assert.match(css.match(/\.tag\{[^}]*\}/)[0], /touch-action:none/);
+  for (const c of ['beastc', 'bubc', 'fallc', 'fruitc', 'clawc', 'ballc', 'heapc']) for (const m of css.matchAll(new RegExp(`\\.tag\\.${c}[^{},]*\\{([^}]*)\\}`, 'g'))) assert.doesNotMatch(m[1], /touch-action/, c);
 });

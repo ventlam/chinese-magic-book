@@ -11,8 +11,9 @@ export const I = { back: '<svg class="i" viewBox="0 0 24 24"><path d="M4 5.5c3-1
 // 拖东西的时候只认开始拖的那根手指：另一根手指碰到屏幕、抬起来，都不算
 let finger = null;
 export const busy = (e) => { if (finger && e.isPrimary) finger(); return !!finger; };
+// done(off)：off 是真的，说明手没有真的松开，是被打断的（系统把手指收走了，或者抬手的消息丢了）。这一下不能算数，球不打出去、爪子不落下、东西放回原处
 export function hold(e, move, done) {
-  const id = e.pointerId, mv = (ev) => { if (ev.pointerId === id) move(ev); }, up = (ev) => { if (ev && ev.pointerId !== id) return; finger = null; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); done(); };
+  const id = e.pointerId, mv = (ev) => { if (ev.pointerId === id) move(ev); }, up = (ev) => { if (ev && ev.pointerId !== id) return; finger = null; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); done(ev?.type !== 'pointerup'); };
   finger = up; addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up); return up;
 }
 
@@ -70,7 +71,7 @@ export class UI {
       const ready = () => ui.toggle ? slots.some((s) => ans[s.key] === 'in') : slots.every((s) => s.key in ans), playB = this.btn(go, 'play', () => { if (!ready()) { this.snd.hmm(); this.tray.querySelectorAll('.pane,.who.now').forEach((b) => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }); return; } this.unpin(); this.snd.tap(); this.tray.querySelectorAll('button').forEach((b) => { b.disabled = true; }); if (ui.toggle) slots.forEach((q) => { ans[q.key] ||= 'out'; }); done({ ...ans }); });
       const img = (id, s) => el('img', { src: src(id, s), alt: '', draggable: false });
       const set = (s, v) => { ans[s.key] = v; this.snd.put(); P.preview?.(ui, ans); const n = slots.findIndex((x) => !(x.key in ans)); if (n >= 0) cur = n; draw(); };
-      const drag = (node, id, s, drop) => { node.addEventListener('pointerdown', (e) => { if (e.button || busy(e)) return; const x0 = e.clientX, y0 = e.clientY; let g = null, hit = null; hold(e, (ev) => { if (!g && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 12) { g = el('div', { class: 'drag' }, el('img', { src: src(id, s), alt: '' })); document.body.append(g); drop.start?.(); try { node.releasePointerCapture(ev.pointerId); } catch { /* 没有捕获 */ } } if (g) { ev.preventDefault(); g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; const t = document.elementsFromPoint(ev.clientX, ev.clientY).find((q) => q.dataset?.drop); if (hit !== t) { hit?.classList.remove('hot'); hit = t; hit?.classList.add('hot'); } } }, () => { if (g) { g.remove(); node.dataset.dragged = 1; setTimeout(() => delete node.dataset.dragged, 60); if (hit) drop.on(hit.dataset.drop); else draw(); } }); }); node.style.touchAction = 'none'; };
+      const drag = (node, id, s, drop) => { node.addEventListener('pointerdown', (e) => { if (e.button || busy(e)) return; const x0 = e.clientX, y0 = e.clientY; let g = null, hit = null; hold(e, (ev) => { if (!g && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 12) { g = el('div', { class: 'drag' }, el('img', { src: src(id, s), alt: '' })); document.body.append(g); drop.start?.(); try { node.releasePointerCapture(ev.pointerId); } catch { /* 没有捕获 */ } } if (g) { ev.preventDefault(); g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; const t = document.elementsFromPoint(ev.clientX, ev.clientY).find((q) => q.dataset?.drop); if (hit !== t) { hit?.classList.remove('hot'); hit = t; hit?.classList.add('hot'); } } }, (off) => { if (g) { g.remove(); node.dataset.dragged = 1; setTimeout(() => delete node.dataset.dragged, 60); if (hit && !off) drop.on(hit.dataset.drop); else draw(); } }); }); node.style.touchAction = 'none'; };
       const draw = () => {
         const s = slots[cur], kids = [], multi = slots.length > 1;
         if (ui.toggle) { // 点一下选进来，再点一下请出去；没选的都算在外面
