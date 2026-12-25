@@ -6,7 +6,7 @@ import { E } from './stage.js';
 import { ghost } from './put.js';
 import * as S from './store.js';
 import { pickOne, shuffle } from './levels/index.js';
-import { easy, quick } from './pace.js';
+import { easy, quick, later } from './pace.js';
 
 const L = 18, CAST = { cast: false, receive: false }; // 一段山坡的长度，头尾接得上，可以一直滚
 const puff = (a, b, s) => smooth(blob(a, b, s, 8, .1), 4);
@@ -68,7 +68,7 @@ export const FLIGHT = {
         const G = [ans, other].map((x, j) => { const y = ((j === 0) === top ? HI : LO) + (Math.random() - .5) * .16, o = { x0, ch: x, y, x: x0, ph: Math.random() * 6, k: 1, sway: hard ? .2 + hard * .06 : i > 4 ? .16 : .06, at: V3(x0, y, Z), g: hoop(y, i * 3 + j * 7) }; rings.push(o); o.t = this.ui.tag({ c: x, cls: 'hoop' + (x.length > 1 ? ' two' : ''), html: `<b>${x}</b>`, label: '云圈里的字', at: o.at, on: () => { ty = o.y; moved = chose = true; this.snd.flap(); } }); return o; });
         say(); this.now = { t: 'tag', want: [ans] }; if (att > 3) G[0].t.b.classList.add('tip'); const T0 = att > 1 ? 3.7 : Math.max(2.45 - hard * .2, 3.25 - hard * .3 - hot * .1) / easy(lag) + (q.w ? .35 : 0); chose = false; vt = (x0 - X) / T0 / (this.app.fast ? 5 : 1);
         await new Promise((r) => { const f = this.tickOn(() => { if (G[0].x <= bd.g.position.x + .1) { f(); r(); } }); }); if (this.dead) return;
-        const y = bd.g.position.y, near = G.reduce((a, o) => Math.abs(o.at.y - y) < Math.abs(a.at.y - y) ? o : a), inside = Math.abs(near.at.y - y) < .86 ? near : null, ok = inside?.ch === ans || att > 5, aim = G.reduce((a, o) => Math.abs(o.y - ty) < Math.abs(a.y - ty) ? o : a), late = !ok && (!chose || aim.ch === ans); if (!ok) lag++;
+        const y = bd.g.position.y, near = G.reduce((a, o) => Math.abs(o.at.y - y) < Math.abs(a.at.y - y) ? o : a), inside = Math.abs(near.at.y - y) < .86 ? near : null, ok = inside?.ch === ans || att > 5, aim = G.reduce((a, o) => Math.abs(o.y - ty) < Math.abs(a.y - ty) ? o : a), late = !ok && (!chose && T0 < 3.4 || aim.ch === ans); if (!ok) lag = later(lag);
         if ((inside || att > 5) && !late) { /* 没来得及动，或者正往对的那个飞，都不记成认错 */ const o = { id: b.id, ctx: 'hoop:' + ans, kind: 'recognition', att, hint: att > 3 ? 3 : att > 1 ? 1 : 0, run }; if (ok || !q.w) this[ok && q.w ? 'noteW' : 'note1'](ans, ok, ok ? o : { ...o, conf: inside.ch }); else [...ans].forEach((c, j) => { if ([...inside.ch][j] !== c) this.note1(c, false, { ...o, conf: [...inside.ch][j] }); }); }
         G.forEach((o) => { this.ui.untag(o.t); o.done = true; }); const gone = (o) => { o.gone = true; w.remove(o.g); o.g.geometry.dispose(); rings.splice(rings.indexOf(o), 1); };
         if (ok) { // 钻过去：云圈炸开，猛冲一段，翻个身，后面多一只小鸟

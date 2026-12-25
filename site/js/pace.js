@@ -1,5 +1,6 @@
 // 快慢跟着孩子走：来不及的孩子，慢慢就来得及；捣乱的事再多，也一定玩得完
-// 有 n 回没赶上，东西就走慢几档，最慢到原来的四成
+// 没赶上一回，记一档，最多三档；东西就走慢几档，最慢到原来的四成
+export const later = (n) => Math.min(3, n + 1);
 export const easy = (n) => Math.max(.4, 1 - n * .2);
 // 一次就做对了，再慢慢快回来：连对三回，快回一档
 export const quick = (n, att) => att === 1 ? Math.max(0, n - .34) : n;
