@@ -8,6 +8,6 @@
   "scripts": {
     "start": "node serve.mjs",
     "build": "node build.mjs",
-    "test": "node tools/test_levels.mjs && node tools/test_schedule.mjs && node --test test/core.test.mjs test/caption.test.mjs test/zones.test.mjs test/sentences.test.mjs test/listen.test.mjs test/mow.test.mjs test/hold.test.mjs test/hits.test.mjs test/flicker.test.mjs test/again.test.mjs"
+    "test": "node tools/test_levels.mjs && node tools/test_schedule.mjs && node --test test/core.test.mjs test/caption.test.mjs test/zones.test.mjs test/sentences.test.mjs test/listen.test.mjs test/mow.test.mjs test/hold.test.mjs test/hits.test.mjs test/flicker.test.mjs test/again.test.mjs test/pace.test.mjs test/slow.test.mjs"
   }
 }

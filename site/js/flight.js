@@ -6,6 +6,7 @@ import { E } from './stage.js';
 import { ghost } from './put.js';
 import * as S from './store.js';
 import { pickOne, shuffle } from './levels/index.js';
+import { easy, quick } from './pace.js';
 
 const L = 18, CAST = { cast: false, receive: false }; // 一段山坡的长度，头尾接得上，可以一直滚
 const puff = (a, b, s) => smooth(blob(a, b, s, 8, .1), 4);
@@ -32,9 +33,10 @@ export const FLIGHT = {
     const full = tall ? [-2.4, 2.4, .6, 5.3, Z - .1, Z + .1] : [-3.3, 3.3, 1.05, 4.75, Z - .1, Z + .1], close = tall ? [-2.25, 2.1, .7, 5.1, Z - .1, Z + .1] : [-3.05, 2.9, 1.2, 4.6, Z - .1, Z + .1]; st.look(full, .03); this.snd.flap();
 
     // ---- 每一帧：世界往左跑，小鸟跟着手指上下，后面的小鸟踩着它的脚印飞 ----
+    let lag = 0, chose = false; // 来不及飞过去几回，下一对云圈就来得慢一点
     let X = X0, ty = 2.9, vy = 0, v = 2.4, vt = 2.4, push = 0, roll = 0, dizzy = 0, time = 0, puffT = 0; const past = [], flock = [], rings = [], stars = [], bits = [];
     const lvl = (py) => { const a = st.screen(V3(X, 1, Z)).y, z = st.screen(V3(X, 5, Z)).y; return Math.max(YB, Math.min(YT, 1 + (py - a) / (z - a) * 4)); };
-    this.listenOn(window, 'pointermove', (e) => { if (e.target.closest?.('#tray,#bar')) return; ty = lvl(e.clientY); moved = true; }); this.listenOn(window, 'pointerdown', (e) => { if (e.target.closest?.('button')) return; ty = lvl(e.clientY); moved = true; }); this.listenOn(window, 'keydown', (e) => { if (e.key === 'ArrowUp') ty = Math.min(YT, ty + .7); if (e.key === 'ArrowDown') ty = Math.max(YB, ty - .7); }); let moved = false;
+    this.listenOn(window, 'pointermove', (e) => { if (e.target.closest?.('#tray,#bar')) return; ty = lvl(e.clientY); moved = chose = true; }); this.listenOn(window, 'pointerdown', (e) => { if (e.target.closest?.('button')) return; ty = lvl(e.clientY); moved = chose = true; }); this.listenOn(window, 'keydown', (e) => { if (e.key === 'ArrowUp') ty = Math.min(YT, ty + .7); if (e.key === 'ArrowDown') ty = Math.max(YB, ty - .7); }); let moved = false;
     const drop = (n, x, y, cols, big = 1) => { for (let i = 0; i < n; i++) { let m = bits.find((q) => !q.visible); if (!m) { if (bits.length > 60) return; m = make((q) => (bits.length % 3 ? q.sheet(rrect(-.05, -.035, .1, .07, .01), cols[bits.length % cols.length], .01) : q.sheet(star(.085, .45), cols[bits.length % cols.length], .01)), null, CAST); w.add(m); bits.push(m); } m.visible = true; m.life = 0; m.s = big; m.position.set(x, y, Z - .1 + Math.random() * .3); m.vx = -v * .55 - Math.random() * 1.2 * big; m.vy = (Math.random() - .5) * 2.4 * big; m.vr = Math.random() * 9 - 4.5; } };
     const off = this.tickOn((dt) => {
       time += dt; X += (X0 + Math.min(8, flock.length) * (tall ? .05 : .11) - X) * Math.min(1, dt * 2); push *= Math.exp(-dt * 2.6); v += (vt + push - v) * Math.min(1, dt * 7); const go = v * dt, p = bd.g.position;
@@ -63,14 +65,14 @@ export const FLIGHT = {
       const ans = q.c || q.w, run = S.runId(), wrong = q.w ? null : this.others(ans, b.set, 3), say = () => this.snd.say(ans); let att = 1; this.cue = say; this.ui.fill(this.earBtn(say));
       for (;;) {
         if (this.dead) return; const other = q.w ? pickOne(q.opts.filter((x) => x !== ans)) : wrong[(att - 1) % wrong.length], top = Math.random() < .5, x0 = edge();
-        const G = [ans, other].map((x, j) => { const y = ((j === 0) === top ? HI : LO) + (Math.random() - .5) * .16, o = { x0, ch: x, y, x: x0, ph: Math.random() * 6, k: 1, sway: hard ? .2 + hard * .06 : i > 4 ? .16 : .06, at: V3(x0, y, Z), g: hoop(y, i * 3 + j * 7) }; rings.push(o); o.t = this.ui.tag({ c: x, cls: 'hoop' + (x.length > 1 ? ' two' : ''), html: `<b>${x}</b>`, label: '云圈里的字', at: o.at, on: () => { ty = o.y; moved = true; this.snd.flap(); } }); return o; });
-        say(); this.now = { t: 'tag', want: [ans] }; if (att > 3) G[0].t.b.classList.add('tip'); const T0 = att > 1 ? 3.7 : Math.max(2.45 - hard * .2, 3.25 - hard * .3 - hot * .1) + (q.w ? .35 : 0); vt = (x0 - X) / T0 / (this.app.fast ? 5 : 1);
+        const G = [ans, other].map((x, j) => { const y = ((j === 0) === top ? HI : LO) + (Math.random() - .5) * .16, o = { x0, ch: x, y, x: x0, ph: Math.random() * 6, k: 1, sway: hard ? .2 + hard * .06 : i > 4 ? .16 : .06, at: V3(x0, y, Z), g: hoop(y, i * 3 + j * 7) }; rings.push(o); o.t = this.ui.tag({ c: x, cls: 'hoop' + (x.length > 1 ? ' two' : ''), html: `<b>${x}</b>`, label: '云圈里的字', at: o.at, on: () => { ty = o.y; moved = chose = true; this.snd.flap(); } }); return o; });
+        say(); this.now = { t: 'tag', want: [ans] }; if (att > 3) G[0].t.b.classList.add('tip'); const T0 = att > 1 ? 3.7 : Math.max(2.45 - hard * .2, 3.25 - hard * .3 - hot * .1) / easy(lag) + (q.w ? .35 : 0); chose = false; vt = (x0 - X) / T0 / (this.app.fast ? 5 : 1);
         await new Promise((r) => { const f = this.tickOn(() => { if (G[0].x <= bd.g.position.x + .1) { f(); r(); } }); }); if (this.dead) return;
-        const y = bd.g.position.y, near = G.reduce((a, o) => Math.abs(o.at.y - y) < Math.abs(a.at.y - y) ? o : a), inside = Math.abs(near.at.y - y) < .86 ? near : null, ok = inside?.ch === ans || att > 5;
-        if (inside || att > 5) { const o = { id: b.id, ctx: 'hoop:' + ans, kind: 'recognition', att, hint: att > 3 ? 3 : att > 1 ? 1 : 0, run }; if (ok || !q.w) this[ok && q.w ? 'noteW' : 'note1'](ans, ok, ok ? o : { ...o, conf: inside.ch }); else [...ans].forEach((c, j) => { if ([...inside.ch][j] !== c) this.note1(c, false, { ...o, conf: [...inside.ch][j] }); }); }
+        const y = bd.g.position.y, near = G.reduce((a, o) => Math.abs(o.at.y - y) < Math.abs(a.at.y - y) ? o : a), inside = Math.abs(near.at.y - y) < .86 ? near : null, ok = inside?.ch === ans || att > 5, aim = G.reduce((a, o) => Math.abs(o.y - ty) < Math.abs(a.y - ty) ? o : a), late = !ok && (!chose || aim.ch === ans); if (!ok) lag++;
+        if ((inside || att > 5) && !late) { /* 没来得及动，或者正往对的那个飞，都不记成认错 */ const o = { id: b.id, ctx: 'hoop:' + ans, kind: 'recognition', att, hint: att > 3 ? 3 : att > 1 ? 1 : 0, run }; if (ok || !q.w) this[ok && q.w ? 'noteW' : 'note1'](ans, ok, ok ? o : { ...o, conf: inside.ch }); else [...ans].forEach((c, j) => { if ([...inside.ch][j] !== c) this.note1(c, false, { ...o, conf: [...inside.ch][j] }); }); }
         G.forEach((o) => { this.ui.untag(o.t); o.done = true; }); const gone = (o) => { o.gone = true; w.remove(o.g); o.g.geometry.dispose(); rings.splice(rings.indexOf(o), 1); };
         if (ok) { // 钻过去：云圈炸开，猛冲一段，翻个身，后面多一只小鸟
-          hand(); hot++; push = calm ? 1.5 : 5.2 + Math.min(2.4, hot * .35); roll = 1; flock.forEach((f, k) => { st.wait(.1 + (k >> 1) * .09).then(() => { f.roll = 1; }); }); this.snd.zoom(hot); if (att <= 5) this.score(G[0].at.clone()); drop(16, bd.g.position.x + .2, y, ['#ffffff', C.gold[0], C.terra[0], '#c4e0e2'], 1); st.look(close, .03); st.wait(.42).then(() => { if (!this.dead) st.look(full, .03); });
+          lag = quick(lag, att); hand(); hot++; push = calm ? 1.5 : 5.2 + Math.min(2.4, hot * .35); roll = 1; flock.forEach((f, k) => { st.wait(.1 + (k >> 1) * .09).then(() => { f.roll = 1; }); }); this.snd.zoom(hot); if (att <= 5) this.score(G[0].at.clone()); drop(16, bd.g.position.x + .2, y, ['#ffffff', C.gold[0], C.terra[0], '#c4e0e2'], 1); st.look(close, .03); st.wait(.42).then(() => { if (!this.dead) st.look(full, .03); });
           const a = G[0], z = G[1]; a.pop = z.pop = true; st.tw(.42, (e) => { a.g.scale.setScalar(1 + e * .95); a.g.rotation.z = e * .7; }, E.out).then(() => gone(a)); st.tw(.4, (e) => z.g.scale.setScalar(Math.max(.01, 1 - e))).then(() => gone(z)); if (i === 0) this.ui.caption('');
           if (flock.length < 8) { const f = P.newBird(flock.length + 1, false); f.g.scale.setScalar(.56); f.flying = true; f.g.traverse((o) => { o.castShadow = false; }); P.put(f, V3(-6.2, y + .4, Z - .12), .56); flock.push(f); st.wait(.25).then(() => this.snd.tweet()); }
           if (i < seq.length - 1) trailOf(X + 4.2, 6, 2.9 + (Math.random() - .5) * 1.5, 2.9 + (Math.random() - .5) * 1.4); await st.wait(.95); break;
