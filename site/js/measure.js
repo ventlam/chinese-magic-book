@@ -10,8 +10,17 @@ export const THING = {
 export const byUnit = (c) => Object.keys(THING).filter((k) => THING[k].is[0] === c);
 export const notUnit = (c) => Object.keys(THING).filter((k) => !THING[k].is.includes(c));
 export const phrase = (k, n = '一') => n + THING[k].is[0] + THING[k].say;
+// 单子上的数目。读单子、数件数都用这一份，单子里写到几，这里就要认得几
+export const NUM = { 一: 1, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+export const needOf = (t) => Object.fromEntries([...t.matchAll(new RegExp(`([${Object.keys(NUM).join('')}])([本张支块])`, 'g'))].map(([, n, c]) => [c, NUM[n]]));
 // 三张单子：抓抓机抓什么；箱子多大、装什么、摆在哪一格（in）、混在里面捣乱的（out）；小车接什么
 export const CLAW = ['一条', '一双', '两条', '一双', '两双', '一条'], CATCH = ['一条', '两朵', '一双', '两块', '一本', '两支', '一棵', '两片', '两张'];
+// 小车接东西：接到得越多掉得越快，到头就不再加。只看接到几件，不看过了多久，慢慢玩、中途走开一会儿都接得住
+export const FALL = { speed: (won, hard = 0) => (1.4 + Math.min(won, 14) * .06) * (1 + hard * .25), gap: (won, hard = 0) => Math.max(.7, 1.2 - Math.min(won, 14) * .025 - hard * .1) };
+// 再来一局的时候多两张
+export const CLAW2 = [...CLAW, '两条'], CATCH2 = [...CATCH, '两双', '三条'], ORDERED = [...new Set([...CLAW2, ...CATCH2])];
+// 箱子里每样东西占哪几格、论什么
+export const SHAPE = { book: [[0, 0], [1, 0], [0, 1], [1, 1]], pen: [[0, 0], [0, 1], [0, 2]], picture: [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]], brick: [[0, 0], [1, 0]], brickL: [[0, 0], [0, 1], [1, 1]] }, UNIT = { book: '本', pen: '支', picture: '张', brick: '块', brickL: '块' };
 export const PACK = [
   { w: 3, h: 3, t: '一本，一支，一块', in: [['book', 0, 0], ['pen', 2, 0], ['brick', 0, 2]], out: ['picture', 'pen'] },
   { w: 4, h: 3, t: '两本，两块', in: [['book', 0, 0], ['book', 2, 0], ['brick', 0, 2], ['brick', 2, 2]], out: ['pen', 'picture'] },
@@ -24,4 +33,4 @@ export const STEPS = { left: '往左走', right: '往右走', up: '往上走', d
 export const HIDES = { row: ['左边', '中间', '右边'], shelf: ['上面', '中间', '下面'] };
 export const GOALS = { stone: '到大石头旁边去', trees: '到两棵树中间去', 'sheep-left': '到小羊左边去', 'sheep-right': '到小羊右边去', 'boat-left': '到小船左边去', 'boat-right': '到小船右边去', gap: '到大石头和小羊中间去' };
 export const CLUES = { 'tree-mid': '在两棵树中间', 'stone-left': '在大石头左边', 'stone-right': '在大石头右边', 'flower-left': '在红花左边', 'flower-right': '在红花右边', 'boat-left': '在小船左边', 'boat-right': '在小船右边' };
-export const SPOKEN = () => [...Object.keys(THING).map((k) => phrase(k)), ...Object.values(STEPS), ...HIDES.row, ...HIDES.shelf, ...Object.values(GOALS), ...Object.values(CLUES), ...CLAW, '三条', ...CATCH, ...PACK.flatMap((q) => q.t.split('，')), '一棵树', '一朵花', '一片草地'];
+export const SPOKEN = () => [...Object.keys(THING).map((k) => phrase(k)), ...Object.values(STEPS), ...HIDES.row, ...HIDES.shelf, ...Object.values(GOALS), ...Object.values(CLUES), ...ORDERED, ...PACK.flatMap((q) => q.t.split('，')), '一棵树', '一朵花', '一片草地'];

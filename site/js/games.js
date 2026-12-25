@@ -26,6 +26,8 @@ class Dark {
 const paperStar = (r = .36) => make((b) => { b.sheet(star(r, .5), C.gold[0], .05); b.sheet(star(r * .62, .5), '#fff0bf', .02, { z: .05 }); }, null, { cast: false });
 
 export const GAMES = {
+  // 头一次玩完一局，说一声可以再来。三组都会用到，录音在公用的那一包里
+  tellMore() { if (this.p.flags.more) return this.ui.caption(''); this.p.flags.more = 1; this.tell('还想玩，就再来一局。想往前走，就点“接着走”。', true); },
   // ---- 得星星、连对 ----
   score(at) { if (this.back) { this.last = this.back.t; this.big = this.back.big; this.back = null; if (this.ui.say.textContent) this.ui.caption(this.last, this.big); } this.combo = (this.combo || 0) + 1; this.got = (this.got || 0) + 1; this.p.flags.stars = (this.p.flags.stars || 0) + 1; S.save(true); this.snd.combo(this.combo); this.ui.star(at, this.p.flags.stars, this.app.fast); if (this.combo >= 3) this.ui.toast(`连对 ${this.combo} 个`); },
   miss() { this.combo = 0; document.querySelector('.toast')?.remove(); this.snd.hmm(); },
