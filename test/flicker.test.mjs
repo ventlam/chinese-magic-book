@@ -20,7 +20,7 @@ test('贴纸片的时候，后贴的总是压在先贴的上面', () => {
   assert.deepEqual(look(m, [eye(0, .4, 24), eye(.3, .6, 24)]), []);
 });
 
-for (const n of ['door', 'rooms', 'lake', 'town', 'street', 'peak', 'grove', 'post', 'field', 'river', 'shop', 'feast']) test('舞台上没有会闪的地方：' + n, async () => {
+for (const n of ['door', 'rooms', 'lake', 'town', 'street', 'peak', 'grove', 'post', 'field', 'river', 'shop', 'feast', 'yard', 'pond', 'cloud']) test('舞台上没有会闪的地方：' + n, async () => {
   const { build } = await import(`../site/js/scenes/${n}.js`);
   for (const o of n === 'rooms' ? [undefined, { alt: true }] : [undefined]) assert.deepEqual(look(build(o).g, [eye(0, .42, 24), eye(.035, .42, 24), eye(-.035, .52, 24)]), []);
 });
@@ -30,4 +30,9 @@ test('人物、动物和衣柜里的东西，转来转去也没有会闪的地�
   A.COSTUMES.forEach((_, i) => see('孩子' + i, A.doll(i))); Object.keys(A.GROWN).forEach((k) => see(k, A.grown(k))); Object.keys(A.FOLK).forEach((k) => see(k, A.folk(k)));
   A.WEAR.forEach((w) => see('戴着' + w.id, A.sprite([w.id]))); for (const k of ['cat', 'dog']) for (const b of [true, false]) see(k, A.pet(k, b)); Object.keys(A.FUR).forEach((f) => see(f, A.pet('cat', true, f)));
   for (const i of [0, 1, 2]) { const b = A.bird(i, true); see('鸟' + i, b); b.flying = true; see('飞着的鸟' + i, b); } see('鱼', A.fish()); for (const k of ['cat', 'dog', 'child', 'sprite']) see('手 ' + k, A.palm(k)); for (const k of Object.keys(A.HERD)) for (const b of [true, false]) see(k, A.beast(k, b)); for (const k of ['white', 'yellow']) see(k, A.bird(k, true)); assert.deepEqual(bad, []);
+});
+
+test('小鸡、小鸭、小兔、青蛙、小龙、大蛋和单子上的东西，也没有会闪的地方', async () => {
+  const Zoo = await import('../site/js/zoo.js'), { thing } = await import('../site/js/things.js'), { THING } = await import('../site/js/measure.js'), { gatePiece, PIECES } = await import('../site/js/scenes/cloud.js'), eyes = [-.45, 0, .45].map((a) => eye(a, .42, 20)), bad = [], see = (name, o) => { o.tick?.(.01, 0); const l = look(o.g || o, eyes); if (l.length) bad.push(name + ' ' + l.join('；')); };
+  for (const k of ['chick', 'duck', 'rabbit', 'frog']) for (const b of [true, false]) see(k, Zoo[k](b)); for (const i of [0, 1, 2]) { see('虫' + i, Zoo.bug(i)); see('飞虫' + i, Zoo.gnat(i)); } for (const c of Object.keys(Zoo.DRAGON)) for (const n of [1, 5, 9]) see(c + n, Zoo.dragon(c, n)); const e = Zoo.egg(); see('蛋', e); e.crack(3); see('裂开的蛋', e); Object.keys(THING).forEach((k) => see(k, thing(k))); PIECES.forEach((k) => see(k, gatePiece(k))); assert.deepEqual(bad, []);
 });

@@ -1,8 +1,8 @@
 // 每一组的关卡配置。句子一律从课程数据里取，或由句库按“学过的字”现挑；第 7 组以后照这个样子加一份配置就行
 import { UNITS, CHAPTERS, PILOT, unknown } from '../course.js';
 import { LANG, deciders, han } from '../lang.js';
-import u01 from './u01.js'; import u02 from './u02.js'; import u03 from './u03.js'; import u04 from './u04.js'; import u05 from './u05.js'; import u06 from './u06.js'; import u07 from './u07.js'; import u08 from './u08.js'; import u09 from './u09.js'; import u10 from './u10.js'; import u11 from './u11.js'; import u12 from './u12.js';
-export const LEVELS = { 1: u01, 2: u02, 3: u03, 4: u04, 5: u05, 6: u06, 7: u07, 8: u08, 9: u09, 10: u10, 11: u11, 12: u12 }; export const LAST = Math.max(...Object.keys(LEVELS));
+import u01 from './u01.js'; import u02 from './u02.js'; import u03 from './u03.js'; import u04 from './u04.js'; import u05 from './u05.js'; import u06 from './u06.js'; import u07 from './u07.js'; import u08 from './u08.js'; import u09 from './u09.js'; import u10 from './u10.js'; import u11 from './u11.js'; import u12 from './u12.js'; import u13 from './u13.js'; import u14 from './u14.js'; import u15 from './u15.js';
+export const LEVELS = { 1: u01, 2: u02, 3: u03, 4: u04, 5: u05, 6: u06, 7: u07, 8: u08, 9: u09, 10: u10, 11: u11, 12: u12, 13: u13, 14: u14, 15: u15 }; export const LAST = Math.max(...Object.keys(LEVELS));
 for (const [id, L] of Object.entries(LEVELS)) { L.unit = +id; L.u = UNITS[id - 1]; L.pilot = PILOT.find((p) => p.unit === +id); L.beats = L.make(L.u, L.pilot); L.beats.forEach((b, i) => { b.i = i; b.id = `u${id}-${b.id || b.t + i}`; }); }
 // 目录按章分：只算已经做好的组，一章最多十组
 export const PARTS = CHAPTERS.map((c) => ({ ...c, units: Object.values(LEVELS).filter((L) => L.unit >= c.first && L.unit <= c.last) })).filter((c) => c.units.length);

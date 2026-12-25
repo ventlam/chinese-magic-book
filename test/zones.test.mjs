@@ -14,7 +14,7 @@ const { BIRD } = await import('../site/js/actors.js');
 const { lake } = await import('../site/js/lang.js');
 const { whyOff } = await import('../site/js/game.js');
 const U3 = (await import('../site/js/levels/u03.js')).default;
-const MORE = {}; for (const n of ['river', 'shop']) MORE[n] = (await import(`../site/js/scenes/${n}.js`)).build();
+const MORE = {}; for (const n of ['river', 'shop', 'yard', 'pond', 'cloud']) MORE[n] = (await import(`../site/js/scenes/${n}.js`)).build();
 const S = {}; for (const n of ['lake', 'rooms', 'street']) S[n] = (await import(`../site/js/scenes/${n}.js`)).build();
 
 const st = Object.create(Stage.prototype); st.cam = new T.PerspectiveCamera(24, 1, .1, 900); st.t = 0;
@@ -74,7 +74,7 @@ test('每种屏幕上，里和外、水上和水里的圈都不叠在一起', ()
 });
 
 test('过河和点心铺：一张纸条里要用的几个圈，在每种屏幕上都分得开，也都够大', () => {
-  const near = (n, w, h) => view(w, h, { put: MORE[n].box.near, putTall: MORE[n].box.tall }), R = MORE.river.area, sets = [['river', [R.bridge, R.boat, R.cart]], ['river', [R.near, R.far]], ['river', [R.ford, R.bridge, R.road]], ['shop', MORE.shop.room]];
+  const near = (n, w, h) => view(w, h, { put: MORE[n].box.near, putTall: MORE[n].box.tall }), R = MORE.river.area, sets = [['river', [R.bridge, R.boat, R.cart]], ['river', [R.near, R.far]], ['river', [R.ford, R.bridge, R.road]], ['shop', MORE.shop.room], ['yard', ['dad', 'mum', 'cat', 'dog'].map((k) => MORE.yard.area[k])], ['yard', ['big', 'small', 'tree'].map((k) => MORE.yard.area[k])], ['pond', ['river', 'bridge', 'hill', 'home'].map((k) => MORE.pond.area[k])], ['cloud', ['left', 'mid', 'right'].map((k) => MORE.cloud.area[k])], ['cloud', ['tree-front', 'tree-back', 'stone-top', 'stone-side'].map((k) => MORE.cloud.area[k])]];
   for (const [w, h] of SCREENS) for (const [n, l] of sets) {
     near(n, w, h); const o = l.map((r) => outline(r, (v) => st.screen(v)));
     o.forEach((p, i) => { assert.ok(p.w > 40 && p.h > 26, `${n} ${w}x${h} 第 ${i + 1} 个圈只有 ${Math.round(p.w)}x${Math.round(p.h)}`); o.slice(i + 1).forEach((q, j) => { const away = Math.max(Math.abs(p.x - q.x) - (p.w + q.w) / 2, Math.abs(p.y - q.y) - (p.h + q.h) / 2); assert.ok(away > -8, `${n} ${w}x${h} 第 ${i + 1} 个和第 ${i + j + 2} 个叠了 ${Math.round(-away)}`); }); });

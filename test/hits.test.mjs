@@ -55,8 +55,8 @@ test('木偶跳舞：点到眼睛就算眼睛，点到嘴就算嘴，很小的�
 });
 
 test('要孩子去点的画，按钮的大小都照着画量，不写死', () => {
-  // 这几个不用量：窗纸和门牌点了只是响一声，头像自己就是按钮，石板自己有四块，圆圈只是指个地方（整只耳朵、整个头另外量过），飞机、月亮想的样子就画在按钮里
-  const FREE = ['shade', 'halves', 'seat', 'slabs', 'part', 'plane', 'bub'], dir = new URL('../site/js/', import.meta.url), bad = [], css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8');
+  // 这几个不用量：窗纸和门牌点了只是响一声，头像自己就是按钮，石板自己有四块，圆圈只是指个地方（整只耳朵、整个头另外量过），飞机、月亮想的样子就画在按钮里，赛跑时点的是左右两大片
+  const FREE = ['shade', 'halves', 'seat', 'slabs', 'part', 'plane', 'bub', 'lanec'], dir = new URL('../site/js/', import.meta.url), bad = [], css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8');
   for (const f of readdirSync(dir).filter((x) => /^(games\d*|flight)\.js$/.test(x))) { const s = readFileSync(new URL(f, dir), 'utf8');
     for (let i = s.indexOf('ui.tag({'); i >= 0; i = s.indexOf('ui.tag({', i + 8)) { let j = i + 7, d = 0; do { if ('({['.includes(s[j])) d++; if (')}]'.includes(s[j])) d--; j++; } while (d); const t = s.slice(i, j), cls = t.match(/cls: '([^']+)/)?.[1] || '', first = cls.split(' ');
       if (!/\bon:/.test(t) || first.some((c) => FREE.includes(c))) continue; const letter = /html: `<b/.test(t); if (!letter && !/\bof:/.test(t)) bad.push(`${f} ${cls}`);
