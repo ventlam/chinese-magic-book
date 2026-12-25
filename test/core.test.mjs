@@ -197,3 +197,9 @@ test('index.html 引用的本地文件都存在', () => {
   for (const [, path] of html.matchAll(/(?:href|src)="([^"#:]+)"/g))
     assert.ok(existsSync(new URL(path, root)), path);
 });
+
+test('目录按章翻：做好的每一组都在，只出现一次，一章最多十组，章名和课程里的一样', async () => {
+  const { PARTS, LEVELS } = await import('../site/js/levels/index.js'), { CHAPTERS } = await import('../site/js/course.js');
+  assert.deepEqual(PARTS.flatMap((c) => c.units.map((L) => L.unit)), Object.keys(LEVELS).map(Number)); assert.ok(PARTS.every((c) => c.units.length <= 10 && c.units.every((L) => L.unit >= c.first && L.unit <= c.last)));
+  assert.deepEqual(PARTS.map((c) => c.title), CHAPTERS.slice(0, PARTS.length).map((c) => c.title));
+});
