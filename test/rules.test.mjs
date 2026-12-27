@@ -1,8 +1,9 @@
 // 第十六到第十八站的小游戏：箱子堆得稳，连连看连得对，管子接得通，牌子和猜谜的话只有一个答案
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pile, HEAP, heapSay, EAT, eatSay, PEN, joinPath, turnPipe, flow, CHAIN, NAMES, HUES, RULE, allows, HINTS, riddle, SPOKEN2 } from '../site/js/measure.js';
+import { pile, HEAP, heapSay, EAT, eatSay, eatWaves, PEN, joinPath, turnPipe, flow, CHAIN, pickChains, NAMES, HUES, RULE, allows, HINTS, riddle, SPOKEN2 } from '../site/js/measure.js';
 import { ORDER } from '../site/js/course.js';
+import { LEVELS } from '../site/js/levels/index.js';
 
 const sub = (a, b) => { let k = 0; for (const c of b) if (c === a[k]) k++; return k === a.length; }; // a 里的字按先后都在 b 里
 const han = (t) => [...t].filter((c) => /[\u4e00-\u9fff]/.test(c));
@@ -36,6 +37,21 @@ test('传声筒：转四下回到原样；两边的口对上了才流得过去',
 
 test('学说话：每次多说一点，前面说过的都还在', () => {
   for (const l of CHAIN) l.forEach((t, i) => { if (i) assert.ok(han(t).length > han(l[i - 1]).length && sub(han(l[i - 1]), han(t)), t); });
+});
+
+// 玩到这个小游戏的时候，哪些字已经教过了
+const taughtAt = (u, t) => { const l = LEVELS[u].beats, ok = new Set(ORDER.slice(0, (u - 1) * 10)); l.slice(0, l.findIndex((b) => b.t === t)).forEach((b) => b.new && [...b.new].forEach((c) => ok.add(c))); return (c) => ok.has(c); };
+
+test('学说话：第一局和接着再来的几局，都只说教过的字；字都学完了，每一整句都说得到', () => {
+  const ok = taughtAt(18, 'echo'), flip = (l) => [...l].sort(() => Math.random() - .5); assert.ok(ok('答') && !ok('可') && !ok('哪'));
+  for (let n = 0; n < 60; n++) { let seen = [], last = []; for (const hard of [0, 1, 2, 3, 3, 3]) { const o = pickChains(hard, ok, seen, flip); seen = o.seen; assert.equal(new Set(o.use.map((x) => x.id)).size, 2); for (const { l } of o.use) { assert.ok(l.length > 2); for (const t of l) assert.deepEqual(han(t).filter((c) => !ok(c)), [], t); } if (hard < 2) { assert.ok(!o.use.some((x) => last.includes(x.id)), '接着再来，换两串没说过的'); last = o.use.map((x) => x.id); } } }
+  const first = pickChains(0, ok, [], flip).use.flatMap((o) => han(o.l.at(-1))); for (const c of '答怎么') assert.ok(first.includes(c), c);
+  let seen = pickChains(0, ok, [], flip).seen; const said = new Set(); for (let n = 0; n < 3; n++) { const o = pickChains(1, () => true, seen, flip); seen = o.seen; o.use.forEach((x) => said.add(x.l.at(-1))); } assert.deepEqual([...said].sort(), CHAIN.map((l) => l.at(-1)).sort());
+});
+
+test('喂书包：“纸”和“画”没教的时候，条子上只有书和笔；教过了就都有', () => {
+  const ok = taughtAt(17, 'gobble'); assert.ok(ok('笔') && !ok('纸') && !ok('画'));
+  for (const hard of [0, 1, 2, 3]) { for (const [f, all] of [[ok, false], [() => true, true]]) { const l = eatWaves(hard, f); assert.equal(l.length, 5); for (const w of l) { assert.ok(w.every(([k, n]) => EAT[k] && n >= 1 && n <= 3) && new Set(w.map(([k]) => k)).size === w.length); assert.deepEqual(han(eatSay(w)).filter((c) => !f(c)), [], eatSay(w)); } assert.equal(l.flat().some(([k]) => k === 'paper'), all); assert.equal(l.flat().some(([k]) => k === 'picture'), all); } }
 });
 
 test('看门人：每块牌子都有人可以进、有人不可以进，念的跟判的一样', () => {
