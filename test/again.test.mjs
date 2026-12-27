@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const page = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : page(), apply: page, construct: page, set: () => true });
 Object.assign(globalThis, { location: { search: '', protocol: 'http:', hash: '' }, document: page(), matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, removeEventListener() {}, innerWidth: 1000, innerHeight: 700, devicePixelRatio: 1, requestAnimationFrame() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
-const { NUM, needOf, SHAPE, UNIT, PACK, CLAW, CATCH, ORDERED, THING, phrase, STEPS, HIDES, GOALS, CLUES, FALL, digAt } = await import('../site/js/measure.js');
+const { NUM, needOf, SHAPE, UNIT, PACK, CLAW, CATCH, ORDERED, THING, phrase, STEPS, HIDES, GOALS, CLUES, FALL, digAt, SPOKEN2 } = await import('../site/js/measure.js');
 const { LEVELS } = await import('../site/js/levels/index.js');
 const { GAMES13 } = await import('../site/js/games13.js');
 const { BUB } = await import('../site/js/games14.js');
@@ -35,6 +35,7 @@ test('玩到这一组的时候，要念的词句都已经装好，不会等到�
   const late = (u, l) => [...new Set(l.flatMap(clauses))].filter((t) => !(at[t] <= u)).map((t) => `第 ${u} 组 ${t}`);
   assert.deepEqual(late(13, [...Object.keys(THING).map((k) => phrase(k)), ...ORDERED, ...PACK.map((q) => q.t)]), []);
   assert.deepEqual(late(15, [STEPS, HIDES.row, HIDES.shelf, GOALS, CLUES].flatMap((o) => Object.values(o))), []);
+  for (const [u, f] of Object.entries(SPOKEN2)) assert.deepEqual(late(+u, f()), []);
   for (const L of Object.values(LEVELS)) assert.deepEqual(late(L.unit, [...L.pool(), ...Object.values(L.meet).map((m) => m.word), ...Object.entries(L.gaps || {}).flatMap(([c, g]) => g.map(([t]) => t.replace('□', c))), ...L.beats.flatMap((b) => [b.text, b.from, b.to, ...(b.texts || []), ...(b.any || []), ...(b.spare || []), ...(b.words || []), ...(b.says || [])]).filter((t) => typeof t === 'string')]), [], L.title);
 });
 
@@ -79,9 +80,9 @@ test('台上能点的东西，手指从它身上按下去也能一直拖，浏�
   for (const c of ['beastc', 'bubc', 'fallc', 'fruitc', 'clawc', 'ballc', 'heapc']) for (const m of css.matchAll(new RegExp(`\\.tag\\.${c}[^{},]*\\{([^}]*)\\}`, 'g'))) assert.doesNotMatch(m[1], /touch-action/, c);
 });
 
-test('能再玩一局的小游戏，再来的时候真的会变：前三组每一关都有一个，玩法里认得“第几局”', async () => {
+test('能再玩一局的小游戏，再来的时候真的会变：每一关都有一个，玩法里认得“第几局”', async () => {
   const { Game } = await import('../site/js/game.js');
-  for (const u of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
+  for (const u of Object.keys(LEVELS)) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
 });
 
 test('月亮跑过来：四种挡路的东西，头一次遇到都有一句话说明，图也都有', async () => {

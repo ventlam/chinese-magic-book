@@ -2,8 +2,12 @@
 import json,os,subprocess,numpy as np,parselmouth,base64,sys
 from parselmouth.praat import call
 SR=24000;D='/home/user/zw/dl/syl/'
-R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花木树林草地白红黄绿蓝他她它们叫个见吗把跑跳坐站出进前后到牛马羊车船河过桥石路吃喝奶米饭瓜果桃苹蛋多少几四五六七八九十双条棵朵片块本张支鸡鸭兔虫青蛙龙尾巴长左右边面中间旁方位往','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1 mu4 shu4 lin2 cao3 di4 bai2 hong2 huang2 lv4 lan2 ta1 ta1 ta1 men5 jiao4 ge4 jian4 ma5 ba3 pao3 tiao4 zuo4 zhan4 chu1 jin4 qian2 hou4 dao4 niu2 ma3 yang2 che1 chuan2 he2 guo4 qiao2 shi2 lu4 chi1 he1 nai3 mi3 fan4 gua1 guo3 tao2 ping2 dan4 duo1 shao3 ji3 si4 wu3 liu4 qi1 ba1 jiu3 shi2 shuang1 tiao2 ke1 duo3 pian4 kuai4 ben3 zhang1 zhi1 ji1 ya1 tu4 chong2 qing1 wa1 long2 wei3 ba1 chang2 zuo3 you4 bian1 mian4 zhong1 jian1 pang2 fang1 wei4 wang3'.split()))
+R=dict(zip('开门灯关我你来去大小在上下里外有猫狗看口一二三只鸟飞水鱼了不给两先因为却走是这那谁的手子头眼耳爸妈家人好爱和也回说天日月星云雨风山火花木树林草地白红黄绿蓝他她它们叫个见吗把跑跳坐站出进前后到牛马羊车船河过桥石路吃喝奶米饭瓜果桃苹蛋多少几四五六七八九十双条棵朵片块本张支鸡鸭兔虫青蛙龙尾巴长左右边面中间旁方位往找拿放拉推动住起又再书包笔纸画写字读学同听问话答怎么哪呢可以','kai1 men2 deng1 guan1 wo3 ni3 lai2 qu4 da4 xiao3 zai4 shang4 xia4 li3 wai4 you3 mao1 gou3 kan4 kou3 yi1 er4 san1 zhi1 niao3 fei1 shui3 yu2 le5 bu4 gei3 liang3 xian1 yin1 wei4 que4 zou3 shi4 zhe4 na4 shui2 de5 shou3 zi5 tou2 yan3 er3 ba4 ma1 jia1 ren2 hao3 ai4 he2 ye3 hui2 shuo1 tian1 ri4 yue4 xing1 yun2 yu3 feng1 shan1 huo3 hua1 mu4 shu4 lin2 cao3 di4 bai2 hong2 huang2 lv4 lan2 ta1 ta1 ta1 men5 jiao4 ge4 jian4 ma5 ba3 pao3 tiao4 zuo4 zhan4 chu1 jin4 qian2 hou4 dao4 niu2 ma3 yang2 che1 chuan2 he2 guo4 qiao2 shi2 lu4 chi1 he1 nai3 mi3 fan4 gua1 guo3 tao2 ping2 dan4 duo1 shao3 ji3 si4 wu3 liu4 qi1 ba1 jiu3 shi2 shuang1 tiao2 ke1 duo3 pian4 kuai4 ben3 zhang1 zhi1 ji1 ya1 tu4 chong2 qing1 wa1 long2 wei3 ba1 chang2 zuo3 you4 bian1 mian4 zhong1 jian1 pang2 fang1 wei4 wang3 zhao3 na2 fang4 la1 tui1 dong4 zhu4 qi3 you4 zai4 shu1 bao1 bi3 zhi3 hua4 xie3 zi4 du2 xue2 tong2 ting1 wen4 hua4 da2 zen3 me5 na3 ne5 ke3 yi3'.split()))
 SPEC={'看门':'kan1 men2','只有':'zhi3 you3'}
+# 第十六到第十八组：“找一找”中间那个“一”念轻声；“只有”念 zhǐ
+SPEC.update({'找一找'+w:'zhao3 yi5 zhao3 '+p for w,p in [('木头','mu4 tou5'),('石头','shi2 tou5'),('苹果','ping2 guo3'),('桃子','tao2 zi5'),('鸡蛋','ji1 dan4'),('小船','xiao3 chuan2'),('小车','xiao3 che1'),('小鱼','xiao3 yu2')]})
+SPEC.update({'写一写':'xie3 yi5 xie3','问一问':'wen4 yi5 wen4','听一听':'ting1 yi5 ting1','哪里':'na2 li5','去哪里':'qu4 na2 li5','你们去哪里':'ni3 men5 qu4 na2 li5','你们去哪里呢':'ni3 men5 qu4 na2 li5 ne5'})
+SPEC.update({'只有'+w+'可以进来':'zhi2 you3 '+p+' ke2 yi3 jin4 lai2' for w,p in [('小鸟','xiao2 niao3'),('小猫','xiao3 mao1'),('小狗','xiao2 gou3'),('小兔','xiao3 tu4'),('小鸭','xiao3 ya1'),('小羊','xiao3 yang2'),('白的','bai2 de5'),('黄的','huang2 de5'),('红的','hong2 de5'),('蓝的','lan2 de5'),('小猫和小狗','xiao3 mao1 he2 xiao2 gou3')]})
 # 第十三组：玩的时候念出来的东西，有些字还没教，读音写在这里
 SPEC.update({'一条围巾':'yi4 tiao2 wei2 jin1','一条绳子':'yi4 tiao2 sheng2 zi5','一双袜子':'yi4 shuang1 wa4 zi5','一双鞋':'yi4 shuang1 xie2','一双手套':'yi4 shuang1 shou3 tao4','一双筷子':'yi4 shuang1 kuai4 zi5','一棵白菜':'yi4 ke1 bai2 cai4','一片叶子':'yi2 pian4 ye4 zi5','一片面包':'yi2 pian4 mian4 bao1','一块蛋糕':'yi2 kuai4 dan4 gao1','一块积木':'yi2 kuai4 ji1 mu4','一本书':'yi4 ben3 shu1','一张纸':'yi4 zhang1 zhi3','一张画':'yi4 zhang1 hua4','一支笔':'yi4 zhi1 bi3','一支蜡烛':'yi4 zhi1 la4 zhu2','一个球':'yi2 ge4 qiu2'})
 # 轻声：第二个字念得又短又轻
@@ -35,9 +39,9 @@ def ensure(f):
     if os.path.exists(D+f+'.wav'):return
     open(D+f+'.mp3','wb').write(TG.extractfile(f'package/mp3/{f}.mp3').read());subprocess.run(['ffmpeg','-v','error','-y','-i',D+f+'.mp3','-af','highpass=f=70','-ac','1','-ar','24000',D+f+'.wav'],check=True)
 def wav(s,mid=False):
-    f={'li5':'li3','zi5':'zi3','men5':'men2','lv4':'luu4'}.get(s,s);ensure(f);x=parselmouth.Sound(D+f+'.wav');y=x.values[0].copy();e=np.convolve(np.abs(y),np.ones(240)/240,'same');m=e.max();ix=np.where(e>m*(.035 if s[-1]!='3' else .05))[0];iz=np.where(e>m*(.2 if mid else .07))[0];a=max(0,ix[0]-int(.012*SR));b=min(len(y),(iz[-1] if mid is not None else ix[-1])+int(.02*SR));return y[a:b]
+    f={'li5':'li3','zi5':'zi3','men5':'men2','me5':'me4','lv4':'luu4'}.get(s,s);ensure(f);x=parselmouth.Sound(D+f+'.wav');y=x.values[0].copy();e=np.convolve(np.abs(y),np.ones(240)/240,'same');m=e.max();ix=np.where(e>m*(.035 if s[-1]!='3' else .05))[0];iz=np.where(e>m*(.2 if mid else .07))[0];a=max(0,ix[0]-int(.012*SR));b=min(len(y),(iz[-1] if mid is not None else ix[-1])+int(.02*SR));return y[a:b]
 def full(s):
-    y=wav(s,None);y=y[:int(len(y)*.6)] if s=='men5' else y          # “们”念轻声，短一点
+    y=wav(s,None);y=y[:int(len(y)*.6)] if s in('men5','me5') else y          # “们”念轻声，短一点
     y=y/np.sqrt((y[np.abs(y)>np.abs(y).max()*.1]**2).mean())*.13;n=int(.008*SR);y[:n]*=np.linspace(0,1,n);n=int(.05*SR);y[-n:]*=np.linspace(1,0,n);return np.clip(y,-.95,.95)
 LONG=('x','sh','zh','q','k','s','f')
 def contour(s,prev,last):
