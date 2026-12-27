@@ -49,6 +49,8 @@ export const heapSay = (v, k) => v === '找' ? `找一找${HEAP[k]}。` : v === 
 // 书包想吃的
 export const EAT = { book: '本书', pen: '支笔', paper: '张纸', picture: '张画' }, NUMS = ['', '一', '两', '三', '四'];
 export const eatSay = (l) => '给我' + l.map(([k, n]) => NUMS[n] + EAT[k]).join('，') + '。';
+// 一局五张条子。“纸”和“画”下一关才教，没学过就只要书和笔；ok(字) 说这个字学过没有
+export const eatWaves = (hard, ok) => ok('纸') && ok('画') ? (hard ? [[['book', 2], ['pen', 1]], [['picture', 1], ['paper', 2]], [['pen', 3], ['picture', 2]], [['paper', 1], ['book', 3]], [['picture', 3], ['pen', 2]]] : [[['book', 1]], [['pen', 2]], [['book', 2], ['paper', 1]], [['picture', 2], ['pen', 1]], [['paper', 3], ['book', 1]]]) : (hard ? [[['book', 2], ['pen', 1]], [['pen', 3], ['book', 1]], [['book', 3], ['pen', 2]], [['pen', 1], ['book', 3]], [['book', 2], ['pen', 3]]] : [[['book', 1]], [['pen', 2]], [['book', 2], ['pen', 1]], [['pen', 3], ['book', 1]], [['book', 3], ['pen', 2]]]);
 // 神笔：要画的、要写的
 export const PEN = { moon: { write: '写“月”字。', c: '月' }, cloud: { draw: '画白云。', write: '写“云”字。', c: '云' }, hill: { draw: '画大山。', write: '写“山”字。', c: '山' }, tree: { draw: '画大树。', write: '写“木”字。', c: '木' }, sun: { draw: '画日出。', write: '写“日”字。', c: '日' }, star: { draw: '画星星。', c: '星' }, fish: { draw: '画小鱼。', c: '鱼' }, flower: { draw: '画红花。', c: '花' }, bird: { draw: '画小鸟。', c: '鸟' } };
 // 荡绳子：几根绳子挂在哪儿、多长、荡多开，手离牌子多近算够得着
@@ -60,6 +62,9 @@ export const turnPipe = (m) => ((m << 1) & 15) | (m >> 3);
 export const flow = (g, from) => { const R = g.length, C = g[0].length, D = [[-1, 0, 1, 4], [0, 1, 2, 8], [1, 0, 4, 1], [0, -1, 8, 2]], seen = new Set(), q = []; if (g[from][0] & 8) { seen.add(from + ',0'); q.push([from, 0]); } while (q.length) { const [r, c] = q.shift(); for (const [dr, dc, a, z] of D) { const y = r + dr, x = c + dc; if (y < 0 || x < 0 || y >= R || x >= C || !(g[r][c] & a) || !(g[y][x] & z) || seen.has(y + ',' + x)) continue; seen.add(y + ',' + x); q.push([y, x]); } } return seen; };
 // 学说话：大门每次多说一两个字，慢慢说成一整句
 export const CHAIN = [['书', '看书', '我看书', '我可以看书', '我可以看书吗？'], ['话', '说话', '你说话', '我听你说话', '我可以听你说话吗？'], ['哪', '哪里', '去哪里', '你们去哪里', '你们去哪里呢？'], ['答', '回答', '回答我', '你怎么回答我', '你怎么不回答我呢？'], ['学', '学画画', '我学画画', '我们学画画', '我们可以学画画吗？'], ['车', '坐车', '我坐车', '我可以坐车', '我可以坐车回家吗？']];
+// 每串话只说到学过的字为止，说不满三句的先不说。头一回说“听、话、答、怎、么”这几个新学的字，再来几局挑没说过的；key 记下说过哪一串、说到了哪儿
+const chainsOf = (ok) => CHAIN.map((l, id) => { const t = l.filter((x) => [...x].every((c) => !/[\u4e00-\u9fff]/.test(c) || ok(c))); return { id, l: t, key: t.length < l.length ? id + '/' + t.length : id }; }).filter((o) => o.l.length > 2);
+export const pickChains = (hard, ok, seen, mix) => { const can = chainsOf(ok), fresh = can.filter((o) => !seen.includes(o.key)), renew = fresh.length < 2, use = (hard ? mix(renew ? can : fresh) : [1, 3, 4, 0, 5, 2].map((i) => can.find((o) => o.id === i)).filter(Boolean)).slice(0, 2); return { use, seen: [...(renew ? [] : seen), ...use.map((o) => o.key)] }; };
 // 看门人：牌子上的话，和它说的是不是真的管这一位
 export const NAMES = { cat: '小猫', dog: '小狗', rabbit: '小兔', duck: '小鸭', chick: '小鸡', bird: '小鸟', sheep: '小羊', cow: '小牛', horse: '小马', dragon: '小龙', fish: '小鱼' }, HUES = { white: '白', yellow: '黄', blue: '蓝', red: '红', green: '绿' };
 export const RULE = [...['bird', 'cat', 'dog', 'rabbit', 'duck', 'sheep'].flatMap((k) => [{ say: `只有${NAMES[k]}可以进来。`, kind: k, only: true }, { say: `${NAMES[k]}不可以进来。`, kind: k, only: false }]), ...['white', 'yellow', 'red', 'blue'].flatMap((c) => [{ say: `只有${HUES[c]}的可以进来。`, hue: c, only: true }, { say: `${HUES[c]}的不可以进来。`, hue: c, only: false }]), { say: '只有小猫和小狗可以进来。', kinds: ['cat', 'dog'], only: true }, { say: '小鸟和小鸭不可以进来。', kinds: ['bird', 'duck'], only: false }];

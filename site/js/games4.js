@@ -23,8 +23,8 @@ export const POP = { z: 2.05, edge: .92, palm: { s: 1.35, up: 1.8, low: .1 }, he
 export const PART_K = { 头: 'head', 眼: 'eye', 耳: 'ear', 手: 'hand', 口: 'mouth' };
 export const limbs = (pu, cs) => [['耳', -1], ['耳', 1], ['头', 0], ['手', -1], ['手', 1], ['眼', -1], ['眼', 1], ['口', 0]].filter(([c]) => cs.includes(c)).map(([c, side]) => ({ c, side, cls: 'birdhit' + (c === '手' ? '' : ' round'), of: c === '口' ? pu.mouth : pu.on[PART_K[c]], over: '眼口'.includes(c) ? '脸' : c, pad: 4, min: 44 }));
 export const popUp = (w, n, avatar = 0) => { let g; if (w === 'palm') { const m = palm(n, avatar); m.scale.setScalar(POP.palm.s); g = group(m); } else { const a = pet(n, true); a.g.scale.setScalar(POP.head.s); a.face.set('joy'); a.tail.visible = false; g = a.g; } g.name = w + '-' + n; return g; };
-// 扔果子松手的那一刻算哪一刻：刚离开一眨眼、谁都没亮，算刚才亮的那一位；亮到另一位了，就是扔给另一位
-export const thrownAt = (side, t, litAt) => side(t) < 0 && t - litAt < .5 ? litAt : t;
+// 扔果子松手的那一刻算哪一刻：刚离开一眨眼（.15 秒）、谁都没亮，算刚才亮的那一位；亮到另一位了，就是扔给另一位；在水面上松手就掉进水里，重来
+export const thrownAt = (side, t, litAt) => side(t) < 0 && t - litAt < .15 ? litAt : t;
 export const GAMES4 = {
   // ---- 认影子：窗纸后面的影子慢慢变清楚，小牌子说的对不对 ----
   async shadow(b) {
