@@ -7,7 +7,7 @@ import * as S from './store.js';
 import * as Snd from './sound.js';
 import * as Pics from './pics.js';
 import { Game } from './game.js';
-import { LEVELS, LAST, PARTS, candidates, settle } from './levels/index.js';
+import { LEVELS, LAST, PARTS, candidates, settle, cn } from './levels/index.js';
 import { UNITS, CHARS, POLICY, readings, ORDER, chapterOf } from './course.js';
 import { plan as due } from './schedule.js';
 import { place, SUGGEST } from './start.js';
@@ -17,7 +17,7 @@ import { props } from './scenes/table.js';
 import * as Parent from './parent.js';
 import { COSTUMES, WEAR, dress, setWear, putOn, takeOff } from './actors.js';
 
-const snd = { ...Snd.snd, canNarrate: Snd.canNarrate }, CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八'];
+const snd = { ...Snd.snd, canNarrate: Snd.canNarrate };
 class App {
   constructor() { this.snd = snd; this.framed = (() => { try { return self !== top; } catch { return true; } })(); this.st = new Stage($('#c')); this.st.snd = snd; this.ui = new UI(this.st, snd); Pics.init(this.st.r); this.p = S.active(); this.g = null; $('#out').onclick = () => this.leave(); $('#again').onclick = () => this.g?.repeat(); $('#c').addEventListener('pointerdown', (e) => this.g?.poke(e.clientX, e.clientY)); addEventListener('pointerdown', () => Snd.unlock(), true); addEventListener('keydown', (e) => { Snd.unlock(); if (e.key === 'Escape' && !e.repeat && !e.defaultPrevented && !$('#dlg').open) { if (!$('#over').hidden) this.home(); else if (this.g) this.leave(); } }); }
   apply() { const s = this.p?.settings || {}; Snd.setMusic(s.music !== false); Snd.setFx(s.fx !== false); motion.calm = !!s.calm || matchMedia('(prefers-reduced-motion: reduce)').matches; document.documentElement.classList.toggle('calm', !!s.calm); }
@@ -43,7 +43,7 @@ class App {
     const p = this.p, t = el('div', { class: 'toc' }), no = el('span', { class: 'no' }), name = el('h2'), more = () => { t.classList.toggle('more', t.scrollHeight - t.scrollTop - t.clientHeight > 10); t.classList.toggle('up', t.scrollTop > 10); }; let at = Math.max(0, PARTS.findIndex((c) => unit >= c.first && unit <= c.last));
     const line = (V) => { const ok = !!p.flags['unit-' + V.unit], open = V.unit <= p.pos.unit || ok || p.flags['unit-' + (V.unit - 1)]; const b = el('button', { disabled: !open, 'aria-current': V.unit === unit, on: { click: () => { snd.page(); this.view = V.unit; this.home(); } } }, el('span', { class: 't', textContent: V.u.title }), ok ? el('span', { class: 'mark seal', textContent: '演' }) : null, el('i'), el('span', { class: 'n', textContent: V.unit }), el('span', { class: 'z', textContent: V.u.chars })); return el('li', {}, b, V.unit === unit && did ? el('div', { class: 'rounds' }, V.acts.map((a, r) => { const past = !!p.flags[`r${V.unit}-${r}`] || V.unit < p.pos.unit || ok, now = V.unit === p.pos.unit && (V.beats[p.pos.beat]?.r ?? 9) >= r; return el('button', { class: past ? 'on' : '', disabled: !past && !now, textContent: r + 1, 'aria-label': `第 ${r + 1} 关，${a.name}`, title: a.name, on: { click: () => { snd.tap(); this.view = null; this.start({ unit: V.unit, again: r }); } } }); })) : null); };
     const turn = (d) => el('button', { class: 'turn' + (d < 0 ? ' prev' : ''), html: I.next, on: { click: () => { at += d; snd.page(); draw(d); t.show(); } } }), prev = turn(-1), next = turn(1), label = (b, c, w) => { b.disabled = !c; b.setAttribute('aria-label', c ? `${w}，${c.title}` : `没有${w}了`); };
-    const draw = (d = 0) => { const c = PARTS[at]; no.textContent = `第${CN[c.id]}章`; name.textContent = c.title; label(prev, PARTS[at - 1], '上一章'); label(next, PARTS[at + 1], '下一章'); t.replaceChildren(el('ol', { class: d > 0 ? 'fwd' : d < 0 ? 'bwd' : '' }, c.units.map(line))); };
+    const draw = (d = 0) => { const c = PARTS[at]; no.textContent = `第${cn(c.id)}章`; name.textContent = c.title; label(prev, PARTS[at - 1], '上一章'); label(next, PARTS[at + 1], '下一章'); t.replaceChildren(el('ol', { class: d > 0 ? 'fwd' : d < 0 ? 'bwd' : '' }, c.units.map(line))); };
     t.show = () => { const c = t.querySelector('[aria-current=true]')?.parentNode; t.scrollTop = c ? c.offsetTop - Math.max(0, (t.clientHeight - c.offsetHeight) / 2) : 0; more(); }; t.onscroll = more; draw(); return [el('div', { class: 'chap' }, prev, el('div', { 'aria-live': 'polite' }, no, name), next), t];
   }
   frame(slab) { const f = () => { if ($('#home').hidden) return; const r = slab.getBoundingClientRect(), tall = innerWidth <= 760 || innerWidth / innerHeight <= .8; this.st.pad = tall ? { t: 58, b: innerHeight - r.top + 6, l: 0, r: 0 } : { t: 34, b: 20, l: r.right + 6, r: 6 }; this.st.look(tall ? [-7.4, 7.4, -.9, 4.9, -4.6, 5.0] : [-8.0, 8.0, -1, 5.0, -5.2, 5.4], tall ? .5 : .6); }; f(); removeEventListener('resize', this._f); this._f = f; addEventListener('resize', f); document.fonts?.ready.then(f); }

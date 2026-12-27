@@ -20,3 +20,5 @@ export function settle(pos) {
   const o = { ...pos }; if (o.v !== 3) { const cut = { 1: o.v === 2 ? null : [10, 21, 33, 39], 2: [11, 24, 38, 44], 3: [10, 21, 33, 38] }[o.unit]; if (cut && o.beat) { const r = cut.findIndex((n) => o.beat < n), B = LEVELS[o.unit].beats; o.beat = r < 0 ? B.length : B.findIndex((b) => b.r === r); } o.v = 3; }
   return o.unit < LAST && o.beat >= LEVELS[o.unit].beats.length ? { unit: o.unit + 1, beat: 0, v: 3 } : o;
 }
+// 第几站、第几章用的数字，一到一百
+export const cn = (n) => { if (n === 100) return '一百'; const D = '一二三四五六七八九', t = Math.floor(n / 10), u = n % 10; return (t > 1 ? D[t - 1] : '') + (t ? '十' : '') + (u ? D[u - 1] : ''); };

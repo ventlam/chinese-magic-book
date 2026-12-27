@@ -51,6 +51,8 @@ export const EAT = { book: '本书', pen: '支笔', paper: '张纸', picture: '�
 export const eatSay = (l) => '给我' + l.map(([k, n]) => NUMS[n] + EAT[k]).join('，') + '。';
 // 神笔：要画的、要写的
 export const PEN = { moon: { write: '写“月”字。', c: '月' }, cloud: { draw: '画白云。', write: '写“云”字。', c: '云' }, hill: { draw: '画大山。', write: '写“山”字。', c: '山' }, tree: { draw: '画大树。', write: '写“木”字。', c: '木' }, sun: { draw: '画日出。', write: '写“日”字。', c: '日' }, star: { draw: '画星星。', c: '星' }, fish: { draw: '画小鱼。', c: '鱼' }, flower: { draw: '画红花。', c: '花' }, bird: { draw: '画小鸟。', c: '鸟' } };
+// 荡绳子：几根绳子挂在哪儿、多长、荡多开，手离牌子多近算够得着
+export const ROPES = { top: 5.35, x: -1.75, amp: .62, sway: .34, far: 1.35, 2: [[.35, 2.0], [1.25, 3.5]], 3: [[.2, 1.55], [1.5, 2.45], [.75, 3.6]], mine: (l) => Math.max(2.1, Math.min(2.7, l)), gap: ([x, y], [u, v]) => Math.hypot((x - u) * .8, (y - v) * .35) };
 // 连连看：两张牌中间能不能连上，最多拐两个弯。g[r][c] 有东西就是挡着，四周多出一圈空路
 export const joinPath = (g, a, b) => { const R = g.length, C = g[0].length, free = (r, c) => r >= -1 && r <= R && c >= -1 && c <= C && (r < 0 || c < 0 || r === R || c === C || !g[r][c]), D = [[0, 1], [1, 0], [0, -1], [-1, 0]], seen = {}, q = [{ r: a[0], c: a[1], d: -1, t: 0, p: [a] }]; while (q.length) { const o = q.shift(); for (let d = 0; d < 4; d++) { if (o.d >= 0 && (d + 2) % 4 === o.d) continue; const t = o.t + (o.d >= 0 && d !== o.d ? 1 : 0); if (t > 2) continue; const r = o.r + D[d][0], c = o.c + D[d][1], p = d === o.d ? [...o.p.slice(0, -1), [r, c]] : [...o.p, [r, c]]; if (r === b[0] && c === b[1]) return p; if (!free(r, c)) continue; const k = [r, c, d].join(); if ((seen[k] ?? 9) <= t) continue; seen[k] = t; q.push({ r, c, d, t, p }); } } return null; };
 // 传声筒：每块管子有几个口（上右下左 = 1 2 4 8），转一下就往右挪一位
