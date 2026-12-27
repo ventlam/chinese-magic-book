@@ -13,7 +13,7 @@ import * as yard from './scenes/yard.js'; import * as pond from './scenes/pond.j
 import { G, boulder } from './scenes/land.js';
 
 const bare = (k) => k.replace(/\d+$/, ''), ZOO = { chick, duck, rabbit, frog, bug: () => bug(0), dragon: () => dragon('green', 2) }, SIZE = { chick: 1.14, duck: 1.14, rabbit: 1.12, frog: 1.12, bug: 1.0, dragon: 1.0, dad: 1.14, mum: 1.08, man: 1.0 }, MEN = ['dad', 'mum', 'gran'];
-class Wild extends Out {
+export class Wild extends Out {
   ent(k) { const n = bare(k); if (this.ents[k]) return this.ents[k]; const a = ZOO[n] ? ZOO[n]() : /^dragon-/.test(n) ? dragon(n.slice(7), 3) : n === 'man' ? grown(MEN[(+k.slice(3) - 1) % 3]) : null; return a ? (this.ents[k] = this.reg(a)) : super.ent(k); }
   size(k) { return SIZE[bare(k)] || (/^dragon-/.test(k) ? 1.1 : super.size(k)); }
   call(a) { ({ chick: this.snd.tweet, duck: this.snd.quack, frog: this.snd.croak, rabbit: this.snd.jump, bug: this.snd.tick, dragon: this.snd.roar }[a.kind] || (() => super.call(a)))(); }

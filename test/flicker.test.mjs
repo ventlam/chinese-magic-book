@@ -20,7 +20,7 @@ test('贴纸片的时候，后贴的总是压在先贴的上面', () => {
   assert.deepEqual(look(m, [eye(0, .4, 24), eye(.3, .6, 24)]), []);
 });
 
-for (const n of ['door', 'rooms', 'lake', 'town', 'street', 'peak', 'grove', 'post', 'field', 'river', 'shop', 'feast', 'yard', 'pond', 'cloud']) test('舞台上没有会闪的地方：' + n, async () => {
+for (const n of ['door', 'rooms', 'lake', 'town', 'street', 'peak', 'grove', 'post', 'field', 'river', 'shop', 'feast', 'yard', 'pond', 'cloud', 'brook', 'school', 'oak']) test('舞台上没有会闪的地方：' + n, async () => {
   const { build } = await import(`../site/js/scenes/${n}.js`);
   for (const o of n === 'rooms' ? [undefined, { alt: true }] : [undefined]) assert.deepEqual(look(build(o).g, [eye(0, .42, 24), eye(.035, .42, 24), eye(-.035, .52, 24)]), []);
 });

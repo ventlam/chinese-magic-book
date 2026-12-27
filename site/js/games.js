@@ -6,7 +6,7 @@ import { E } from './stage.js';
 import { el, I, hold, busy } from './ui.js';
 import * as Pics from './pics.js';
 import * as S from './store.js';
-import { shuffle, pickOne } from './levels/index.js';
+import { shuffle, pickOne, cn } from './levels/index.js';
 import { wordFor, alike, BYPIC } from './words.js';
 import { blank, plain } from './games10.js';
 import { quick, lately, later } from './pace.js';
@@ -37,8 +37,8 @@ export const GAMES = {
   note1(c, ok, o) { if (ok && this.hardRun !== o.run) { this.hardRun = o.run; if (o.att === 1) this.hard = 0; else if ((o.hint || 0) >= 2) this.hard++; } this.log({ itemId: c, taskId: o.id, contextId: o.ctx, evidence: o.kind || 'meaning', result: ok ? 'ok' : 'no', attempt: o.att, hint: o.hint || 0, run: o.run, conf: ok ? undefined : o.conf }); },
 
   // ---- 每一关开头：要做什么，做到哪里算完 ----
-  intro(act, r) { return new Promise((done) => { const o = document.querySelector('#over'), n = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'], U = this.L; o.className = 'soft'; o.hidden = false; const go = el('button', { class: 'play go', html: I.play + '<span>出发</span>', on: { click: () => { go.disabled = true; this.snd.tap(); this.snd.hush(); o.hidden = true; o.className = ''; done(); } } });
-    o.replaceChildren(el('div', { class: 'sheet act' }, el('span', { class: 'eyebrow', textContent: `第${n[this.unit - 1]}站　${U.u.title}` }), el('h2', { textContent: `第${n[r]}关　${act.name}` }), this.ui.route(U.acts, r, this.unit), el('p', { class: 'goal', textContent: act.goal }), el('div', { class: 'row' }, go))); this.last = act.goal; this.snd.narrate(act.goal); }); },
+  intro(act, r) { return new Promise((done) => { const o = document.querySelector('#over'), U = this.L; o.className = 'soft'; o.hidden = false; const go = el('button', { class: 'play go', html: I.play + '<span>出发</span>', on: { click: () => { go.disabled = true; this.snd.tap(); this.snd.hush(); o.hidden = true; o.className = ''; done(); } } });
+    o.replaceChildren(el('div', { class: 'sheet act' }, el('span', { class: 'eyebrow', textContent: `第${cn(this.unit)}站　${U.u.title}` }), el('h2', { textContent: `第${cn(r + 1)}关　${act.name}` }), this.ui.route(U.acts, r, this.unit), el('p', { class: 'goal', textContent: act.goal }), el('div', { class: 'row' }, go))); this.last = act.goal; this.snd.narrate(act.goal); }); },
 
   // ---- 门推不开，灯点不亮：先听懂，再知道要去找字 ----
   async try(b) {

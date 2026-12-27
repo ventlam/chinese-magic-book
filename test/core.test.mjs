@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { TPL, slotsOf, textOf, encode, decode } from '../site/js/share.js';
 import { GAP, fresh, introduce, attempt, slipBack } from '../site/js/schedule.js';
-import { LANG, LEVELS, LAST, settle, spread } from '../site/js/levels/index.js';
+import { LANG, LEVELS, LAST, settle, spread, cn } from '../site/js/levels/index.js';
 import { deciders } from '../site/js/lang.js';
 import { CHARS, ORDER, UNITS } from '../site/js/course.js';
 import { ALLWORDS } from '../site/js/words.js';
@@ -72,13 +72,19 @@ test('关卡用到的字和词都有录音', async () => {
   );
 });
 
-test('十五组关卡接着课程表往下排，每组四关，十个新字各教一次', () => {
-  assert.equal(LAST, 15);
+test('十八组关卡接着课程表往下排，每组四关，十个新字各教一次', () => {
+  assert.equal(LAST, 18);
   for (const level of Object.values(LEVELS)) {
     assert.equal(level.acts.length, 4, level.title);
     const taught = level.beats.map((b) => b.new || '').join('');
     assert.deepEqual([...taught].sort(), [...UNITS[level.unit - 1].chars].sort());
   }
+});
+
+test('第几站的数字，一百组都写得出来，封面和目录用的是同一处', () => {
+  assert.deepEqual([1, 9, 10, 11, 15, 16, 18, 20, 21, 99, 100].map(cn), ['一', '九', '十', '十一', '十五', '十六', '十八', '二十', '二十一', '九十九', '一百']);
+  assert.equal(new Set(UNITS.map((_, i) => cn(i + 1)).filter((t) => /^[一二三四五六七八九十百]+$/.test(t))).size, UNITS.length);
+  for (const f of ['games.js', 'app.js']) { const s = readFileSync(new URL('../site/js/' + f, import.meta.url), 'utf8'); assert.match(s, /第\$\{cn\(/, f); assert.doesNotMatch(s, /'十四', '十五'/, f); }
 });
 
 test('教到的每个字都有立体字的轮廓', async () => {

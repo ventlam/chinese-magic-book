@@ -56,7 +56,7 @@ const shown = (L) => {
 
 const load = async (kind, groups) => Object.assign({}, ...(await Promise.all(groups.map((i) => import(`../site/data/${kind}${i}.js`)))).map((m) => m.default));
 
-test('十五组里没有说不通的句子', () => {
+test('十八组里没有说不通的句子', () => {
   for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => same(t) || ODD.some((r) => r.test(t))), [], L.title);
 });
 
@@ -66,12 +66,12 @@ test('词卡、字盒里的词和课程里的例句，也要像平常说的话',
 });
 
 test('“里”只跟着装得下东西的地方说；旁白也不说“在门里”', async () => {
-  for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => /里/.test(t) && !/^(里|里外)$/.test(t) && [...t.matchAll(/(.)里/g)].some((m) => !'水家林云这那'.includes(m[1]))), [], L.title);
+  for (const L of Object.values(LEVELS)) assert.deepEqual(shown(L).filter((t) => /里/.test(t) && !/^(里|里外)$/.test(t) && [...t.matchAll(/(.)里/g)].some((m) => !'水家林云这那包哪'.includes(m[1]))), [], L.title);
   const told = Object.keys(await load('narr', [0, ...Object.keys(LEVELS).map(Number)])); assert.ok(told.length > 400); assert.deepEqual(told.filter((t) => /[门墙窗]里/.test(t)), []);
 });
 
 test('换过的纸条能留给别人，以前写的短码也还打得开', () => {
-  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]], ['V', [0, 1]], ['W', [0, 1]], ['X', [0, 1]], ['Y', [0, 1]], ['2', [0, 0, 1, 1]], ['3', [0, 0, 1, 1]], ['4', [0, 0, 1, 1]], ['5', [0, 0]], ['6', [0, 1]], ['7', [0, 1]], ['8', [0, 0, 0]], ['9', [0, 1]], ['YA', [0, 1, 1, 0]], ['YB', [4, 5]], ['YC', [0, 1, 1]], ['YD', [0, 0, 1, 1]], ['YE', [0, 1]], ['YF', [0, 2]], ['YG', [0, 0]], ['YH', [0, 1, 2]]]) {
+  for (const [t, v] of [['U', [0, 1]], ['Q', [0, 1, 1, 0]], ['R', [0, 1, 0]], ['S', [1, 1]], ['T', [0, 2]], ['D', [0, 0]], ['H', [0, 0, 0, 0]], ['J', [0, 0]], ['M', [1, 1]], ['N', [0, 1]], ['V', [0, 1]], ['W', [0, 1]], ['X', [0, 1]], ['Y', [0, 1]], ['2', [0, 0, 1, 1]], ['3', [0, 0, 1, 1]], ['4', [0, 0, 1, 1]], ['5', [0, 0]], ['6', [0, 1]], ['7', [0, 1]], ['8', [0, 0, 0]], ['9', [0, 1]], ['YA', [0, 1, 1, 0]], ['YB', [4, 5]], ['YC', [0, 1, 1]], ['YD', [0, 0, 1, 1]], ['YE', [0, 1]], ['YF', [0, 2]], ['YG', [0, 0]], ['YH', [0, 1, 2]], ['YI', [0, 0]], ['YJ', [0, 0]], ['YK', [0, 0]], ['YL', [0, 1]], ['YM', [0, 0]], ['YN', [0, 1]]]) {
     const got = decode(encode(t, v)); assert.equal(got.text, textOf(t, v)); assert.ok(LANG[LEVELS[TPL[t].unit].lang](got.text), got.text);
   }
   assert.ok(decode(encode('Q', [0, 0, 0, 0])).err);
@@ -109,7 +109,7 @@ test('会读到的句子、能点的词，每一段都有录音', async () => {
   const orders = readFileSync(new URL('../site/js/games11.js', import.meta.url), 'utf8').match(/ORDERS = (.*?)\]\]/)[1].match(/'[\u4e00-\u9fff]{2,}'/g).map((w) => w.slice(1, -1)); // 点心铺客人条子上的词，点对了要整个念出来
   assert.deepEqual(SPOKEN().filter((w) => !all[w]), []); // 抓抓机、指路卡、藏宝图里要念的
   assert.ok(orders.length >= 4); assert.deepEqual(orders.filter((w) => !all[w]), []);
-  for (const t in TPL) for (const s of slotsOf(t).flat()) assert.ok(all[s], `${t} ${s}`);
+  for (const t in TPL) for (const s of slotsOf(t).flat()) for (const w of s.match(/[\u4e00-\u9fff]+/g)) assert.ok(all[w], `${t} ${w}`);
 });
 
 test('写在代码里的旁白和提醒，每一句都有录音', async () => {

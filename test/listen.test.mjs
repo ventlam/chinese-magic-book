@@ -18,7 +18,7 @@ test('哪些字念出来分不开', () => {
 
 test('每一关的听音小游戏，自带的字里没有念起来一样的', () => {
   const src = readFileSync(new URL('../site/js/games14.js', import.meta.url), 'utf8'), cores = [...src.matchAll(/core = '([\u4e00-\u9fff]+)'/g)].map((m) => m[1]); assert.equal(cores.length, 3); cores.forEach((c) => assert.deepEqual(clash([...c]), [], c)); // 吐舌头、长尾巴、泡泡龙
-  const look = new Set(['sort', 'scope', 'note', 'pair', 'gap', 'swap', 'make', 'send', 'road', 'pour', 'drift', 'bells', 'skewer', 'absent']); // 这些是看着做的
+  const look = new Set(['sort', 'scope', 'note', 'pair', 'gap', 'swap', 'make', 'send', 'road', 'pour', 'drift', 'bells', 'skewer', 'absent', 'heap', 'cart', 'gobble', 'magic', 'guard', 'whois']); // 这些是看着做的
   for (const L of Object.values(LEVELS)) for (const b of L.beats) if (!look.has(b.t)) assert.deepEqual(clash([...new Set([].concat(b.set || []).join('') + (b.core || '') + (b.with || ''))]), [], L.title + ' ' + b.id);
 });
 

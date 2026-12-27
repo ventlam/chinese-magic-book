@@ -59,7 +59,7 @@ test('要孩子去点的画，按钮的大小都照着画量，不写死', () =>
   const FREE = ['shade', 'halfm', 'seat', 'slabs', 'part', 'plane', 'bub', 'lanec'], dir = new URL('../site/js/', import.meta.url), bad = [], css = readFileSync(new URL('../site/style.css', import.meta.url), 'utf8');
   for (const f of readdirSync(dir).filter((x) => /^(games\d*|flight)\.js$/.test(x))) { const s = readFileSync(new URL(f, dir), 'utf8');
     for (let i = s.indexOf('ui.tag({'); i >= 0; i = s.indexOf('ui.tag({', i + 8)) { let j = i + 7, d = 0; do { if ('({['.includes(s[j])) d++; if (')}]'.includes(s[j])) d--; j++; } while (d); const t = s.slice(i, j), cls = t.match(/cls: '([^']+)/)?.[1] || '', first = cls.split(' ');
-      if (!/\bon:/.test(t) || first.some((c) => FREE.includes(c))) continue; const letter = /html: `<b/.test(t); if (!letter && !/\bof:/.test(t)) bad.push(`${f} ${cls}`);
+      if (!/\bon:/.test(t) || first.some((c) => FREE.includes(c))) continue; const letter = /html: `<b/.test(t); const scaled = first.some((c) => new RegExp(`\\.tag\\.${c}\\{width:calc\\(var\\(--px\\)`).test(css)); /* 跟着画面一起变大变小 */ if (!letter && !scaled && !/\bof:/.test(t)) bad.push(`${f} ${cls}`);
       if (/\bof:/.test(t)) for (const c of first.filter((x) => x !== 'dewh')) for (const m of css.matchAll(new RegExp(`\\.tag\\.(?:dewh\\.)?${c}\\{([^}]*)\\}`, 'g'))) if (/(^|;)(width|height):/.test(m[1])) bad.push(`style.css .${c} 又写死了大小`); } }
   assert.deepEqual(bad, []);
 });
