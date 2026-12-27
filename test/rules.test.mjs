@@ -1,7 +1,7 @@
 // 第十六到第十八站的小游戏：箱子堆得稳，连连看连得对，管子接得通，牌子和猜谜的话只有一个答案
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pile, HEAP, heapSay, EAT, eatSay, eatWaves, PEN, joinPath, turnPipe, flow, CHAIN, pickChains, NAMES, HUES, RULE, allows, HINTS, riddle, SPOKEN2 } from '../site/js/measure.js';
+import { pile, HEAP, heapSay, EAT, eatSay, eatWaves, PEN, penSay, penRead, joinPath, turnPipe, flow, CHAIN, pickChains, NAMES, HUES, RULE, allows, HINTS, riddle, SPOKEN2 } from '../site/js/measure.js';
 import { ORDER } from '../site/js/course.js';
 import { LEVELS } from '../site/js/levels/index.js';
 
@@ -52,6 +52,12 @@ test('学说话：第一局和接着再来的几局，都只说教过的字；�
 test('喂书包：“纸”和“画”没教的时候，条子上只有书和笔；教过了就都有', () => {
   const ok = taughtAt(17, 'gobble'); assert.ok(ok('笔') && !ok('纸') && !ok('画'));
   for (const hard of [0, 1, 2, 3]) { for (const [f, all] of [[ok, false], [() => true, true]]) { const l = eatWaves(hard, f); assert.equal(l.length, 5); for (const w of l) { assert.ok(w.every(([k, n]) => EAT[k] && n >= 1 && n <= 3) && new Set(w.map(([k]) => k)).size === w.length); assert.deepEqual(han(eatSay(w)).filter((c) => !f(c)), [], eatSay(w)); } assert.equal(l.flat().some(([k]) => k === 'paper'), all); assert.equal(l.flat().some(([k]) => k === 'picture'), all); } }
+});
+
+test('神笔：“字”没教的时候，条子上不写它；教过了照旧写“写‘月’字。”', () => {
+  const ok = taughtAt(17, 'magic'); assert.ok(ok('写') && ok('画') && !ok('字'));
+  for (const k in PEN) for (const v of ['write', 'draw']) { if (!PEN[k][v]) continue; const t = penSay(v, k, ok); assert.deepEqual(han(t).filter((c) => !ok(c)), [], t); assert.ok(t.startsWith(v === 'write' ? '写' : '画') && t.includes(v === 'write' ? `“${PEN[k].c}”` : '画'), t); assert.equal(penSay(v, k, () => true), PEN[k][v]); for (const f of [ok, () => true]) assert.ok(SPOKEN2[17]().includes(penRead(penSay(v, k, f))), t); }
+  assert.equal(penRead('写“月”字。'), '写月字。'); assert.equal(penRead('写一写“月”。'), '写一写“月”。');
 });
 
 test('看门人：每块牌子都有人可以进、有人不可以进，念的跟判的一样', () => {
