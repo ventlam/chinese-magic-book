@@ -99,8 +99,8 @@ build.mjs   生成可以发布的 dist/
 |---|---|
 | 颜色、字号、排版 | `style.css` |
 | 每一组的故事、关卡和台词 | `js/levels/u01.js` 到 `u18.js` |
-| 小游戏 | `js/games.js`（第一组）、`games2.js` 到 `games18.js`（第二到第十八组），第三组的穿云圈单独在 `flight.js` |
-| 第十三组以后的单子、量词、指路、藏宝和猜谜的线索 | `js/measure.js` |
+| 小游戏 | `js/games.js`（第一组）、`games2.js` 到 `games18.js`（第二到第十八组），第一组的放纸飞机单独在 `glide.js`，第三组的穿云圈单独在 `flight.js` |
+| 第十三组以后的单子、量词、指路、藏宝和猜谜的线索，第一组放纸飞机的纸条 | `js/measure.js` |
 | 来不及的孩子，游戏慢下来多少 | `js/pace.js` |
 | 照纸条把图片拖到台上 | `js/put.js` |
 | 鼓声、船笛和别的效果音，每一样多响 | `js/sound.js` |

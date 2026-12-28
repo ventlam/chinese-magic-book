@@ -49,7 +49,7 @@ export default {
     // 第二关：月亮怕亮
     { r: 1, p: 0, t: 'script', id: 'far', run: async (g) => { const P = g.play; P.home(); await P.veilTo(false); P.set('big-door', 0); P.set('big-lamp', 1); P.moonAt(V3(3.05, 3.15, -2.2), .72); P.S.moon.face.set('oh'); await P.st.wait(.5); await g.tell('山后面探出一个圆脑袋。是月亮！它捂着眼睛，好像怕亮。'); } },
     { r: 1, p: 0, t: 'try', id: 'hear2', lit: true, list: [{ say: '把灯关掉试试。', want: 'big-lamp', ch: '灯' }], end: '关不掉，还缺一个字。' },
-    { r: 1, p: 0, t: 'meet', new: '关' },
+    { r: 1, p: 0, t: 'turn', id: 'turn', new: '关', say: '纸条上写着“开灯”，灯一直亮着。换成哪个字，灯才会灭？' },
     { r: 1, p: 1, t: 'shy', id: 'shy', fun: 1, say: '月亮往这边跑来了，可是一路上总有东西挡着它。快看它要什么，点下面的字帮帮它。', end: '月亮一路跑到你面前来了。', turns: [
       { want: 'close-lamp', say: '太亮了，月亮用手捂着眼睛。' },
       { want: 'open-door', say: '大门关得紧紧的，月亮过不去。' },
@@ -67,7 +67,7 @@ export default {
     { r: 2, p: 0, t: 'meet', new: '大' }, { r: 2, p: 0, t: 'meet', new: '小' },
     { r: 2, p: 1, t: 'seek', id: 'seek', n: 6, fun: 1, say: '月亮一会儿躲这里，一会儿躲那里。纸条上写着哪里，就等它跑到哪里，再赶快点它。' },
     { r: 2, p: 2, t: 'meet', new: '来' }, { r: 2, p: 2, t: 'meet', new: '去' },
-    { r: 2, p: 2, t: 'planes', id: 'planes', set: '来去大小', list: ['来', '去', '小', '大'], say: '月亮把字折成了纸飞机。听到哪个，就点哪个。' },
+    { r: 2, p: 2, t: 'glide', id: 'planes', fun: 1, set: '来去大小', say: '月亮跟你放纸飞机。看到“来”，就往自己这边拉；看到“去”，就往月亮那边推。', end: '月亮坐上大飞机，溜进城里去了。' },
     { r: 2, p: 3, t: 'note', id: 'extra', text: u.extra[0], main: true, say: '月亮躲进城里不出来了。这是最后一张纸条，两个人一起去。' },
     { r: 2, p: 3, t: 'aloud', words: ['我来', '你去', '大门', '小灯'] },
     { r: 2, p: 3, t: 'script', id: 'gotcha', run: async (g) => { const P = g.play; P.home(); P.set('big-door', 1); P.moonAt(P.hideAt('big-door')[0], .6); P.S.moon.face.set('oh'); await P.moonGo(V3(-.3, 1.3, 2.1), { s: .95, d: 1 }); P.S.moon.face.set('joy'); await P.cheer(); await g.tell('抓到啦！月亮玩累了，想回天上去。'); } },

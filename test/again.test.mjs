@@ -80,9 +80,9 @@ test('台上能点的东西，手指从它身上按下去也能一直拖，浏�
   for (const c of ['beastc', 'bubc', 'fallc', 'fruitc', 'clawc', 'ballc', 'heapc']) for (const m of css.matchAll(new RegExp(`\\.tag\\.${c}[^{},]*\\{([^}]*)\\}`, 'g'))) assert.doesNotMatch(m[1], /touch-action/, c);
 });
 
-test('能再玩一局的小游戏，再来的时候真的会变：每一关都有一个，玩法里认得“第几局”', async () => {
+test('能再玩一局的小游戏，再来的时候真的会变：每一关都有一个，第一组捉迷藏那一关有两个，玩法里认得“第几局”', async () => {
   const { Game } = await import('../site/js/game.js');
-  for (const u of Object.keys(LEVELS)) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
+  for (const u of Object.keys(LEVELS)) for (const r of [0, 1, 2, 3]) { const f = LEVELS[u].beats.filter((b) => b.r === r && b.fun); assert.equal(f.length, +u === 1 && r === 2 ? 2 : 1, `第 ${u} 组第 ${r + 1} 关`); f.forEach((b) => assert.match(String(Game.prototype[b.t]), /hard/, b.id)); }
 });
 
 test('月亮跑过来：四种挡路的东西，头一次遇到都有一句话说明，图也都有', async () => {

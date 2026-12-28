@@ -2,7 +2,7 @@
 import * as T from './three.js';
 import { V3, TAU, make, group, star, disc, ring, poly, smooth, rrect, crinkle, blob, rng } from './kit.js';
 import { C, cloud } from './props.js';
-import { E } from './stage.js';
+import { E, motion } from './stage.js';
 import { el, I, hold, busy } from './ui.js';
 import * as Pics from './pics.js';
 import * as S from './store.js';
@@ -73,9 +73,19 @@ export const GAMES = {
   // ---- 把字写给书看：先开门还是先开灯，都行 ----
   async open(b) {
     const P = this.play, w = shuffle(['门', '灯']), done = []; P.home(); P.all(0); if (!this.dark) await this.night(); await this.tell(b.say, true);
-    while (done.length < 2) { const c = await new Promise((r) => { this.ui.slip('开□', { still: done.length }); this.now = { t: 'keys', want: w.filter((x) => !done.includes(x)) }; this.ui.fill(el('div', { class: 'row' }, w.map((x) => el('button', { class: 'zi', textContent: x, disabled: done.includes(x), on: { click: () => r(x) } })))); }); if (this.dead) return; this.ui.slip('开' + c, { still: true }); this.ui.tray.replaceChildren(); this.ui.stamp(); this.snd.say('开' + c); S.markSeen(this.p, '开' + c); done.push(c); await this.st.wait(.5);
-      if (c === '门') { this.dark?.spot(P.targets()['big-door']); await P.do('child', 'open-big-door', true); if (this.dead) return; this.score(P.targets()['big-door']); await this.half(0); } else { this.dark?.to(0, 1.4); await P.do('sprite', 'open-big-lamp', true); if (this.dead) return; this.score(P.targets()['big-lamp']); await this.half(1); } if (this.dead) return; if (done.length < 2) await this.tell(c === '门' ? '门后面有半张地图。还差半张。' : '灯底下有半张地图。还差半张。', true); }
+    while (done.length < 2) { const c = await new Promise((r) => { this.ui.slip('开□', { still: done.length }); this.now = { t: 'keys', want: w.filter((x) => !done.includes(x)) }; this.ui.fill(el('div', { class: 'row' }, w.map((x) => el('button', { class: 'zi', textContent: x, disabled: done.includes(x), on: { click: () => r(x) } })))); }); if (this.dead) return; this.ui.slip('开' + c, { still: true }); this.ui.tray.replaceChildren(); this.snd.put(); this.snd.say('开' + c); S.markSeen(this.p, '开' + c); done.push(c); await this.st.wait(.25); // 先让门开、灯亮，孩子看见了，再盖章
+      if (c === '门') { this.dark?.spot(P.targets()['big-door']); await P.do('child', 'open-big-door', true); if (this.dead) return; this.ui.stamp(); this.score(P.targets()['big-door']); await this.half(0); } else { this.dark?.to(0, 1.4); await P.do('sprite', 'open-big-lamp', true); if (this.dead) return; this.ui.stamp(); this.score(P.targets()['big-lamp']); await this.half(1); } if (this.dead) return; if (done.length < 2) await this.tell(c === '门' ? '门后面有半张地图。还差半张。' : '灯底下有半张地图。还差半张。', true); }
     this.ui.clear(); this.dark?.end(); await this.join();
+  },
+
+  // ---- 换一个字：“开”换成“关”，灯当场就灭。孩子看清楚了，章才落下来 ----
+  async turn(b) {
+    await this.meet(b); if (this.dead) return; const P = this.play, st = this.st, M = P.S.moon, far = V3(3.05, 3.15, -2.2), run = S.runId(); let att = 1, busy = false; P.all(0); P.set('big-lamp', 1); P.moonAt(far, .72); M.face.set('oh'); this.ui.slip('开灯'); await this.tell(b.say, true); if (this.dead) return;
+    await new Promise((done) => { const keys = shuffle(['开', '关', '门']), draw = () => { this.ui.fill(el('div', { class: 'row' }, keys.map((c) => { const z = el('button', { class: 'zi pad' + (att > 2 && c === '关' ? ' tip' : ''), textContent: c, on: { click: () => press(c) } }); z.dataset.v = c; return z; }))); };
+      const press = async (c) => { if (busy) return; busy = true; const ok = c === '关'; this.note1('关', ok, { id: b.id, ctx: 'turn:开灯', att, hint: att > 2 ? 3 : att > 1 ? 1 : 0, run, conf: c }); const s = this.ui.slip(c + '灯', { still: true }); if (!motion.calm) s.querySelector('[data-i="0"]').animate([{ transform: 'rotateX(80deg)' }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+        if (ok) { this.now = null; if (this.back) { this.last = this.back.t; this.ui.caption(this.last, this.back.big); this.back = null; } /* “灯还亮着呢”马上撤掉 */ this.snd.tick(); P.set('big-lamp', 0); const D = this.dark ||= new Dark(this); D.k = .55; D.lock = true; D.x = D.y = -999; D.to(.5, .22); D.spot(M.g.position); this.ui.tray.querySelectorAll('button').forEach((q) => { q.disabled = true; }); this.snd.say('关灯'); S.markSeen(this.p, '关灯'); P.sprite.face.set('oh'); M.face.set('smile'); await st.wait(.8); if (this.dead) return; this.ui.stamp(); this.score(far); M.face.set('joy'); P.sprite.face.set('smile'); D.to(0, 1).then(() => D.end()); await P.moonGo(V3(2.2, 2.6, -.4), { s: .85, d: .7 }); if (this.dead) return; await st.wait(.25); done(); return; }
+        this.miss(); att++; if (c === '开') { const L = P.S.lamp.big; await st.tw(.5, (e, k) => L.set(1 + Math.sin(k * Math.PI) * .6), E.lin); L.set(1); } else await P.puzzle(); if (this.dead) return; this.ui.slip('开灯', { still: true }); busy = false; if (att > 3) this.snd.say('关'); else await this.remind(c === '开' ? '灯还亮着呢。再换一个字试试。' : '这样读不通。再试一个。', true); draw(); }; this.now = { t: 'do', gap: 500, ok: () => busy ? null : this.ui.tray.querySelector('.zi[data-v="关"]'), no: () => busy ? null : this.ui.tray.querySelector('.zi:not([data-v="关"])') }; draw(); });
+    this.now = null; this.ui.clear();
   },
 
   // ---- 选字：几格都选好就算写完 ----
