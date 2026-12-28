@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 const page = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : page(), apply: page, construct: page, set: () => true });
 Object.assign(globalThis, { location: { search: '', protocol: 'http:', hash: '' }, document: page(), matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, removeEventListener() {}, innerWidth: 1000, innerHeight: 700, devicePixelRatio: 1, requestAnimationFrame() {}, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
-const { LEVELS, LAST, shuffle } = await import('../site/js/levels/index.js'), { ORDER, UNITS } = await import('../site/js/course.js'), { lineup } = await import('../site/js/ui.js'), { Game } = await import('../site/js/game.js'), { tickets, written, spoken, GLIDE_SAY, SWAP } = await import('../site/js/measure.js');
+const { LEVELS, LAST, shuffle } = await import('../site/js/levels/index.js'), { ORDER, UNITS } = await import('../site/js/course.js'), { lineup } = await import('../site/js/ui.js'), { Game } = await import('../site/js/game.js'), { tickets, written, spoken, GLIDE_SAY, SWAP } = await import('../site/js/measure.js'), { berths } = await import('../site/js/glide.js');
 
 test('换一个角色，动作牌留在原来的位置：能选的一样就共用一个顺序，不一样的各排各的', () => {
   const A = ['a', 'b', 'c', 'd', 'e'], B = ['x', 'y', 'z']; let moved = 0;
@@ -29,6 +29,16 @@ test('放纸飞机的纸条：越往后天上的飞机越多，第三局起一�
     if (hard) assert.ok(l.every((t) => !t.read), '再玩一局，都要自己看字');
   }
   assert.deepEqual([0, 1, 2, 3].map((h) => Math.max(...tickets(h, shuffle).map((t) => t.n))), [2, 3, 3, 4]);
+});
+
+test('天上几架纸飞机，每个时刻相邻两架都不压着：左右的距离大于两架半宽之和，飘的时候一起飘', () => {
+  const all = (n) => n ? all(n - 1).flatMap((l) => ['大', '小'].map((s) => [...l, s])) : [[]];
+  for (const n of [1, 2, 3, 4]) for (const l of all(n)) { const b = berths(l); assert.equal(b.length, n); for (let i = 1; i < n; i++) assert.ok(b[i].x - b[i - 1].x > b[i - 1].r + b[i].l + .1, l.join('')); assert.ok(Math.abs(b[0].x - b[0].l + b[n - 1].x + b[n - 1].r) < 1e-9, '排在正中间'); }
+  const spot = String(Game.prototype.glide).match(/const spot = .*/)[0], x = spot.slice(spot.indexOf('V3('), spot.indexOf(', LIFT')); assert.match(x, /Math\.sin\(t/); assert.doesNotMatch(x.slice(x.indexOf('Math.sin')), /o\./, '左右飘不分哪一架');
+});
+
+test('换一个字、放纸飞机：试了四回还不对，就做给孩子看，不记成绩', () => {
+  const t = String(Game.prototype.turn), g = String(Game.prototype.glide); assert.match(t, /att > 4\) \{[^}]*press\('关', true\)/); assert.match(t, /if \(!self\) this\.note1\(/); assert.match(g, /t\.att > 4\) \{/); assert.match(g, /send\(a, x\[1\], \.4, true\)/); assert.match(g, /if \(!self\) \[0, 1\]\.forEach/);
 });
 
 test('纸条上的整句都有录音，放在第一组自己的包里', async () => {
