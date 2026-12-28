@@ -77,3 +77,18 @@ export const HINTS = { fly: { say: '它可以飞。', of: (v) => v.kind === 'bir
 export const SPOKEN2 = { 16: () => ['推', '拉', '不动', ...['找', '拿', '放'].flatMap((v) => Object.keys(HEAP).map((k) => heapSay(v, k)))], 17: () => [...Object.keys(EAT).flatMap((k) => [1, 2, 3].flatMap((n) => [NUMS[n] + EAT[k], '给我' + NUMS[n] + EAT[k]])), ...Object.keys(PEN).flatMap((k) => [PEN[k].draw, ...(PEN[k].write ? [true, false].map((z) => penRead(penSay('write', k, () => z))) : [])].filter(Boolean))], 18: () => [...CHAIN.flat(), ...RULE.map((r) => r.say), ...Object.values(HINTS).map((h) => h.say), ...Object.values(NAMES)] };
 // 猜猜是谁的一盘：几张牌、一个谜底、几句话。每句话都盖掉至少一张，最后只剩谜底；数目容易两说的那种话不用
 export const riddle = (n, words) => { const KS = ['cat', 'dog', 'bird', 'rabbit', 'sheep', 'horse', 'cow', 'fish'], IT = Object.keys(HAS), any = (l) => l[Math.floor(Math.random() * l.length)]; for (let t = 0; t < 4000; t++) { const cards = [], ks = Array.from({ length: Math.ceil(n * .66) }, () => any(KS)), is = Array.from({ length: Math.ceil(n * .5) }, () => any(IT)); for (let k = 0; cards.length < n && k < 60; k++) { const v = { kind: any(ks), item: any(is), n: 1 + Math.floor(Math.random() * 3) }; if (!cards.some((o) => o.kind === v.kind && o.item === v.item)) cards.push(v); } if (cards.length < n) continue; const who = any(cards), clues = []; let left = [...cards]; for (let k = 0; k < words && left.length > 1; k++) { const last = k === words - 1, opts = Object.entries(HINTS).filter(([id, h]) => { if (clues.includes(id) || !h.of(who)) return false; if (/grass/.test(id) && left.some((v) => v.kind === 'fish')) return false; const [, it, m] = id.split('-'); if (id.startsWith('has-') && left.some((v) => v.item === it && v.n > +m)) return false; const r = left.filter(h.of).length; return last ? r === 1 : r > 1 && r < left.length && r >= words - k; }); if (!opts.length) break; const [id, h] = any(opts); clues.push(id); left = left.filter(h.of); } if (left.length === 1 && clues.length === words) return { cards, who: cards.indexOf(who), clues }; } return null; };
+
+// ---- 第一组放纸飞机的纸条：一张写一件事，再玩几局，一张写两件 ----
+export const SWAP = { 大: '小', 小: '大', 来: '去', 去: '来' }, GO4 = [['大', '来'], ['大', '去'], ['小', '来'], ['小', '去']];
+// 挨着的两张不一样，每一种都轮得到
+const mixed = (n, shuffle) => { const l = []; while (l.length < n) { const k = shuffle(GO4); if (l.length && l.at(-1).join() === k[0].join()) k.push(k.shift()); l.push(...k); } return l.slice(0, n); };
+// n：天上有几架；read：先念一遍。头几张念出来，后面的自己看字
+export function tickets(hard, shuffle) {
+  if (!hard) return [...shuffle(['来', '去']).map((d) => ({ parts: [['', d]], n: 1, read: true })), ...mixed(6, shuffle).map((p, i) => ({ parts: [p], n: 2, read: i < 2 }))];
+  if (hard === 1) return mixed(8, shuffle).map((p) => ({ parts: [p], n: 3 }));
+  const k = hard > 2 ? 6 : 5; return mixed(k, shuffle).map(([s, d]) => ({ parts: [[s, d], [SWAP[s], SWAP[d]]], n: hard > 2 ? 4 : 3 }));
+}
+// 写在纸条上的字；中间画着一架飞机，念的时候把“飞机”也念出来
+export const written = (parts) => parts.length > 1 ? parts.map((p) => p.join('')).join('，') + '。' : parts[0].join('') + '！';
+export const spoken = (parts) => parts.length > 1 ? parts.map(([s, d]) => s + '飞机' + d).join('，') + '。' : parts[0][0] ? `${parts[0][0]}飞机，${parts[0][1]}吧！` : parts[0][1] + '吧！';
+export const GLIDE_SAY = [...['来', '去'].map((d) => [['', d]]), ...GO4.map((p) => [p]), ...GO4.map(([s, d]) => [[s, d], [SWAP[s], SWAP[d]]])].map(spoken);

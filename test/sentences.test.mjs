@@ -113,13 +113,13 @@ test('会读到的句子、能点的词，每一段都有录音', async () => {
 });
 
 test('写在代码里的旁白和提醒，每一句都有录音', async () => {
-  const dir = new URL('../site/js/', import.meta.url), told = {}; const said = (f) => told[f.match(/^games(1\d)\.js$/)?.[1] || 0]; // 第十组以后，玩法里的句子放在那一组自己的包里
-  for (const i of [0, ...Object.keys(LEVELS).filter((u) => u > 9)]) told[i] = await load('narr', i > 0 ? [0, +i] : [0]);
+  const dir = new URL('../site/js/', import.meta.url), told = {}; const said = (f) => told[f === 'glide.js' ? 1 : f.match(/^games(1\d)\.js$/)?.[1] || 0]; // 第十组以后，玩法里的句子放在那一组自己的包里；放纸飞机的在第一组的包里
+  for (const i of [0, 1, ...Object.keys(LEVELS).filter((u) => u > 9)]) told[i] = await load('narr', i > 0 ? [0, +i] : [0]);
   const lines = readdirSync(dir).filter((f) => /\.js$/.test(f) && f !== 'three.js').flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tell|remind|narrate)\(([^;]*?)\)/g)].flatMap((m) => [...m[1].matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*)'/g)].map((q) => [f, q[1]]))).filter(([, t]) => t.length > 1);
   assert.ok(lines.some(([f]) => f === 'flight.js') && lines.length > 40);
   assert.deepEqual(lines.filter(([f, t]) => !said(f)[t]), []);
   // 玩法代码里每一个完整的句子，不管怎么写进去的
-  const full = readdirSync(dir).filter((f) => /^(games?\d*|flight|start)\.js$/.test(f)).flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').replace(/(^|[;}\s])\/\/ .*$/gm, '$1').matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*[。？！”])'/g)].map((m) => [f, m[1]])).filter(([, t]) => !t.includes('□'));
+  const full = readdirSync(dir).filter((f) => /^(games?\d*|flight|glide|start)\.js$/.test(f)).flatMap((f) => [...readFileSync(new URL(f, dir), 'utf8').replace(/(^|[;}\s])\/\/ .*$/gm, '$1').matchAll(/'([^'\n]*[\u4e00-\u9fff][^'\n]*[。？！”])'/g)].map((m) => [f, m[1]])).filter(([, t]) => !t.includes('□'));
   assert.ok(full.length > 60);
   assert.deepEqual(full.filter(([f, t]) => !said(f)[t]), []);
   // 关卡里每一步写着的整句，不管叫 say、then 还是别的名字，都会念出来；text 是纸条，照字词念

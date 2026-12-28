@@ -1,5 +1,5 @@
 // 一次开演：开场复习 → 新字和小委托 → 剧情里的复习 → 收尾
-import { el, $, I, UI, SKIN, mapSVG } from './ui.js';
+import { el, $, I, UI, SKIN, mapSVG, lineup } from './ui.js';
 import * as Pics from './pics.js';
 import * as S from './store.js';
 import { plan as due, isDue } from './schedule.js';
@@ -21,6 +21,7 @@ import { GAMES } from './games.js';
 import { GAMES2 } from './games2.js';
 import { GAMES3 } from './games3.js';
 import { FLIGHT } from './flight.js';
+import { GLIDE } from './glide.js';
 import { putBoard } from './put.js';
 import { GAMES4 } from './games4.js';
 import { GAMES5 } from './games5.js';
@@ -60,7 +61,7 @@ export class Game {
   // 答错后的提醒：只留到答对为止，答对了换回提醒以前的那句话
   async remind(t, quick) { if (this.dead) return; this.back ||= { t: this.last, big: this.big }; return this.speakUp(t, quick); }
   async speakUp(t, quick) { this.last = t;
-    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap|road|fork|slab|skip|pour|stir|slice|lids|drift|bells|skewer|absent|claw|merge|pack|catch|herd|tongue|slither|bubble|race|jars|route|dig|heap|cart|hop|swing|gobble|magic|piano|link|pipes|echo|guard|whois)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
+    this.big = /^(listen|count|script|meet|try|torch|open|shy|stars|seek|planes|glide|turn|climb|lift|seesaw|lock|parcels|lamps|photo|trail|tug|drum|fleet|flock|flight|fishing|net|chorus|shadow|toss|clap|puppet|dance|tower|mend|hearts|phone|spin|roll|garden|lines|blow|fireworks|rake|mow|dye|bees|sort|stampit|bike|scope|hurdle|statue|queue|leap|road|fork|slab|skip|pour|stir|slice|lids|drift|bells|skewer|absent|claw|merge|pack|catch|herd|tongue|slither|bubble|race|jars|route|dig|heap|cart|hop|swing|gobble|magic|piano|link|pipes|echo|guard|whois)$/.test(this.beat?.t) && t.length <= 15; this.ui.caption(t, this.big); const p = this.telling = this.snd.narrate(t); if (quick) { await this.st.wait(.2); return; } await p; }
   // 等旁白说完，把上面的字换成这一步要做什么
   then(t) { const p = this.telling, b = this.beat; p?.then(() => { if (!this.dead && this.beat === b && this.ui.say.textContent) { this.last = t; this.ui.caption(t); } }); }
   // 等旁白说完，再念字
@@ -166,11 +167,11 @@ export class Game {
     if (b.warm && this.reviewed0()) return; const L = this.L, P = this.play, text = this.textFor(b), k = this.known(), ui = L.ui(text, k), pr = LANG[L.lang](text), dec = deciders(L.lang, text, ui.slots), run = S.runId(), taskId = b.id, cold = !!b.cold && !S.wasSeen(this.p, text), spoiled = !!this.p.flags['ans-' + S.plainText(text)]; let att = 1, hint = 0, heard = '';
     await P.prepare(ui); if (this.dead) return; const live = !!ui.put?.live, tally = !!ui.count; // 先讲故事，再说清楚这一张要怎么做；同一种做法头两回念出来，往后只写在上面
     const close = !!P.S.box.put && !!ui.put?.items.every((i) => i.to.every((x) => P.area?.(x))); if (close) P.cam('put'); // 凑近看，门里门外才分得开
-    const kind = ui.how || (ui.slots.length > 1 ? 'two' : 'one'), how = HOW[kind], seen = this.p.flags['how-' + kind] || 0; let keep = null; this.p.flags['how-' + kind] = seen + 1; if (b.say) { await this.tell(b.say, seen > 1); if (this.dead) return; } if (seen < 2 || !b.say) await this.tell(how, true); else this.then(how);
+    const kind = ui.how || (ui.slots.length > 1 ? 'two' : 'one'), how = HOW[kind], seen = this.p.flags['how-' + kind] || 0; let keep = null; const order = ui.put ? shuffle(ui.put.items) : lineup(ui.slots); /* 牌的顺序跟着这张纸条走：再试一次还是这样，下一张才重新洗 */ this.p.flags['how-' + kind] = seen + 1; if (b.say) { await this.tell(b.say, seen > 1); if (this.dead) return; } if (seen < 2 || !b.say) await this.tell(how, true); else this.then(how);
     let ear = false; this.now = { t: 'note', text, slots: ui.slots, ans: pr.expect, ui }; const extra = () => el('button', { class: 'ear', html: I.ear, 'aria-label': '点一个字，听它怎么念', 'aria-pressed': ear, on: { click: () => { ear = !ear; this.snd.tap(); show(true); if (ear) this.tell('点一个字，听它怎么念。', true); } } }); const show = (still) => { const s = this.ui.slip(text, { still, press: ear ? (i, c) => { heard += c; if (hint < 2) hint = 2; this.snd.say(c); this.ui.mark([c], 'say'); setTimeout(() => this.ui.mark([], 'say'), 700); } : null, extra: [extra()] }); if (ear) s.classList.add('pickable'); return s; }; show();
     const res = (ok) => spoiled ? 'practice' : ok ? 'ok' : 'no';
     for (;;) {
-      let ans; if (ui.put) { const r = await putBoard(this.ui, ui, P, { want: pr.expect, keep, teach: seen < 2 && att === 1, gone: () => this.dead }); ans = r.ans; keep = r.placed; } else if (tally) { const r = await countBoard(this.ui, ui, P, { want: pr.expect, keep, asked: () => this.tell(SAY.ask, true) }); ans = r.ans; keep = r.n; } else ans = await this.ui.board(ui, P, { picOf: L.pic }); if (this.dead) return; const ok = eq(ans, pr.expect); ear = false; show(true); this.ui.tray.replaceChildren(); this.ui.pad();
+      let ans; if (ui.put) { const r = await putBoard(this.ui, ui, P, { want: pr.expect, keep, order, teach: seen < 2 && att === 1, gone: () => this.dead }); ans = r.ans; keep = r.placed; } else if (tally) { const r = await countBoard(this.ui, ui, P, { want: pr.expect, keep, asked: () => this.tell(SAY.ask, true) }); ans = r.ans; keep = r.n; } else ans = await this.ui.board(ui, P, { picOf: L.pic, order }); if (this.dead) return; const ok = eq(ans, pr.expect); ear = false; show(true); this.ui.tray.replaceChildren(); this.ui.pad();
       const bad = ok ? [] : diagnose(L.lang, text, ui.slots, ans); if (live) keep.forEach((p) => { p.off = !ok && ui.put.off(p, pr.expect); }); await (live ? P.settle(ok, keep.filter((p) => p.off).map((p) => p.who)) : tally ? P.judge(ans, pr) : P.perform(ans, ok ? pr : { ...pr, list: null })); if (this.dead) return;
       this.log({ taskId, contextId: text, evidence: 'sentence', result: res(ok), attempt: att, hint, run, cold: cold && att === 1 });
       if (ok) dec.forEach((c) => { const h = att > 1 ? (this.misread?.has(c) ? hint : 0) : (hint && (!heard || heard.includes(c)) ? hint : 0); if (att > 1 && !this.misread?.has(c)) return; this.log({ itemId: c, taskId, contextId: text, evidence: 'meaning', result: res(true), attempt: att, hint: h, run }); });
@@ -222,5 +223,5 @@ export class Game {
 
   async finish(all) { if (this.dead) return; this.ui.clear(); this.ui.caption(''); const p = this.p; { const L = this.L, z = this.list?.[this.list.length - 1]; this.doneRound = !!(this.list && this.at >= this.total && !this.held && !this.slow && (L.beats[z.i + 1]?.r ?? -1) !== z.r); if (this.doneRound) p.flags[`r${this.unit}-${this.round}`] ||= S.localDate(); } if (all && p.pos.unit === this.unit && !p.flags['unit-' + this.unit]) { p.flags['unit-' + this.unit] ||= S.localDate(); if (this.unit < LAST) p.pos = { unit: this.unit + 1, beat: 0, v: 3 }; else p.pos = { unit: this.unit, beat: LEVELS[this.unit].beats.length, v: 3 }; S.save(); } p.flags.sessions = (p.flags.sessions || 0) + 1; S.save(); this.app.sessionEnd(this, all); }
 }
-Object.assign(Game.prototype, GAMES, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9, GAMES10, GAMES11, GAMES12, GAMES13, GAMES14, GAMES15, GAMES16, GAMES17, GAMES18);
+Object.assign(Game.prototype, GAMES, GLIDE, GAMES2, GAMES3, FLIGHT, GAMES4, GAMES5, GAMES6, GAMES7, GAMES8, GAMES9, GAMES10, GAMES11, GAMES12, GAMES13, GAMES14, GAMES15, GAMES16, GAMES17, GAMES18);
 const FINDSAY = { lantern: '听声音，点亮那一盏灯笼。', window: '听声音，找到那一扇窗。', boat: '听声音，点一点那条船。', fish: '听声音，抓住那条鱼。', kite: '听声音，拉住那只风筝。' };

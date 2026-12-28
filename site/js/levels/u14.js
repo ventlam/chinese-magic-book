@@ -1,6 +1,6 @@
 // 14 谁的尾巴长：鸡鸭兔 / 虫青蛙 / 龙尾巴长
 import { pond, WILDS } from '../lang.js';
-const PLACES = ['river', 'bridge', 'hill', 'home'], FOOD = { bug: 'bug', grass: 'f-grass', fish: 'f-fish' }, HUES = ['白', '青', '红', '黄'];
+const PLACES = ['river', 'bridge', 'hill', 'home'], FOOD = { bug: 'bug', grass: 'f-grass', fish: 'f-fish' }, HUES = ['白', '青', '红', '黄'], SCALES = ['white', 'green', 'red', 'yellow'];
 let POOL;
 export default {
   lang: 'pond', title: '谁的尾巴长', badge: 'pond', guide: '读读纸条，照着来办。',
@@ -11,7 +11,7 @@ export default {
     return POOL = o; },
   ui(t) {
     const on = pond(t); if (!on) return null; const K = on.kind;
-    if (K === 'tail') return { on, how: 'tail', slots: on.who.map((key) => ({ key, opts: ['long', 'short'], pre: `dr-${key}-`, why: 'tail' })) };
+    if (K === 'tail') { const who = SCALES.filter((k) => on.who.includes(k)); return { on: { ...on, who }, how: 'tail', slots: who.map((key) => /* 哪条龙在前是定好的，不跟着纸条走，不然先选的那条就是纸条上先说的 */ ({ key, opts: ['long', 'short'], pre: `dr-${key}-`, why: 'tail' })) }; }
     if (K === 'eat') { const ids = on.both ? ['bug', 'bug2', 'grass', 'fish'] : ['bug', 'grass', 'fish'], read = (l) => ({ ...Object.fromEntries(WILDS.map((k) => [k, 'none'])), ...Object.fromEntries(l.map((p) => [p.at, p.item.id.replace(/\d$/, '')])) }); return { on, how: 'dish', slots: WILDS.map((key) => ({ key, opts: on.guests.includes(key) ? ['none', 'bug', 'grass', 'fish'] : ['none'], why: 'dish' })), put: { one: true, full: true, need: 2, items: ids.map((id) => ({ id, pic: FOOD[id.replace(/\d$/, '')], to: on.guests })), read } }; }
     return { on, how: 'cross', slots: WILDS.map((key) => ({ key, opts: ['stay', ...PLACES], why: 'way' })), put: { one: true, full: true, need: 2, items: WILDS.map((id) => ({ id, to: PLACES })), read: (l) => ({ ...Object.fromEntries(WILDS.map((k) => [k, 'stay'])), ...Object.fromEntries(l.map((p) => [p.item.id, p.at])) }) } };
   },

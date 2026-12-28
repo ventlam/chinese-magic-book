@@ -17,6 +17,9 @@ export function hold(e, move, done) {
   finger = up; addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up); return up;
 }
 
+// 动作牌怎么排：几个角色能选的一样，就共用一个顺序，换个角色，牌还在原来的地方；本来就不一样的，各排各的
+export const lineup = (slots) => { const by = new Map(); return Object.fromEntries(slots.map((s) => { const k = [...s.opts].sort().join(); if (!by.has(k)) by.set(k, shuffle(s.opts)); return [s.key, by.get(k)]; })); };
+
 export class UI {
   constructor(stage, snd) {
     this.st = stage; this.snd = snd; this.note = $('#note'); this.tray = $('#tray'); this.pins = $('#pins'); this.say = $('#tell'); this.live = []; stage.onframe = () => this.follow(); const ro = new ResizeObserver(() => this.pad()); ro.observe(this.note); ro.observe(this.tray); ro.observe(this.say); addEventListener('resize', () => this.pad());
@@ -67,7 +70,7 @@ export class UI {
   // ---- 选项板：选一张图，或者每一格选一张；要往台上摆的在 put.js 里 ----
   board(ui, P, { picOf, order, go = '开演' }) {
     return new Promise((done) => {
-      const ans = {}, slots = ui.slots; let cur = slots.length > 1 ? 0 : 0; const src = (id, s) => Pics.pic(picOf(id, s)), name = (id, s) => Pics.label(picOf(id, s)); const mix = Object.fromEntries(slots.map((s) => [s.key, order?.[s.key] || shuffle(s.opts)])); this.lastOrder = mix;
+      const ans = {}, slots = ui.slots; let cur = slots.length > 1 ? 0 : 0; const src = (id, s) => Pics.pic(picOf(id, s)), name = (id, s) => Pics.label(picOf(id, s)); const mix = order || lineup(slots); // 纸条没换，order 就不换，答错了再选也是老样子
       const ready = () => ui.toggle ? slots.some((s) => ans[s.key] === 'in') : slots.every((s) => s.key in ans), playB = this.btn(go, 'play', () => { if (!ready()) { this.snd.hmm(); this.tray.querySelectorAll('.pane,.who.now').forEach((b) => { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }); return; } this.unpin(); this.snd.tap(); this.tray.querySelectorAll('button').forEach((b) => { b.disabled = true; }); if (ui.toggle) slots.forEach((q) => { ans[q.key] ||= 'out'; }); done({ ...ans }); });
       const img = (id, s) => el('img', { src: src(id, s), alt: '', draggable: false });
       const set = (s, v) => { ans[s.key] = v; this.snd.put(); P.preview?.(ui, ans); const n = slots.findIndex((x) => !(x.key in ans)); if (n >= 0) cur = n; draw(); };

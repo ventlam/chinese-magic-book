@@ -86,10 +86,12 @@ site/       网页和游戏的全部源码
 plan/       课程方案的原始数据，1000 个字、100 组
 tools/      合成声音、裁字体、生成数据和自动测试的脚本
 test/       单元测试
-docs/       README 用的截图
+docs/       设计规范，README 用的截图
 serve.mjs   本地预览
 build.mjs   生成可以发布的 dist/
 ```
+
+改玩法和画面之前，先看[设计规范](docs/design-guide.md)。
 
 想改哪里，到 `site/` 里找对应的文件：
 
@@ -97,8 +99,8 @@ build.mjs   生成可以发布的 dist/
 |---|---|
 | 颜色、字号、排版 | `style.css` |
 | 每一组的故事、关卡和台词 | `js/levels/u01.js` 到 `u18.js` |
-| 小游戏 | `js/games.js`（第一组）、`games2.js` 到 `games18.js`（第二到第十八组），第三组的穿云圈单独在 `flight.js` |
-| 第十三组以后的单子、量词、指路、藏宝和猜谜的线索 | `js/measure.js` |
+| 小游戏 | `js/games.js`（第一组）、`games2.js` 到 `games18.js`（第二到第十八组），第一组的放纸飞机单独在 `glide.js`，第三组的穿云圈单独在 `flight.js` |
+| 第十三组以后的单子、量词、指路、藏宝和猜谜的线索，第一组放纸飞机的纸条 | `js/measure.js` |
 | 来不及的孩子，游戏慢下来多少 | `js/pace.js` |
 | 照纸条把图片拖到台上 | `js/put.js` |
 | 鼓声、船笛和别的效果音，每一样多响 | `js/sound.js` |
