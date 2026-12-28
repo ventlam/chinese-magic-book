@@ -23,6 +23,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #bar button{pointer-events:auto}.ic{display:grid;place-items:center;padding:0;flex:none;width:48px;height:48px;background:#fffdf7ee;box-shadow:0 8px 20px -14px #173e38}
 #steps{flex:1;min-width:0;display:flex;justify-content:center;gap:5px}#steps i{flex:0 1 18px;min-width:5px;height:4px;border-radius:2px;background:#173e3833;transition:background .4s}#steps i.on{background:var(--tea)}#steps i.now{background:var(--deep)}
 #tell{position:fixed;z-index:18;left:16px;right:16px;margin:0 auto;top:calc(66px + var(--sat));max-width:900px;background:#fffdf7f2;color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 20px -14px #173e38;font-size:clamp(23px,2vw,27px);font-weight:500;line-height:1.45;padding:9px 24px;border-radius:14px 4px 14px 4px;text-align:center;width:fit-content;text-wrap:balance}
+.whole{white-space:nowrap}
 @media(min-width:900px){#tell{word-break:keep-all;overflow-wrap:anywhere}}
 #tell.big{font-size:clamp(30px,2.7vw,37px);padding:10px 30px}
 /* 纸条 */

@@ -3,6 +3,7 @@ import * as Pics from './pics.js';
 import { shuffle } from './levels/index.js';
 import { motion } from './stage.js';
 import { cover, apart } from './cover.js';
+import { whole } from './lines.js';
 const STAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500l5.300 11.200 12.200 1.600-8.900 8.500 2.200 12.200L20 30l-10.800 6 2.200-12.200-8.900-8.500 12.200-1.600z" fill="#f0b93a" stroke="#c88843" stroke-width="1.500" stroke-linejoin="round"/></svg>';
 export const $ = (s) => document.querySelector(s);
 export function el(tag, o = {}, ...kids) { const e = document.createElement(tag); for (const k in o) { if (k === 'class') e.className = o[k]; else if (k === 'html') e.innerHTML = o[k]; else if (k === 'on') for (const n in o.on) e.addEventListener(n, o.on[n]); else if (k in e && !/^aria|^data/.test(k)) e[k] = o[k]; else e.setAttribute(k, o[k]); } kids.flat().forEach((c) => c != null && e.append(c)); return e; }
@@ -31,7 +32,7 @@ export class UI {
   squeeze() { const T = this.tray; T.style.transform = ''; if (!this.land || T.hidden || T.classList.contains('nook') || !T.childElementCount) return; const k = [...T.children].filter((e) => e.offsetHeight), top = Math.min(...k.map((e) => e.offsetTop)), end = Math.max(...k.map((e) => e.offsetTop + e.offsetHeight)), left = Math.min(...k.map((e) => e.offsetLeft)), right = Math.max(...k.map((e) => e.offsetLeft + e.offsetWidth)), z = Math.min(1, (T.clientHeight - 6) / (end - top), (T.clientWidth - 2) / (right - left)); if (z < .99) T.style.transform = `scale(${Math.max(.48, z).toFixed(3)})`; }
   pad() { this.squeeze(); if (!$('#home').hidden) return; const h = (e) => e.hidden ? 0 : e.offsetHeight, top = 62; const sayH = h(this.say); this.note.style.top = this.land ? '12px' : `calc(${top + (sayH ? sayH + 14 : 4)}px + var(--sat))`; const p = this.land ? { t: Math.max(16, h(this.note) + 22), b: 10, l: 8 + (this.rail || 0), r: this.tray.hidden || !this.tray.childElementCount || this.tray.classList.contains('nook') ? 8 : this.tray.offsetWidth + 14 } : { t: top + (sayH ? sayH + 14 : 4) + (h(this.note) ? h(this.note) + 12 : 6), b: Math.max(18, h(this.tray) + 4), l: 0, r: 0 }; const q = this.st.pad; if (['t', 'b', 'l', 'r'].some((k) => Math.abs((q[k] || 0) - p[k]) > 3)) { this.st.pad = p; this.st.fit(); } }
   clear() { this.tray.classList.remove('nook'); this.note.hidden = true; this.note.replaceChildren(); this.tray.replaceChildren(); this.tray.hidden = true; this.unpin(); this.pad(); }
-  caption(t, big) { this.say.classList.toggle('big', !!big); this.say.hidden = !t; this.say.textContent = t || ''; this.pad(); }
+  caption(t, big) { this.say.classList.toggle('big', !!big); this.say.hidden = !t; this.say.replaceChildren(...whole(t || '')); this.pad(); }
   // ---- 纸条 ----
   lay(text, press) { // 一行放得下就一行；放不下就在逗号、冒号后面换行，再放不下就从中间分，不让句号和引号单独掉到另一行
     const t = [...text], land = this.land, phone = innerWidth <= 560, tiny = land ? innerWidth <= 740 : phone && innerHeight <= 640, base = tiny ? 30 : land ? 34 : phone ? 36 : innerWidth < 900 ? 42 : 46, avail = land && tiny ? innerWidth * .58 - 112 : (land ? innerWidth * .5 : Math.min(innerWidth, 1080)) - (phone ? 114 : 190), w = (n, z) => n * (press ? Math.max(48, z * 1.05) + 6 : z * 1.05 + 3); if (w(t.length, base) <= avail) return { size: base, cut: [] };
