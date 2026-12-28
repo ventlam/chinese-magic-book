@@ -86,10 +86,12 @@ site/       网页和游戏的全部源码
 plan/       课程方案的原始数据，1000 个字、100 组
 tools/      合成声音、裁字体、生成数据和自动测试的脚本
 test/       单元测试
-docs/       README 用的截图
+docs/       设计规范，README 用的截图
 serve.mjs   本地预览
 build.mjs   生成可以发布的 dist/
 ```
+
+改玩法和画面之前，先看[设计规范](docs/design-guide.md)。
 
 想改哪里，到 `site/` 里找对应的文件：
 
